@@ -64,6 +64,23 @@ textarea{min-height:96px;resize:vertical}
 .check{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line)}
 .check input{width:20px;height:20px}
 .copybox{white-space:pre-wrap;background:var(--chip);border-radius:10px;padding:10px;font-size:14px}
+.pick{display:flex;gap:8px;margin-top:4px}
+.pick label{flex:1;text-align:center;border:1.5px dashed var(--accent);border-radius:12px;padding:14px 6px;color:var(--accent);font-weight:700;background:var(--accent-2)}
+.pick input{display:none}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:10px}
+.thumb{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--chip)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:24px;padding:0}
+.thumb .st{position:absolute;inset:auto 0 0 0;background:rgba(0,0,0,.55);color:#fff;font-size:12px;text-align:center;padding:2px}
+.star{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;font-weight:600}
+.star input{width:22px;height:22px;accent-color:#e0a21b}
+.star.on{border-color:#e0a21b;background:#fdf6e3;color:#7a5a00}
+@media (prefers-color-scheme: dark){.star.on{background:#3a3220;color:#f2d27a}}
+.thumb{cursor:pointer}
+.viewer{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px}
+.vcard{background:var(--card);border-radius:14px;overflow:hidden;max-width:560px;width:100%;max-height:92vh;display:flex;flex-direction:column}
+.vcard img{width:100%;max-height:65vh;object-fit:contain;background:#000;min-height:120px}
+.vinfo{padding:12px 14px}
 </style>
 </head>
 <body>
@@ -72,8 +89,9 @@ textarea{min-height:96px;resize:vertical}
   <div class="top"><h1>장검점 선생님 기록</h1><button class="me" id="meBtn">선생님 이름</button></div>
   <nav id="nav">
     <button data-v="write" class="on">기록하기</button>
+    <button data-v="photo">📸 사진</button>
     <button data-v="ask">한마디 부탁 <span class="badge" id="askBadge" hidden></span></button>
-    <button data-v="view">학생별 보기</button>
+    <button data-v="view">학생별</button>
     <button data-v="admin">원장님</button>
   </nav>
 </header>
@@ -97,9 +115,14 @@ const call = async (fn, ...args) => {
 const Mock = (() => {
   const S = [["9001","가상학생가","5","3","2"],["9002","가상학생나","3","2","1"],["9003","가상학생다","7","4","3"]].map(([id,name,grade,level,course]) => ({id,name,grade,level,course}));
   const notes = [{ id:"n1", time:"2026-12-01 16:20", sid:"9001", name:"가상학생가", teacher:"가상 선생님", kind:"대화 후 상승", book:"가상 책 1", text:"(예시) 줄거리를 같이 이야기한 뒤 재독에서 60→85로 올랐어요.", req:"" }];
+  const photos = [];
   const reqs = [{ id:"R1", time:"2026-12-02 10:00", title:"(예시) 코스 이동 안내", guide:"어머님께 전할 한마디 부탁드려요", due:"", ids:["9001","9002"], done:[] }];
   return {
-    getInit: () => ({ students:S, kinds:["어려운 책","어휘 공부","시트지 공부","대화 후 상승","독서노트","아이가 한 말","읽기·독해 트레이닝","기타"], reportKind:"리포트 한마디", requests: reqs.map(r => ({...r, done: r.ids.filter(id => notes.some(n => n.req === r.id && n.sid === id))})), recent: notes.slice().reverse() }),
+    addPhoto: p => { const s = S.find(x => x.id === p.sid); photos.unshift({ id: "P" + Date.now(), time: "방금", sid: p.sid, name: s.name, teacher: p.teacher, moment: p.moment, star: p.star, memo: p.memo, _img: p.preview }); return { id: 1 }; },
+    getPhotos: sid => photos.filter(x => !sid || x.sid === sid).map(({ _img, ...x }) => x),
+    getPhotoImage: id => { const x = photos.find(p => p.id === id); return { id, type: "image/jpeg", data: x && x._img || "" }; },
+    deletePhoto: id => { const i = photos.findIndex(p => p.id === id); if (i >= 0) photos.splice(i, 1); return true; },
+    getInit: () => ({ students:S, moments:["집중 잘할 때","글밥 많은 책 읽을 때","90·100점 기념","질문했을 때","독서노트 열심히 쓸 때","레벨·코스 올라갈 때","기특한 모든 순간"], kinds:["어려운 책","어휘 공부","시트지 공부","대화 후 상승","독서노트","아이가 한 말","읽기·독해 트레이닝","기타"], reportKind:"리포트 한마디", requests: reqs.map(r => ({...r, done: r.ids.filter(id => notes.some(n => n.req === r.id && n.sid === id))})), recent: notes.slice().reverse() }),
     getStudent: id => ({ books:[{title:"가상 책 1",level:"3",genre:"문학",hist:"60→85",date:"2026-12-01"},{title:"가상 책 2",level:"3",genre:"과학",hist:"70",date:"2026-11-28"}], notes: notes.filter(n => n.sid === id).reverse() }),
     addNote: n => { const s = S.find(x => x.id === n.sid); notes.push({ id:"n"+Date.now(), time:"방금", sid:n.sid, name:s.name, teacher:n.teacher, kind:n.kind, book:n.book||"", text:n.text, req:n.req||"" }); return {id:1}; },
     deleteNote: id => { const i = notes.findIndex(n => n.id === id); if (i >= 0) notes.splice(i, 1); return true; },
@@ -142,7 +165,7 @@ async function load() {
   render();
 }
 document.getElementById("nav").onclick = e => { const b = e.target.closest("button[data-v]"); if (!b) return; view = b.dataset.v; for (const x of document.querySelectorAll("nav button")) x.classList.toggle("on", x === b); render(); };
-function render() { ({ write: renderWrite, ask: renderAsk, view: renderView, admin: renderAdmin })[view](); window.scrollTo(0, 0); }
+function render() { ({ write: renderWrite, photo: renderPhoto, ask: renderAsk, view: renderView, admin: renderAdmin })[view](); window.scrollTo(0, 0); }
 
 // 학생 고르기 (검색)
 function studentPicker(onPick, picked) {
@@ -194,6 +217,126 @@ async function renderWrite() {
   const ns = W.stu ? (W.detail ? W.detail.notes : []) : INIT.recent;
   recent.append(...(ns.length ? ns.slice(0, 10).map(n => noteItem(n)) : [h("p", { class: "empty" }, "아직 기록이 없어요")]));
   m.replaceChildren(card, recent);
+}
+
+// ---------- 사진 올리기 (원장님 드라이브 비공개 폴더로만 감, 앱에서 다시 안 보임) ----------
+const MOMENT_ICON = { "집중 잘할 때": "🎯", "글밥 많은 책 읽을 때": "📚", "90·100점 기념": "💯", "질문했을 때": "🙋", "독서노트 열심히 쓸 때": "✍️", "레벨·코스 올라갈 때": "🎉", "기특한 모든 순간": "✨" };
+const P = { stu: null, moment: null, star: false, memo: "", files: [], sent: 0 };
+const PHOTO_OK = ["image/jpeg", "image/png", "image/heic", "image/heif", "image/webp"];
+const readB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = () => no(new Error("사진을 읽지 못했어요")); r.readAsDataURL(f); });
+// 아주 큰 사진(20MB 넘음)만 블로그용으로 충분한 크기(긴 쪽 4000px)로 줄여서 보냄. 나머지는 원본 그대로.
+async function shrinkIfHuge(f) {
+  if (f.size <= 20 * 1024 * 1024) return f;
+  try {
+    const bmp = await createImageBitmap(f);
+    const k = Math.min(1, 4000 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const b = await new Promise(ok => c.toBlob(ok, "image/jpeg", 0.92));
+    return b ? new File([b], "photo.jpg", { type: "image/jpeg" }) : f;
+  } catch { return f; }
+}
+// 앱에서 보여 줄 작은 미리보기 (긴 쪽 1000px). 원본은 따로 그대로 저장됨.
+async function makePreview(f) {
+  try {
+    const bmp = await createImageBitmap(f);
+    const k = Math.min(1, 1000 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const b = await new Promise(ok => c.toBlob(ok, "image/jpeg", 0.8));
+    return b ? await readB64(b) : "";
+  } catch { return ""; }
+}
+// 사진 모아 보기 (미리보기는 원장님 계정 스크립트가 대신 읽어 줌)
+const imgCache = new Map();
+async function photoSrc(id) {
+  if (!imgCache.has(id)) imgCache.set(id, call("getPhotoImage", id).then(r => r.data ? `data:${r.type};base64,${r.data}` : "").catch(() => ""));
+  return imgCache.get(id);
+}
+function photoGrid(list, onChange) {
+  if (!list.length) return h("p", { class: "empty" }, "아직 올린 사진이 없어요");
+  return h("div", { class: "thumbs" }, list.map(p => {
+    const img = h("img", { alt: p.moment });
+    photoSrc(p.id).then(s => { if (s) img.src = s; });
+    return h("div", { class: "thumb", onclick: () => openPhoto(p, onChange) }, img, h("div", { class: "st" }, (p.star ? "⭐ " : "") + (MOMENT_ICON[p.moment] || "📷") + " " + p.time.slice(5, 10)));
+  }));
+}
+function openPhoto(p, onChange) {
+  const img = h("img", { alt: p.moment });
+  photoSrc(p.id).then(s => { if (s) img.src = s; });
+  const close = () => box.remove();
+  const box = h("div", { class: "viewer", onclick: e => { if (e.target === box) close(); } },
+    h("div", { class: "vcard" }, img,
+      h("div", { class: "vinfo" },
+        h("b", {}, `${p.star ? "⭐ " : ""}${MOMENT_ICON[p.moment] || "📷"} ${p.moment}`),
+        h("div", { class: "muted" }, `${p.name} · ${p.time} · ${p.teacher}`),
+        p.memo ? h("p", { style: "margin:6px 0 0" }, p.memo) : null,
+        h("div", { class: "row", style: "margin-top:10px" },
+          h("button", { class: "del", style: "margin-left:0", onclick: async () => { if (!confirm("이 사진을 지울까요? (원장님 드라이브 휴지통으로 가요)")) return; await call("deletePhoto", p.id); toast("지웠어요"); close(); onChange && onChange(); } }, "지우기"),
+          h("button", { class: "chip", onclick: close }, "닫기")))));
+  document.body.append(box);
+}
+function addFiles(list) {
+  for (const f of list) {
+    const type = (f.type || (/\.hei[cf]$/i.test(f.name) ? "image/heic" : "")).toLowerCase();
+    if (!PHOTO_OK.includes(type)) { toast("사진 파일만 올릴 수 있어요"); continue; }
+    if (P.files.length >= 10) { toast("한 번에 10장까지 올릴 수 있어요"); break; }
+    P.files.push({ f, type, url: URL.createObjectURL(f), st: "" });
+  }
+  renderPhoto();
+}
+function renderPhoto() {
+  const m = $("#main");
+  const card = h("div", { class: "card" }, h("h2", {}, "📸 기특한 순간 사진 올리기"),
+    h("p", { class: "muted", style: "margin:-4px 0 0" }, "사진은 원장님 구글 드라이브에만 저장되고, 선생님들은 앱에서 같이 볼 수 있어요."));
+  card.append(h("label", { class: "t" }, "학생"), studentPicker(s => { P.stu = s; renderPhoto(); }, P.stu));
+  card.append(h("label", { class: "t" }, "어떤 순간인가요?"), h("div", { class: "chips" }, (INIT.moments || []).map(k => h("button", { class: "chip" + (P.moment === k ? " on" : ""), onclick: () => { P.moment = k; renderPhoto(); } }, (MOMENT_ICON[k] || "📷") + " " + k))));
+  const cam = h("input", { type: "file", accept: "image/*", capture: "environment" });
+  const gal = h("input", { type: "file", accept: "image/*", multiple: true });
+  cam.onchange = () => addFiles(cam.files); gal.onchange = () => addFiles(gal.files);
+  card.append(h("label", { class: "t" }, "사진"), h("div", { class: "pick" }, h("label", {}, "📷 바로 찍기", cam), h("label", {}, "🖼️ 앨범에서 고르기", gal)));
+  if (P.files.length) card.append(h("div", { class: "thumbs" }, P.files.map((x, i) => h("div", { class: "thumb" }, h("img", { src: x.url, alt: "" }),
+    x.st ? h("div", { class: "st" }, x.st) : h("button", { "aria-label": "빼기", onclick: () => { URL.revokeObjectURL(x.url); P.files.splice(i, 1); renderPhoto(); } }, "×")))));
+  const cb = h("input", { type: "checkbox" }); cb.checked = P.star;
+  const starBox = h("label", { class: "star" + (P.star ? " on" : "") }, cb, h("span", {}, "⭐ 블로그에 쓸 만해요", h("br"), h("small", { class: "muted", style: "font-weight:400" }, "잘 나온 사진이면 눌러 주세요. 원장님이 모아서 골라 써요")));
+  cb.onchange = () => { P.star = cb.checked; starBox.classList.toggle("on", P.star); };
+  card.append(starBox);
+  const memo = h("input", { type: "text", placeholder: "한 줄 메모 (선택) 예) 처음으로 200쪽 책 끝까지 읽은 날!", value: P.memo });
+  memo.oninput = () => P.memo = memo.value;
+  card.append(h("label", { class: "t" }, "메모 (선택)"), memo);
+  const go = h("button", { class: "btn", onclick: async () => {
+    if (!P.stu) return toast("학생을 골라 주세요");
+    if (!P.moment) return toast("어떤 순간인지 골라 주세요");
+    const todo = P.files.filter(x => x.st !== "완료");
+    if (!todo.length) return toast("사진을 골라 주세요");
+    if (!askName()) return;
+    go.disabled = true;
+    let ok = 0;
+    for (const x of todo) {
+      x.st = "올리는 중…"; renderPhoto();
+      try {
+        const f = await shrinkIfHuge(x.f);
+        await call("addPhoto", { sid: P.stu.id, moment: P.moment, star: P.star, memo: P.memo, teacher: me, type: f === x.f ? x.type : "image/jpeg", data: await readB64(f), preview: await makePreview(x.f) });
+        x.st = "완료"; ok++;
+      } catch (e) { x.st = "실패"; toast("못 올린 사진이 있어요: " + (e.message || e)); }
+      renderPhoto();
+    }
+    if (ok) { toast(`${P.stu.name} 사진 ${ok}장 올렸어요 💚`); P.sent += ok; P.list = null; }
+    if (P.files.every(x => x.st === "완료")) { P.files.forEach(x => URL.revokeObjectURL(x.url)); P.files = []; P.memo = ""; P.star = false; }
+    renderPhoto();
+  } }, P.files.length ? `사진 ${P.files.filter(x => x.st !== "완료").length}장 올리기` : "사진 올리기");
+  if (P.files.some(x => x.st === "올리는 중…")) go.disabled = true;
+  card.append(go);
+  if (P.sent) card.append(h("p", { class: "muted", style: "text-align:center;margin:10px 0 0" }, `오늘 이 휴대폰으로 ${P.sent}장 올렸어요 👍`));
+  // 사진 모아 보기: 학생을 골랐으면 그 학생, 아니면 최근 전체
+  const key = P.stu ? P.stu.id : "";
+  const gallery = h("div", { class: "card" }, h("h2", {}, P.stu ? `${P.stu.name} 사진` : "최근 올라온 사진"));
+  if (!P.list || P.listKey !== key) {
+    gallery.append(h("p", { class: "muted" }, "불러오는 중…"));
+    P.listKey = key; P.list = null;
+    call("getPhotos", key).then(l => { if (P.listKey === key) { P.list = l; if (view === "photo" && !P.files.some(x => x.st === "올리는 중…")) renderPhoto(); } }).catch(() => {});
+  } else gallery.append(photoGrid(P.list, () => { P.list = null; renderPhoto(); }));
+  m.replaceChildren(card, gallery);
 }
 
 // ---------- 한마디 부탁 ----------
@@ -248,6 +391,13 @@ async function renderView() {
       box.append(...(ns.length ? ns.map(n => noteItem(n, async () => { if (!confirm("이 기록을 지울까요?")) return; await call("deleteNote", n.id); toast("지웠어요"); V.detail = await call("getStudent", V.stu.id); renderView(); })) : [h("p", { class: "empty" }, "기록이 없어요")]));
     }
     out.push(box);
+    const pc = h("div", { class: "card" }, h("h2", {}, `📸 ${V.stu.name} 사진`));
+    if (!V.photos || V.photosFor !== V.stu.id) {
+      pc.append(h("p", { class: "muted" }, "불러오는 중…"));
+      const sid = V.stu.id; V.photosFor = sid; V.photos = null;
+      call("getPhotos", sid).then(l => { if (V.photosFor === sid) { V.photos = l; if (view === "view") renderView(); } }).catch(() => {});
+    } else pc.append(photoGrid(V.photos, () => { V.photos = null; renderView(); }));
+    out.push(pc);
   }
   m.replaceChildren(...out);
 }
