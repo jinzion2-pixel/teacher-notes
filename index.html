@@ -117,13 +117,19 @@ const gradeTxt = g => { const n = +g; return !n ? "" : n <= 6 ? `초${n}` : `중
 const lvTxt = l => String(l) === "0" ? "기초" : `${l}레벨`;
 const stuLine = s => `${gradeTxt(s.grade)} · ${lvTxt(s.level)} · ${s.course}코스`;
 let INIT = null, view = "write";
-let me = store.get("teacher", "");
+// 선생님 이름: 한 번 적으면 이 휴대폰에 계속 기억 (localStorage + 1년 쿠키 이중 저장)
+const nameCookie = { get() { try { const m = document.cookie.match(/(?:^|; )teacher=([^;]*)/); return m ? decodeURIComponent(m[1]) : ""; } catch { return ""; } },
+  set(v) { try { document.cookie = "teacher=" + encodeURIComponent(v) + "; max-age=31536000; path=/; SameSite=Lax"; } catch {} } };
+let me = store.get("teacher", "") || nameCookie.get();
+if (me) { store.set("teacher", me); nameCookie.set(me); }
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
 
 function askName(force) {
   if (me && !force) return true;
-  const v = (prompt("기록에 남길 선생님 이름을 적어 주세요 (예: 김서희 원장)", me) || "").trim();
-  if (v) { me = v.slice(0, 20); store.set("teacher", me); }
-  $("#meBtn").textContent = me || "선생님 이름";
+  const msg = me ? "선생님 이름을 바꿀까요?" : "처음 한 번만 적어 주세요 🙂\n기록에 남길 선생님 이름 (예: 김서희 원장)\n다음부터는 자동으로 들어가요.";
+  const v = (prompt(msg, me) || "").trim();
+  if (v) { me = v.slice(0, 20); store.set("teacher", me); nameCookie.set(me); }
+  $("#meBtn").textContent = me ? "👤 " + me : "선생님 이름";
   return !!me;
 }
 $("#meBtn").onclick = () => askName(true);
@@ -276,8 +282,9 @@ function renderAdmin() {
 }
 
 $("#mock").hidden = !MOCK;
-$("#meBtn").textContent = me || "선생님 이름";
+$("#meBtn").textContent = me ? "👤 " + me : "선생님 이름";
 load();
+if (!me && !MOCK) setTimeout(() => askName(), 600);
 </script>
 </body>
 </html>
