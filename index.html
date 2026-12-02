@@ -141,6 +141,7 @@ const Mock = (() => {
     addNote: n => { const s = S.find(x => x.id === n.sid); notes.push({ id:"n"+Date.now(), time:"2026-12-02 21:40", sid:n.sid, name:s.name, teacher:n.teacher, kind:n.kind, book:n.book||"", text:n.text, req:n.req||"", lens:n.lens||"" }); return {id:1}; },
     deleteNote: id => { const i = notes.findIndex(n => n.id === id); if (i >= 0) notes.splice(i, 1); return true; },
     addRequest: r => { reqs.unshift({ id:"R"+Date.now(), time:"방금", title:r.title, guide:r.guide, due:r.due, ids:r.ids, done:[] }); return {}; },
+    updateRequest: r => { const x = reqs.find(q => q.id === r.id); Object.assign(x, { title: r.title, guide: r.guide, due: r.due, ids: r.ids }); return { id: r.id }; },
     closeRequest: id => { const i = reqs.findIndex(r => r.id === id); if (i >= 0) reqs.splice(i, 1); return true; },
   };
 })();
@@ -446,32 +447,57 @@ async function renderView() {
 }
 
 // ---------- 원장님: 한마디 부탁 만들기 ----------
-const R = { title: "", guide: "어머님께 보낼 안내글에 넣을 한마디 부탁드려요", due: "", ids: new Set(), q: "" };
+const R_GUIDE = "어머님께 보낼 안내글에 넣을 한마디 부탁드려요";
+const R = { title: "", guide: R_GUIDE, due: "", ids: new Set(), q: "", edit: null };
+const stuName = id => (INIT.students.find(s => s.id === id) || { name: id }).name;
+function resetR() { Object.assign(R, { title: "", guide: R_GUIDE, due: "", ids: new Set(), q: "", edit: null }); }
+function startEdit(r) {
+  Object.assign(R, { title: r.title, guide: r.guide, due: r.due, ids: new Set(r.ids), q: "", edit: r.id });
+  renderAdmin();
+  setTimeout(() => { const c = document.getElementById("reqCard"); c && c.scrollIntoView({ behavior: "smooth" }); }, 50);
+}
 function renderAdmin() {
   const m = $("#main");
-  const card = h("div", { class: "card" }, h("h2", {}, "선생님들께 한마디 부탁하기"));
+  const editing = R.edit && INIT.requests.find(r => r.id === R.edit);
+  if (R.edit && !editing) R.edit = null;
+  const card = h("div", { class: "card" + (editing ? " req" : ""), id: "reqCard" }, h("h2", {}, editing ? `✏️ 부탁 고치기 · ${editing.title}` : "선생님들께 한마디 부탁하기"));
   const t = h("input", { type: "text", placeholder: "예) 12월 코스 이동 안내", value: R.title }); t.oninput = () => R.title = t.value;
   const g = h("input", { type: "text", value: R.guide }); g.oninput = () => R.guide = g.value;
   const d = h("input", { type: "date", value: R.due }); d.oninput = () => R.due = d.value;
   const q = h("input", { type: "search", placeholder: "학생 이름 검색", value: R.q });
   const list = h("div", { class: "list" });
-  const draw = () => list.replaceChildren(...INIT.students.filter(s => !R.q || s.name.includes(R.q)).map(s => { const cb = h("input", { type: "checkbox" }); cb.checked = R.ids.has(s.id); cb.onchange = () => { cb.checked ? R.ids.add(s.id) : R.ids.delete(s.id); cnt.textContent = `${R.ids.size}명 선택`; }; return h("label", { class: "check" }, cb, h("span", {}, s.name), h("small", { class: "muted", style: "margin-left:auto" }, stuLine(s))); }));
+  // 고른 학생: 이름 옆 × 로 바로 빼기
+  const picked = h("div", { class: "chips", style: "margin-bottom:8px" });
+  const drawPicked = () => { picked.replaceChildren(...[...R.ids].map(id => h("button", { class: "chip on", onclick: () => { R.ids.delete(id); drawPicked(); draw(); } }, stuName(id) + " ×"))); cnt.textContent = `${R.ids.size}명 선택`; };
+  const draw = () => list.replaceChildren(...INIT.students.filter(s => !R.q || s.name.includes(R.q)).map(s => { const cb = h("input", { type: "checkbox" }); cb.checked = R.ids.has(s.id); cb.onchange = () => { cb.checked ? R.ids.add(s.id) : R.ids.delete(s.id); drawPicked(); }; return h("label", { class: "check" }, cb, h("span", {}, s.name), h("small", { class: "muted", style: "margin-left:auto" }, stuLine(s))); }));
   q.oninput = () => { R.q = q.value.trim(); draw(); };
-  const cnt = h("span", { class: "muted" }, `${R.ids.size}명 선택`);
-  draw();
+  const cnt = h("span", { class: "muted" }, "");
+  draw(); drawPicked();
   const go = h("button", { class: "btn", onclick: async () => {
     if (!R.title.trim() || !R.ids.size) return toast("제목과 학생을 골라 주세요");
     go.disabled = true;
-    try { await call("addRequest", { title: R.title, guide: R.guide, due: R.due, ids: [...R.ids] }); toast("선생님들께 부탁을 올렸어요"); R.title = ""; R.ids.clear(); await load(); }
-    catch (e) { toast("못 올렸어요: " + (e.message || e)); go.disabled = false; }
-  } }, "부탁 올리기");
-  card.append(h("label", { class: "t" }, "제목"), t, h("label", { class: "t" }, "선생님께 안내"), g, h("label", { class: "t" }, "마감 (선택)"), d, h("label", { class: "t" }, "학생"), q, list, h("div", { style: "margin-top:6px" }, cnt), go);
+    try {
+      if (editing) { await call("updateRequest", { id: editing.id, title: R.title, guide: R.guide, due: R.due, ids: [...R.ids] }); toast("부탁을 고쳤어요"); }
+      else { await call("addRequest", { title: R.title, guide: R.guide, due: R.due, ids: [...R.ids] }); toast("선생님들께 부탁을 올렸어요"); }
+      resetR(); await load();
+    } catch (e) { toast("못 했어요: " + (e.message || e)); go.disabled = false; }
+  } }, editing ? "고친 내용 저장" : "부탁 올리기");
+  card.append(h("label", { class: "t" }, "제목"), t, h("label", { class: "t" }, "선생님께 안내"), g, h("label", { class: "t" }, "마감 (선택)"), d,
+    h("label", { class: "t" }, "학생 ", cnt), picked, q, list, go);
+  if (editing) card.append(h("button", { class: "btn ghost", onclick: () => { resetR(); renderAdmin(); } }, "고치기 취소"),
+    h("p", { class: "muted", style: "margin:8px 0 0" }, "뺀 학생에게 이미 받은 한마디는 지워지지 않고 그대로 남아요."));
   const camp = campaignCard();
   const open = h("div", { class: "card" }, h("h2", {}, "진행 중인 부탁"));
   if (!INIT.requests.length) open.append(h("p", { class: "empty" }, "없어요"));
   for (const r of INIT.requests) open.append(h("div", { class: "note" }, h("div", { class: "row" }, h("b", {}, r.title), h("span", { class: r.done.length === r.ids.length ? "done" : "todo" }, `${r.done.length}/${r.ids.length}명 작성`)),
-    h("p", { class: "muted" }, r.ids.map(id => (INIT.students.find(s => s.id === id) || { name: id }).name + (r.done.includes(id) ? " ✓" : "")).join(", ")),
-    h("button", { class: "del", style: "margin-left:0", onclick: async () => { if (!confirm(`'${r.title}' 부탁을 닫을까요? (적은 한마디는 그대로 남아요)`)) return; await call("closeRequest", r.id); toast("닫았어요"); load(); } }, "부탁 닫기")));
+    h("div", { class: "chips", style: "margin:6px 0" }, r.ids.map(id => h("button", { class: "chip", title: "이 학생 빼기", onclick: async () => {
+      if (r.ids.length === 1) return toast("마지막 학생이에요. 빼려면 '부탁 닫기'를 눌러 주세요");
+      if (!confirm(`'${r.title}'에서 ${stuName(id)}을(를) 뺄까요?${r.done.includes(id) ? " (이미 받은 한마디는 남아요)" : ""}`)) return;
+      try { await call("updateRequest", { id: r.id, title: r.title, guide: r.guide, due: r.due, ids: r.ids.filter(x => x !== id) }); toast(`${stuName(id)} 뺐어요`); load(); } catch (e) { toast("못 뺐어요: " + (e.message || e)); }
+    } }, stuName(id) + (r.done.includes(id) ? " ✓" : "") + " ×"))),
+    h("div", { class: "row", style: "justify-content:flex-start;gap:16px" },
+      h("button", { class: "del", style: "margin-left:0;color:var(--accent);font-weight:700", onclick: () => startEdit(r) }, "✏️ 고치기 (학생 더하기·빼기)"),
+      h("button", { class: "del", style: "margin-left:0", onclick: async () => { if (!confirm(`'${r.title}' 부탁을 닫을까요? (적은 한마디는 그대로 남아요)`)) return; await call("closeRequest", r.id); toast("닫았어요"); if (R.edit === r.id) resetR(); load(); } }, "부탁 닫기"))));
   m.replaceChildren(camp, card, open);
 }
 
@@ -490,7 +516,7 @@ function campaignCard() {
       card.append(h("label", { class: "t" }, "아직 부족한 아이 (적은 순)"),
         h("div", { class: "list" }, lack.map(s => { const l = fbOf(s).lens || {}; const miss = (INIT.lenses || []).filter(k => !l[k]);
           return h("div", { class: "check" }, fbBadge(s), h("span", {}, s.name), h("small", { class: "muted", style: "margin-left:auto" }, miss.length ? "없는 눈: " + miss.join("·") : "")); })),
-        h("button", { class: "btn ghost", onclick: () => { R.ids = new Set(lack.map(s => s.id)); R.title = R.title || cur.title; R.guide = "연말 인사에 넣을 아이의 기특한 모습·성장한 점을 한마디 부탁드려요"; renderAdmin(); setTimeout(() => document.querySelectorAll(".card")[1].scrollIntoView({ behavior: "smooth" }), 50); toast(`부족한 아이 ${lack.length}명을 골라 뒀어요. 아래에서 '부탁 올리기'를 눌러 주세요`); } }, `부족한 ${lack.length}명 한마디 부탁하기 ↓`));
+        h("button", { class: "btn ghost", onclick: () => { R.edit = null; R.ids = new Set(lack.map(s => s.id)); R.title = R.title || cur.title; R.guide = "연말 인사에 넣을 아이의 기특한 모습·성장한 점을 한마디 부탁드려요"; renderAdmin(); setTimeout(() => document.querySelectorAll(".card")[1].scrollIntoView({ behavior: "smooth" }), 50); toast(`부족한 아이 ${lack.length}명을 골라 뒀어요. 아래에서 '부탁 올리기'를 눌러 주세요`); } }, `부족한 ${lack.length}명 한마디 부탁하기 ↓`));
     }
     card.append(h("button", { class: "del", style: "margin:10px 0 0", onclick: async () => { if (!confirm("피드백 모으기를 끝낼까요? (모은 기록은 그대로 남아요)")) return; await call("setCampaign", null); toast("끝냈어요"); load(); } }, "모으기 끝내기"));
     return card;
