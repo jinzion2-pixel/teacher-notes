@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2f6f5e">
+<meta name="apple-mobile-web-app-title" content="선생님 기록">
+<link rel="manifest" href="manifest.json">
+<title>장검점 선생님 기록</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#22252b;--ink-2:#5d6470;--line:#e4e0d6;--accent:#2f6f5e;--accent-2:#e6f0ec;--warn:#b3541e;--warn-2:#fbeee4;--chip:#f0ede6}
+@media (prefers-color-scheme: dark){:root{--bg:#17191c;--card:#202328;--ink:#ecebe7;--ink-2:#a3a8b0;--line:#33373e;--accent:#6fc3a8;--accent-2:#1f3a33;--warn:#f0a070;--warn-2:#3a2a20;--chip:#2a2e34}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top h1{font-size:17px;margin:0}
+.me{font-size:13px;color:var(--ink-2);background:none;border:1px solid var(--line);border-radius:99px;padding:4px 10px;color:var(--ink)}
+nav{display:flex;gap:4px;margin-top:8px;overflow-x:auto}
+nav button{flex:1 0 auto;background:none;border:0;border-bottom:3px solid transparent;padding:8px 6px;font-size:14px;color:var(--ink-2);font-weight:600}
+nav button.on{color:var(--accent);border-bottom-color:var(--accent)}
+nav .badge[hidden]{display:none}
+nav .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:3px;border-radius:9px;background:var(--warn);color:#fff;font-size:11px;line-height:18px}
+main{max-width:640px;margin:0 auto;padding:14px 16px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 10px}
+label.t{display:block;font-size:13px;color:var(--ink-2);margin:12px 0 6px;font-weight:600}
+input[type=text],input[type=search],input[type=date],textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:96px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:99px;padding:7px 12px;font:inherit;font-size:14px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;padding:13px;margin-top:14px}
+.btn.ghost{background:var(--accent-2);color:var(--accent)}
+.btn:disabled{opacity:.5}
+.stu{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;font:inherit;color:var(--ink)}
+.stu small,.muted{color:var(--ink-2);font-size:13px}
+.picked{display:flex;justify-content:space-between;align-items:center;background:var(--accent-2);border-radius:10px;padding:10px 12px}
+.picked button{background:none;border:0;color:var(--accent);font:inherit;font-weight:600}
+.list{max-height:280px;overflow:auto;margin-top:6px}
+.note{border-top:1px solid var(--line);padding:10px 0}
+.note:first-child{border-top:0}
+.note .h{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--ink-2)}
+.tag{background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;color:var(--ink)}
+.tag.r{background:var(--warn-2);color:var(--warn)}
+.note p{margin:4px 0 0;white-space:pre-wrap;word-break:break-word}
+.del{margin-left:auto;background:none;border:0;color:var(--ink-2);font-size:12px;text-decoration:underline}
+.req{border-left:4px solid var(--warn);}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.done{color:var(--accent);font-weight:700;font-size:13px}
+.todo{color:var(--warn);font-weight:700;font-size:13px}
+.books{display:flex;flex-direction:column;gap:4px}
+.bk{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;color:var(--ink)}
+.bk.on{border-color:var(--accent);background:var(--accent-2)}
+.bk small{color:var(--ink-2)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+.mock{background:var(--warn-2);color:var(--warn);font-size:13px;padding:8px 16px;text-align:center}
+.empty{color:var(--ink-2);text-align:center;padding:16px 0;font-size:14px}
+.check{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.check input{width:20px;height:20px}
+.copybox{white-space:pre-wrap;background:var(--chip);border-radius:10px;padding:10px;font-size:14px}
+</style>
+</head>
+<body>
+<div id="mock" class="mock" hidden>미리보기: 가상 학생으로 보여 주는 화면이에요 (실제 기록 아님)</div>
+<header>
+  <div class="top"><h1>장검점 선생님 기록</h1><button class="me" id="meBtn">선생님 이름</button></div>
+  <nav id="nav">
+    <button data-v="write" class="on">기록하기</button>
+    <button data-v="ask">한마디 부탁 <span class="badge" id="askBadge" hidden></span></button>
+    <button data-v="view">학생별 보기</button>
+    <button data-v="admin">원장님</button>
+  </nav>
+</header>
+<main id="main"><p class="empty">불러오는 중…</p></main>
+<div id="toast"></div>
+
+<script>
+// ---------- 서버 호출: 구글 앱스 스크립트 주소로 요청 (구글 로그인 상태와 상관없음). 주소 뒤에 ?mock 을 붙이면 가상 자료 ----------
+const API = "https://script.google.com/macros/s/AKfycbw0TdOsWJ5m_lrOkm7-9tlgchYizgrZCizWQUYfAcPJlOrELR2bKViMgPWO-OYHpnQB/exec";
+const MOCK = new URLSearchParams(location.search).has("mock");
+const call = async (fn, ...args) => {
+  if (MOCK) return new Promise((ok, no) => setTimeout(() => { try { ok(Mock[fn](...args)); } catch (e) { no(e); } }, 150));
+  let r;
+  try { r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn, args }) }); }
+  catch (e) { throw new Error("인터넷 연결을 확인해 주세요"); }
+  const j = await r.json().catch(() => null);
+  if (!j) throw new Error("서버 응답을 읽지 못했어요");
+  if (!j.ok) throw new Error(j.error);
+  return j.data;
+};
+const Mock = (() => {
+  const S = [["9001","가상학생가","5","3","2"],["9002","가상학생나","3","2","1"],["9003","가상학생다","7","4","3"]].map(([id,name,grade,level,course]) => ({id,name,grade,level,course}));
+  const notes = [{ id:"n1", time:"2026-12-01 16:20", sid:"9001", name:"가상학생가", teacher:"가상 선생님", kind:"대화 후 상승", book:"가상 책 1", text:"(예시) 줄거리를 같이 이야기한 뒤 재독에서 60→85로 올랐어요.", req:"" }];
+  const reqs = [{ id:"R1", time:"2026-12-02 10:00", title:"(예시) 코스 이동 안내", guide:"어머님께 전할 한마디 부탁드려요", due:"", ids:["9001","9002"], done:[] }];
+  return {
+    getInit: () => ({ students:S, kinds:["어려운 책","어휘 공부","시트지 공부","대화 후 상승","독서노트","아이가 한 말","읽기·독해 트레이닝","기타"], reportKind:"리포트 한마디", requests: reqs.map(r => ({...r, done: r.ids.filter(id => notes.some(n => n.req === r.id && n.sid === id))})), recent: notes.slice().reverse() }),
+    getStudent: id => ({ books:[{title:"가상 책 1",level:"3",genre:"문학",hist:"60→85",date:"2026-12-01"},{title:"가상 책 2",level:"3",genre:"과학",hist:"70",date:"2026-11-28"}], notes: notes.filter(n => n.sid === id).reverse() }),
+    addNote: n => { const s = S.find(x => x.id === n.sid); notes.push({ id:"n"+Date.now(), time:"방금", sid:n.sid, name:s.name, teacher:n.teacher, kind:n.kind, book:n.book||"", text:n.text, req:n.req||"" }); return {id:1}; },
+    deleteNote: id => { const i = notes.findIndex(n => n.id === id); if (i >= 0) notes.splice(i, 1); return true; },
+    addRequest: r => { reqs.unshift({ id:"R"+Date.now(), time:"방금", title:r.title, guide:r.guide, due:r.due, ids:r.ids, done:[] }); return {}; },
+    closeRequest: id => { const i = reqs.findIndex(r => r.id === id); if (i >= 0) reqs.splice(i, 1); return true; },
+  };
+})();
+
+// ---------- 공통 ----------
+const $ = (s, el = document) => el.querySelector(s);
+const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v); } for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : String(c)); return e; };
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 2200); };
+const gradeTxt = g => { const n = +g; return !n ? "" : n <= 6 ? `초${n}` : `중${n - 6}`; };
+const lvTxt = l => String(l) === "0" ? "기초" : `${l}레벨`;
+const stuLine = s => `${gradeTxt(s.grade)} · ${lvTxt(s.level)} · ${s.course}코스`;
+let INIT = null, view = "write";
+let me = store.get("teacher", "");
+
+function askName(force) {
+  if (me && !force) return true;
+  const v = (prompt("기록에 남길 선생님 이름을 적어 주세요 (예: 김서희 원장)", me) || "").trim();
+  if (v) { me = v.slice(0, 20); store.set("teacher", me); }
+  $("#meBtn").textContent = me || "선생님 이름";
+  return !!me;
+}
+$("#meBtn").onclick = () => askName(true);
+
+async function load() {
+  try { INIT = await call("getInit"); }
+  catch (e) { $("#main").replaceChildren(h("p", { class: "empty" }, "불러오지 못했어요: " + (e.message || e))); return; }
+  const open = INIT.requests.reduce((a, r) => a + r.ids.length - r.done.length, 0);
+  $("#askBadge").hidden = !open; $("#askBadge").textContent = open;
+  render();
+}
+document.getElementById("nav").onclick = e => { const b = e.target.closest("button[data-v]"); if (!b) return; view = b.dataset.v; for (const x of document.querySelectorAll("nav button")) x.classList.toggle("on", x === b); render(); };
+function render() { ({ write: renderWrite, ask: renderAsk, view: renderView, admin: renderAdmin })[view](); window.scrollTo(0, 0); }
+
+// 학생 고르기 (검색)
+function studentPicker(onPick, picked) {
+  const box = h("div");
+  if (picked) { box.append(h("div", { class: "picked" }, h("div", {}, h("b", {}, picked.name), " ", h("small", { class: "muted" }, stuLine(picked))), h("button", { onclick: () => onPick(null) }, "바꾸기"))); return box; }
+  const q = h("input", { type: "search", placeholder: "학생 이름 검색", autocomplete: "off" });
+  const list = h("div", { class: "list" });
+  const draw = () => { const t = q.value.trim(); list.replaceChildren(...INIT.students.filter(s => !t || s.name.includes(t)).map(s => h("button", { class: "stu", onclick: () => onPick(s) }, h("span", {}, s.name), h("small", {}, stuLine(s))))); };
+  q.oninput = draw; draw(); box.append(q, list); return box;
+}
+function noteItem(n, onDel) {
+  return h("div", { class: "note" },
+    h("div", { class: "h" }, h("span", { class: "tag" + (n.kind === INIT.reportKind ? " r" : "") }, n.kind), n.book ? h("span", {}, "📖 " + n.book) : null, h("span", {}, n.time + " · " + n.teacher),
+      onDel ? h("button", { class: "del", onclick: onDel }, "지우기") : null),
+    h("p", {}, n.text));
+}
+
+// ---------- 기록하기 ----------
+const W = { stu: null, kind: null, book: "", text: "", detail: null };
+async function renderWrite() {
+  const m = $("#main");
+  const card = h("div", { class: "card" }, h("h2", {}, "평소 기록 남기기"));
+  card.append(h("label", { class: "t" }, "학생"), studentPicker(async s => { W.stu = s; W.book = ""; W.detail = null; renderWrite(); if (s) { W.detail = await call("getStudent", s.id); if (W.stu === s) renderWrite(); } }, W.stu));
+  card.append(h("label", { class: "t" }, "어떤 기록인가요?"), h("div", { class: "chips" }, INIT.kinds.map(k => h("button", { class: "chip" + (W.kind === k ? " on" : ""), onclick: () => { W.kind = k; renderWrite(); } }, k))));
+  if (W.stu) {
+    card.append(h("label", { class: "t" }, "관련 책 (선택)"));
+    if (!W.detail) card.append(h("p", { class: "muted" }, "최근 읽은 책 불러오는 중…"));
+    else {
+      const bl = h("div", { class: "books" }, W.detail.books.slice(0, 6).map(b => h("button", { class: "bk" + (W.book === b.title ? " on" : ""), onclick: () => { W.book = W.book === b.title ? "" : b.title; renderWrite(); } }, b.title, " ", h("small", {}, `${lvTxt(b.level)} ${b.genre} · ${b.hist}`))));
+      const other = h("input", { type: "text", placeholder: "목록에 없으면 책 제목을 직접 적기", value: W.detail.books.some(b => b.title === W.book) ? "" : W.book });
+      other.oninput = () => { W.book = other.value; for (const x of bl.querySelectorAll(".bk")) x.classList.remove("on"); };
+      card.append(bl, other);
+    }
+  }
+  const ta = h("textarea", { placeholder: "예) 대화하며 줄거리를 정리하니 재독에서 60→85로 올랐어요. / '선생님 이 책 또 읽고 싶어요'라고 했어요." });
+  ta.value = W.text; ta.oninput = () => W.text = ta.value;
+  card.append(h("label", { class: "t" }, "내용"), ta);
+  const save = h("button", { class: "btn", onclick: async () => {
+    if (!W.stu) return toast("학생을 골라 주세요");
+    if (!W.kind) return toast("기록 종류를 골라 주세요");
+    if (!W.text.trim()) return toast("내용을 적어 주세요");
+    if (!askName()) return;
+    save.disabled = true;
+    try { await call("addNote", { sid: W.stu.id, kind: W.kind, book: W.book, text: W.text, teacher: me }); toast(`${W.stu.name} 기록 저장했어요`); W.text = ""; W.kind = null; W.book = ""; W.detail = await call("getStudent", W.stu.id); await load(); }
+    catch (e) { toast("저장 못 했어요: " + (e.message || e)); save.disabled = false; }
+  } }, "저장");
+  card.append(save);
+  const recent = h("div", { class: "card" }, h("h2", {}, W.stu ? `${W.stu.name} 최근 기록` : "방금 남긴 기록들"));
+  const ns = W.stu ? (W.detail ? W.detail.notes : []) : INIT.recent;
+  recent.append(...(ns.length ? ns.slice(0, 10).map(n => noteItem(n)) : [h("p", { class: "empty" }, "아직 기록이 없어요")]));
+  m.replaceChildren(card, recent);
+}
+
+// ---------- 한마디 부탁 ----------
+const A = { req: null, stu: null, detail: null, text: "" };
+async function renderAsk() {
+  const m = $("#main");
+  if (!INIT.requests.length) { m.replaceChildren(h("div", { class: "card" }, h("p", { class: "empty" }, "지금 부탁받은 한마디가 없어요 🙂"))); return; }
+  if (A.stu) {
+    const r = A.req, s = A.stu;
+    const card = h("div", { class: "card req" }, h("div", { class: "row" }, h("h2", {}, `${s.name} · ${r.title}`), h("button", { class: "del", onclick: () => { A.stu = null; renderAsk(); } }, "목록으로")),
+      h("p", { class: "muted" }, stuLine(s) + (r.guide ? " · " + r.guide : "")));
+    const ta = h("textarea", { placeholder: "어머님께 전할 한마디. 예) 요즘 긴 책도 끝까지 집중해서 읽는 모습이 정말 기특합니다^^" });
+    ta.value = A.text; ta.oninput = () => A.text = ta.value;
+    card.append(h("label", { class: "t" }, "선생님이 본 모습 · 어머님께 전할 말"), ta);
+    const save = h("button", { class: "btn", onclick: async () => {
+      if (!A.text.trim()) return toast("한마디를 적어 주세요");
+      if (!askName()) return;
+      save.disabled = true;
+      try { await call("addNote", { sid: s.id, kind: INIT.reportKind, text: A.text, teacher: me, req: r.id }); toast("고마워요! 저장했어요"); A.stu = null; A.text = ""; await load(); }
+      catch (e) { toast("저장 못 했어요: " + (e.message || e)); save.disabled = false; }
+    } }, "저장");
+    card.append(save);
+    const hist = h("div", { class: "card" }, h("h2", {}, "참고: 이 학생 기록"));
+    if (!A.detail) hist.append(h("p", { class: "muted" }, "불러오는 중…"));
+    else {
+      hist.append(...(A.detail.notes.length ? A.detail.notes.slice(0, 15).map(n => noteItem(n)) : [h("p", { class: "empty" }, "아직 남긴 기록이 없어요")]));
+      if (A.detail.books.length) hist.append(h("label", { class: "t" }, "최근 읽은 책"), h("div", { class: "books" }, A.detail.books.slice(0, 5).map(b => h("div", { class: "bk" }, b.title, " ", h("small", {}, `${b.genre} · ${b.hist}`)))));
+    }
+    m.replaceChildren(card, hist);
+    return;
+  }
+  m.replaceChildren(...INIT.requests.map(r => h("div", { class: "card req" },
+    h("h2", {}, r.title), h("p", { class: "muted", style: "margin:-6px 0 6px" }, [r.guide, r.due ? "마감 " + r.due : ""].filter(Boolean).join(" · ") || `${r.time} 요청`),
+    ...r.ids.map(id => { const s = INIT.students.find(x => x.id === id) || { id, name: id, grade: "", level: "", course: "" }; const done = r.done.includes(id);
+      return h("button", { class: "stu", onclick: async () => { A.req = r; A.stu = s; A.text = ""; A.detail = null; renderAsk(); A.detail = await call("getStudent", s.id); if (A.stu === s) renderAsk(); } },
+        h("span", {}, s.name, " ", h("small", {}, stuLine(s))), h("span", { class: done ? "done" : "todo" }, done ? "작성함 ✓" : "부탁해요")); }))));
+}
+
+// ---------- 학생별 보기 ----------
+const V = { stu: null, detail: null, kind: "" };
+async function renderView() {
+  const m = $("#main");
+  const card = h("div", { class: "card" }, h("h2", {}, "학생별 기록 모아 보기"), studentPicker(async s => { V.stu = s; V.detail = null; renderView(); if (s) { V.detail = await call("getStudent", s.id); if (V.stu === s) renderView(); } }, V.stu));
+  const out = [card];
+  if (V.stu) {
+    const box = h("div", { class: "card" });
+    if (!V.detail) box.append(h("p", { class: "muted" }, "불러오는 중…"));
+    else {
+      const kinds = ["", ...INIT.kinds, INIT.reportKind];
+      box.append(h("div", { class: "chips", style: "margin-bottom:8px" }, kinds.map(k => h("button", { class: "chip" + (V.kind === k ? " on" : ""), onclick: () => { V.kind = k; renderView(); } }, k || "전체"))));
+      const ns = V.detail.notes.filter(n => !V.kind || n.kind === V.kind);
+      box.append(...(ns.length ? ns.map(n => noteItem(n, async () => { if (!confirm("이 기록을 지울까요?")) return; await call("deleteNote", n.id); toast("지웠어요"); V.detail = await call("getStudent", V.stu.id); renderView(); })) : [h("p", { class: "empty" }, "기록이 없어요")]));
+    }
+    out.push(box);
+  }
+  m.replaceChildren(...out);
+}
+
+// ---------- 원장님: 한마디 부탁 만들기 ----------
+const R = { title: "", guide: "어머님께 보낼 안내글에 넣을 한마디 부탁드려요", due: "", ids: new Set(), q: "" };
+function renderAdmin() {
+  const m = $("#main");
+  const card = h("div", { class: "card" }, h("h2", {}, "선생님들께 한마디 부탁하기"));
+  const t = h("input", { type: "text", placeholder: "예) 12월 코스 이동 안내", value: R.title }); t.oninput = () => R.title = t.value;
+  const g = h("input", { type: "text", value: R.guide }); g.oninput = () => R.guide = g.value;
+  const d = h("input", { type: "date", value: R.due }); d.oninput = () => R.due = d.value;
+  const q = h("input", { type: "search", placeholder: "학생 이름 검색", value: R.q });
+  const list = h("div", { class: "list" });
+  const draw = () => list.replaceChildren(...INIT.students.filter(s => !R.q || s.name.includes(R.q)).map(s => { const cb = h("input", { type: "checkbox" }); cb.checked = R.ids.has(s.id); cb.onchange = () => { cb.checked ? R.ids.add(s.id) : R.ids.delete(s.id); cnt.textContent = `${R.ids.size}명 선택`; }; return h("label", { class: "check" }, cb, h("span", {}, s.name), h("small", { class: "muted", style: "margin-left:auto" }, stuLine(s))); }));
+  q.oninput = () => { R.q = q.value.trim(); draw(); };
+  const cnt = h("span", { class: "muted" }, `${R.ids.size}명 선택`);
+  draw();
+  const go = h("button", { class: "btn", onclick: async () => {
+    if (!R.title.trim() || !R.ids.size) return toast("제목과 학생을 골라 주세요");
+    go.disabled = true;
+    try { await call("addRequest", { title: R.title, guide: R.guide, due: R.due, ids: [...R.ids] }); toast("선생님들께 부탁을 올렸어요"); R.title = ""; R.ids.clear(); await load(); }
+    catch (e) { toast("못 올렸어요: " + (e.message || e)); go.disabled = false; }
+  } }, "부탁 올리기");
+  card.append(h("label", { class: "t" }, "제목"), t, h("label", { class: "t" }, "선생님께 안내"), g, h("label", { class: "t" }, "마감 (선택)"), d, h("label", { class: "t" }, "학생"), q, list, h("div", { style: "margin-top:6px" }, cnt), go);
+  const open = h("div", { class: "card" }, h("h2", {}, "진행 중인 부탁"));
+  if (!INIT.requests.length) open.append(h("p", { class: "empty" }, "없어요"));
+  for (const r of INIT.requests) open.append(h("div", { class: "note" }, h("div", { class: "row" }, h("b", {}, r.title), h("span", { class: r.done.length === r.ids.length ? "done" : "todo" }, `${r.done.length}/${r.ids.length}명 작성`)),
+    h("p", { class: "muted" }, r.ids.map(id => (INIT.students.find(s => s.id === id) || { name: id }).name + (r.done.includes(id) ? " ✓" : "")).join(", ")),
+    h("button", { class: "del", style: "margin-left:0", onclick: async () => { if (!confirm(`'${r.title}' 부탁을 닫을까요? (적은 한마디는 그대로 남아요)`)) return; await call("closeRequest", r.id); toast("닫았어요"); load(); } }, "부탁 닫기")));
+  m.replaceChildren(card, open);
+}
+
+$("#mock").hidden = !MOCK;
+$("#meBtn").textContent = me || "선생님 이름";
+load();
+</script>
+</body>
+</html>
