@@ -89,7 +89,9 @@ label{font-size:13px;font-weight:500;color:var(--ink-2);display:block;margin-bot
 .paper .cheer{background:#e6f1ea;border-radius:10px;padding:10px 14px;margin-top:10px;color:#1f5a36;font-size:14px;white-space:pre-wrap}
 .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 @media(max-width:600px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.pcard{background:#fff;border:1px solid #dfe3e6;border-radius:8px;padding:8px 10px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;font-size:13px}
+.pcard{background:#fff;border:1px solid #dfe3e6;border-radius:8px;padding:8px 10px;min-height:110px;display:flex;gap:8px;font-size:13px}
+.pcard .cv{width:54px;height:76px;object-fit:cover;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.25);flex:none;background:#eee}
+.pcard .tx{display:flex;flex-direction:column;justify-content:space-between;flex:1;min-width:0}
 .pcard .g{color:#3c7d59;font-weight:700;font-size:11.5px}
 .pcard .ft{display:flex;justify-content:space-between;align-items:flex-end;color:#8a97a3;font-size:11px}
 .pcard .ring{width:28px;height:28px;border-radius:50%;border:2px solid #4b7266}
@@ -105,6 +107,7 @@ label{font-size:13px;font-weight:500;color:var(--ink-2);display:block;margin-bot
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<script src="covers.js"></script>
 <script>
 // 인터넷판: 학생 자료는 파일에 없고, 열람 열쇠(#k=…)가 있는 주소로 열 때만 구글 시트에서 불러옵니다.
 (function () {
@@ -368,7 +371,7 @@ function boardView(s){
   </div>
   <div id="printArea"><div class="paper"><div class="ph"><span class="tag">${esc(name)} · ${esc(LV(s["레벨"]))} · ${esc(s["코스"])}코스</span><h3>${esc(goal)}</h3><div style="font-size:12px;opacity:.85">리드인 독서중심논술학원 장검점</div></div>
     <div class="cheer">${esc(cheer)}</div>
-    <div class="pgrid">${list.map((b,i)=>`<div class="pcard"><div><div class="g">${String(i+1).padStart(2,"0")} ${esc(b["장르"])}</div><div>${esc(b["도서명"].replace(/\s*\(.*?\)\s*$/,""))}</div></div><div class="ft"><span>읽은 날 &nbsp; 월 &nbsp; 일</span><span class="ring"></span></div></div>`).join("")}</div>
+    <div class="pgrid">${list.map((b,i)=>{ const cv = (window.BOOK_COVERS||{})[b["도서명"]]; return `<div class="pcard">${cv?`<img class="cv" src="https://www.readin.co.kr/${esc(cv)}" alt="">`:""}<div class="tx"><div><div class="g">${String(i+1).padStart(2,"0")} ${b["구분"]==="진로"&&b["진로영역"]?"진로 · "+esc(b["진로영역"]):esc(b["장르"])}</div><div>${esc(b["도서명"].replace(/^\[(구판|개정)\]\s*/,"").replace(/\s*\(.*?\)\s*$/,""))}</div></div><div class="ft"><span>읽은 날 &nbsp; 월 &nbsp; 일</span><span class="ring"></span></div></div></div>`; }).join("")}</div>
     <div class="foot">끝까지 읽은 책에는 동그라미에 완독 표시를 해 보자!</div></div></div>
   </div>`;
 }
