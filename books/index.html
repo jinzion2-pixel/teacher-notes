@@ -543,20 +543,23 @@ const jong = t => { const c = String(t).charCodeAt(String(t).length - 1) - 0xAC0
 function strongOf(s, keys){ // 초독 70% 이상, 5권 이상인 영역 중 가장 높은 것 (자랑은 70% 이상만)
   const F = firstStats(s); return keys.map(k => [k, (F.ther[k]||F.gen[k]||{}).avg ?? null, (F.ther[k]||F.gen[k]||{}).n || 0]).filter(x => x[1]!==null && x[1] >= 70 && x[2] >= RULE.minBooks).sort((a,b)=>b[1]-a[1])[0] || null; }
 function boardCheer(s, cnt){
-  const id = String(s["리드인 학생번호"]), course = String(s["코스"]), g = groupOf(id), grade = num(s["학년"]);
+  // 원장님 말투(블로그·안내글 참고, 2026-12-04): 추상적인 말(힘, 단단하게, 세상을 보는 눈…) 대신 아이가 실제로 한 일(책 이름, 점수, 권수)과 할 일을 짧게
+  const id = String(s["리드인 학생번호"]), course = String(s["코스"]), g = groupOf(id);
   const name = s["이름"], given = name.length >= 3 ? name.slice(1) : name;
   const L = [];
-  if (course==="1") L.push(`${given} 학생, 이야기 속 인물의 마음과 생각을 따라가며 읽는 책 ${cnt}권이에요.`);
-  else if (course==="2") L.push(`${given} 학생, 사회·과학·예술 책으로 아는 세상을 넓혀 가는 ${cnt}권이에요.`);
-  else if (course==="3") { const w = course3Info(s).weak.map(x=>x.t); L.push(w.length===2 ? `${given} 학생, ${w[0]} 힘과 ${w[1]} 힘을 키워 주는 책 ${cnt}권이에요.` : `${given} 학생, 읽기 힘을 골고루 키워 주는 책 ${cnt}권이에요.`); }
-  else if (course==="4") L.push(`${given} 학생, 관심 있는 진로를 책 속에서 찾아보는 ${cnt}권이에요.`);
-  else L.push(`${given} 학생, 즐겁게 읽을 책 ${cnt}권이에요.`);
-  const keys = course==="1" ? ["문학","인문"] : course==="2" ? ["사회","과학","예술"] : course==="3" ? THER : GEN;
-  const st = strongOf(s, keys);
-  if (st) L.push(course==="3" ? `${st[0]} 문제를 잘 풀어 온 힘이 큰 도움이 될 거예요.` : `${st[0]} 책을 꼼꼼히 이해해 온 것처럼 이번 책들도 잘 해낼 수 있어요.`);
-  if (g==="focus") L.push(grade!==null && grade <= 2 ? "한 권씩 천천히 읽어도 괜찮아요. 끝까지 읽는 것이 가장 큰 힘이에요!" : "서두르지 않고 한 권씩 끝까지 읽는 것이 가장 큰 힘이 돼요. 선생님이 옆에서 함께할게요!");
-  else if (g==="top") L.push("조금 더 도전이 되는 책도 들어 있어요. 지금처럼 꼼꼼히 읽으면 충분히 해낼 수 있어요!");
-  else L.push("빠르게 읽는 힘과 문제를 정확하게 확인하는 습관을 지금처럼 키워 가요. 응원해요!");
+  if (course==="1") L.push(`우리 ${given}, 이번 독서판은 이야기책이랑 인문책 ${cnt}권이에요.`);
+  else if (course==="2") L.push(`우리 ${given}, 이번엔 사회·과학·예술 책 ${cnt}권이에요. 모르는 낱말은 표시해 두었다가 선생님한테 물어봐요.`);
+  else if (course==="3") { const w = course3Info(s).weak.map(x=>x.t); L.push(w.length===2 ? `우리 ${given}, 이번 책들은 ${w[0]}·${w[1]} 문제를 더 연습하려고 골랐어요.` : `우리 ${given}, 이번 책들은 어휘·사실·추론·비판 문제를 골고루 연습하려고 골랐어요.`); }
+  else if (course==="4") L.push(`우리 ${given}, 궁금한 직업이 나오는 책 ${cnt}권이에요. 읽다가 마음에 드는 직업이 생기면 꼭 말해 주세요.`);
+  else L.push(`우리 ${given}, 이번 독서판은 ${cnt}권이에요.`);
+  // 최근 10권 중 처음 읽고 80점 넘은 책 (가장 높은 점수, 같으면 최근) — 실제 기억나는 일로 칭찬
+  const title = t => String(t||"").replace(/^\[(구판|개정)\]\s*/,"").replace(/\[.*?\]/g,"").replace(/\(.*?\)/g,"").trim();
+  const good = (recByStu[id]||[]).map(r => ({ t: title(r["도서명"]), v: num(String(r["진단 이력(초독→재독)"]).split("→")[0]), d: String(r["마지막 진단일"]) }))
+    .filter(x => x.v!==null && x.v >= 80 && x.t).sort((a,b)=>b.v-a.v || b.d.localeCompare(a.d))[0];
+  if (good) L.push(`지난번 『${good.t}』 처음 읽고 ${good.v}점 받았죠? 그때처럼 읽으면 돼요^^`);
+  if (g==="focus") L.push("천천히 읽어도 괜찮아요. 한 권 다 읽을 때마다 동그라미 하나씩!");
+  else if (g==="top") L.push(`이번엔 조금 두꺼운 책도 넣었어요. ${given}${jong(given)?"이라면":"라면"} 할 수 있어요.`);
+  else L.push(good ? "다 채우면 분식 쿠폰 받는 거 잊지 마세요!" : "다 채우면 분식 쿠폰 받는 거 잊지 마세요^^");
   return L.join("\n");
 }
 function boardView(s){
@@ -565,7 +568,7 @@ function boardView(s){
   const sel = store.get("sel:" + id, null);
   const picked = sel ? R.list.filter(b => sel.includes(b["도서명"])) : R.list.slice(0, lv<=2?12:9);
   const cnt = store.get("cnt:" + id, picked.length);
-  const goal = store.get("goal:" + id, `${cnt}권을 끝까지 읽고 ${LV(lv)}${jong(LV(lv))?"을":"를"} 멋지게 마무리해요!`);
+  const goal = store.get("goal:" + id, `${LV(lv)} 책 ${cnt}권 완독하기!`);
   const autoCheer = boardCheer(s, cnt), cheer = store.get("cheer:" + id, autoCheer);
   const list = picked.slice(0, cnt);
   return `<div class="stack">${boardBanner(s)}
