@@ -549,14 +549,14 @@ function boardCheer(s, cnt){
   const L = [];
   if (course==="1") L.push(`우리 ${given}, 이번 독서판은 이야기책이랑 인문책 ${cnt}권이에요.`);
   else if (course==="2") L.push(`우리 ${given}, 이번엔 사회·과학·예술 책 ${cnt}권이에요. 모르는 낱말은 표시해 두었다가 선생님한테 물어봐요.`);
-  else if (course==="3") { const w = course3Info(s).weak.map(x=>x.t); L.push(w.length===2 ? `우리 ${given}, 이번 책들은 ${w[0]}·${w[1]} 문제를 더 연습하려고 골랐어요.` : `우리 ${given}, 이번 책들은 어휘·사실·추론·비판 문제를 골고루 연습하려고 골랐어요.`); }
+  else if (course==="3") { const w = course3Info(s).weak.map(x=>x.t); L.push(w.length===2 ? `우리 ${given}, 이번 책들은 ${w[0]}·${w[1]} 힘을 키우려고 골랐어요.` : `우리 ${given}, 이번 책들은 어휘·사실·추론·비판 힘을 골고루 키우려고 골랐어요.`); }
   else if (course==="4") L.push(`우리 ${given}, 궁금한 직업이 나오는 책 ${cnt}권이에요. 읽다가 마음에 드는 직업이 생기면 꼭 말해 주세요.`);
   else L.push(`우리 ${given}, 이번 독서판은 ${cnt}권이에요.`);
   // 최근 10권 중 처음 읽고 80점 넘은 책 (가장 높은 점수, 같으면 최근) — 실제 기억나는 일로 칭찬
   const title = t => String(t||"").replace(/^\[(구판|개정)\]\s*/,"").replace(/\[.*?\]/g,"").replace(/\(.*?\)/g,"").trim();
   const good = (recByStu[id]||[]).map(r => ({ t: title(r["도서명"]), v: num(String(r["진단 이력(초독→재독)"]).split("→")[0]), d: String(r["마지막 진단일"]) }))
     .filter(x => x.v!==null && x.v >= 80 && x.t).sort((a,b)=>b.v-a.v || b.d.localeCompare(a.d))[0];
-  if (good) L.push(`지난번 『${good.t}』 처음 읽고 ${good.v}점 받았죠? 그때처럼 읽으면 돼요^^`);
+  if (good) L.push(`지난번 『${good.t}』 처음 읽고 이해도 ${good.v}% 나왔죠? 그때처럼 읽으면 돼요^^`);
   if (g==="focus") L.push("천천히 읽어도 괜찮아요. 한 권 다 읽을 때마다 동그라미 하나씩!");
   else if (g==="top") L.push(`이번엔 조금 두꺼운 책도 넣었어요. ${given}${jong(given)?"이라면":"라면"} 할 수 있어요.`);
   else L.push(good ? "다 채우면 분식 쿠폰 받는 거 잊지 마세요!" : "다 채우면 분식 쿠폰 받는 거 잊지 마세요^^");
