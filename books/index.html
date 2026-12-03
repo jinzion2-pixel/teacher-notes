@@ -83,6 +83,14 @@ td.r,th.r{text-align:right}
 .bbanner.on{background:var(--good-soft);color:var(--good);border:1px solid #b9dcc5}
 .bbanner.off{background:var(--warn-soft);color:var(--warn);border:1px solid #ebd3ad}
 .btn.small{font-size:12.5px;padding:4px 10px}
+.ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.ncard{font:inherit;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:62px}
+.ncard:hover{border-color:var(--accent);background:var(--accent-soft)}
+.ncard b{font-family:var(--head);font-size:16px}.ncard span{font-size:12px;color:var(--ink-3)}
+.ncard i{font-style:normal;font-size:11.5px;color:var(--good)}.ncard em{font-style:normal;font-size:12px;color:#b4361f;font-weight:700}
+.lowp{border-left:5px solid #d9534f}
+.hometabs button{font-size:16px;padding:10px 18px}
+.trialbar{background:#fff4d6;border:1px solid #f0d58a;color:#7a5a00;border-radius:8px;padding:6px 12px;font-size:13px;margin-top:10px}
 /* board */
 .boardctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:700px){.boardctl{grid-template-columns:minmax(0,1fr)}}
@@ -162,6 +170,7 @@ for (const [pid, p] of Object.entries(PATCH)) {
   D["진단기록"] = D["진단기록"].filter((r, i) => !i || String(r[0]) !== pid).concat(p.r2);
   D["최근10권"] = D["최근10권"].filter((r, i) => !i || String(r[0]) !== pid).concat(p.r3);
   const bell = new Set((D["다음코스가능"] || []).map(String)); if (p.canNext) bell.add(pid); else bell.delete(pid); D["다음코스가능"] = [...bell];
+  if (p.selCount !== undefined && p.selCount !== null) { D["선택도서남은"] = D["선택도서남은"] || {}; D["선택도서남은"][pid] = p.selCount; }
 }
 
 const students = tbl(D["학생요약"]);
@@ -313,7 +322,7 @@ function studentView(s){
     <div class="row"><div class="courses">${["1","2","3","4"].map(c=>`<span class="${c===course?"cur":""}">${c}코스</span>`).join("")}</div>
     <div><select id="grp"><option value="auto" ${!manualOf(id)?"selected":""}>자동: ${esc(GROUPS.find(x=>x[0]===autoGroup(s).g)[1])}</option>${GROUPS.map(([k,l])=>`<option value="${k}" ${manualOf(id)===k?"selected":""}>직접: ${l}</option>`).join("")}</select>
     <div class="small muted" style="margin-top:4px;max-width:340px">자동 분류 근거: ${esc(autoGroup(s).why || "—")}</div></div></div></div>
-  <div class="tabs">${[["info","학습 상태"],["rec","추천 15권"],["board","독서판 만들기"]].map(([k,l])=>`<button class="${view.tab===k?"on":""}" data-tab="${k}">${l}</button>`).join("")}</div>
+  <div class="tabs">${[["rec","추천 15권"],["board","독서판 만들기"],["info","학습 상태"]].map(([k,l])=>`<button class="${view.tab===k?"on":""}" data-tab="${k}">${l}</button>`).join("")}</div>
   ${view.tab==="info"?`
   <div class="grid2">
     <div class="panel"><div class="kicker">최근 초독 이해도 (최근 ${st.first.length}권)</div>
@@ -491,9 +500,67 @@ function boardView(s){
   </div>`;
 }
 
+// ===== 체험: 첫 화면 두 탭 (📚 책 넣기 / 📊 이해도별 관리) =====
+const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+const choOf = ch => { const c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 ? CHO[Math.floor(c / 588)] : ch; };
+const nameMatch = (name, q) => { q = q.replace(/\s/g, ""); if (!q) return true;
+  for (let i = 0; i + q.length <= name.length; i++) { let ok = true; for (let j = 0; j < q.length; j++) { const a = name[i+j], b = q[j]; if (!(a === b || (CHO.includes(b) && choOf(a) === b))) { ok = false; break; } } if (ok) return true; } return false; };
+const SELC = D["선택도서남은"] || null; // 리드인 선택 도서 남은 권수 (갱신 때 가져옴)
+let q = "", fLv = "", fC = "";
+const recentIds = () => store.get("recent", []);
+function card(s, extra){
+  const id = String(s["리드인 학생번호"]);
+  return `<button class="ncard" data-open="${esc(id)}"><b>${esc(s["이름"])}</b><span>${esc(LV(s["레벨"]))}·${esc(s["코스"])}코스</span>${onBoard(id)?`<i>📚 독서판</i>`:""}${extra||""}</button>`;
+}
+function nameList(){
+  const list = students.filter(s => nameMatch(s["이름"], q) && (!fLv || String(s["레벨"])===fLv) && (!fC || String(s["코스"])===fC)).sort((a,b)=>a["이름"].localeCompare(b["이름"],"ko"));
+  return `<div class="row between small muted" style="margin:4px 0 8px"><span>${q||fLv||fC?`찾은 학생 ${list.length}명`:`전체 ${list.length}명 · 가나다순`}</span></div>
+    <div class="ngrid">${list.map(s=>card(s)).join("") || `<p class="muted">‘${esc(q)}’에 맞는 학생이 없어요.</p>`}</div>`;
+}
+function homeBooks(){
+  const rec = recentIds().map(id => students.find(s => String(s["리드인 학생번호"])===id)).filter(Boolean);
+  const low = SELC ? students.filter(s => (SELC[s["리드인 학생번호"]] ?? 99) <= 3).sort((a,b)=>(SELC[a["리드인 학생번호"]]-SELC[b["리드인 학생번호"]]) || a["이름"].localeCompare(b["이름"],"ko")) : null;
+  const lvs = [...new Set(students.map(s=>String(s["레벨"])))].sort((a,b)=>a-b), cs = ["1","2","3","4"];
+  return `<div class="stack">
+  <div class="panel"><label for="q" style="font-size:15px;color:var(--ink)">🔍 학생 이름 검색 <span class="muted small">(초성도 돼요: ㅈㅇㅊ)</span></label>
+    <input type="text" id="q" value="${esc(q)}" placeholder="이름 또는 초성" autocomplete="off" style="font-size:18px;padding:10px 12px">
+    ${rec.length?`<div class="row small" style="gap:6px;margin-top:10px"><span class="muted">⏱ 최근 본 학생</span>${rec.map(s=>`<button class="btn small" data-open="${esc(s["리드인 학생번호"])}">${esc(s["이름"])}</button>`).join("")}</div>`:""}</div>
+  <div class="panel lowp"><h3>🔴 선택 도서가 적은 학생 <span class="muted small">(리드인 선택 도서 3권 이하)</span></h3>
+    ${low===null?`<p class="note" style="margin:6px 0 0">남은 권수는 리드인 갱신 때 같이 가져와 여기에 보여요. (다음 갱신부터 보여요)</p>`
+      : `<div class="ngrid" style="margin-top:8px">${low.map(s=>card(s, `<em>남은 책 ${SELC[s["리드인 학생번호"]]}권</em>`)).join("") || `<p class="muted">없어요.</p>`}</div>`}</div>
+  <div class="panel"><div class="row between"><h3>학생 이름</h3><div class="row small">
+    <select id="fLv"><option value="">레벨 전체</option>${lvs.map(v=>`<option value="${v}" ${fLv===v?"selected":""}>${esc(LV(v))}</option>`).join("")}</select>
+    <select id="fC"><option value="">코스 전체</option>${cs.map(v=>`<option value="${v}" ${fC===v?"selected":""}>${v}코스</option>`).join("")}</select></div></div>
+    <div id="nlist">${nameList()}</div></div></div>`;
+}
+function homeTabs(){
+  const ht = view.home || "books";
+  return `<div class="tabs hometabs">${[["books","📚 책 넣기"],["groups","📊 이해도별 관리"]].map(([k,l])=>`<button class="${ht===k?"on":""}" data-hometab="${k}">${l}</button>`).join("")}</div>` + (ht==="books" ? homeBooks() : home());
+}
+function openStudent(id, from){
+  const r = [String(id), ...recentIds().filter(x => x !== String(id))].slice(0, 6); store.set("recent", r);
+  go({ name:"student", sid:String(id), tab: from==="groups" ? "info" : "rec" });
+}
+document.addEventListener("input", e => {
+  if (e.target.id === "q") { q = e.target.value; const n = document.getElementById("nlist"); if (n) n.innerHTML = nameList(); }
+});
+document.addEventListener("keydown", e => {
+  if (e.target.id === "q" && e.key === "Enter") { const m = students.filter(s => nameMatch(s["이름"], q)); if (m.length === 1) openStudent(m[0]["리드인 학생번호"], "books"); }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "fLv") { fLv = e.target.value; render(); } else if (e.target.id === "fC") { fC = e.target.value; render(); }
+});
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-open],[data-hometab]"); if (!t) return;
+  e.stopPropagation();
+  if (t.dataset.open) openStudent(t.dataset.open, "books");
+  else { view.home = t.dataset.hometab; render(); }
+}, true);
+
 function render(){
   const s = view.sid ? students.find(x => x["리드인 학생번호"] === view.sid) : null;
-  $("#app").innerHTML = header() + (view.name==="student" && s ? studentView(s) : home());
+  $("#app").innerHTML = header() + (view.name==="student" && s ? studentView(s) : homeTabs());
+  if (view.name !== "student" && (view.home||"books")==="books") { const i = document.getElementById("q"); if (i && !("ontouchstart" in window)) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
 }
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-sid],[data-home],[data-tab],[data-cnt],[data-board],[data-filter],[data-refresh],#print");
@@ -501,7 +568,7 @@ document.addEventListener("click", e => {
   if (t.dataset.refresh) { refreshing = t.dataset.refresh; render(); window.postMessage({ type: "JG_REFRESH", id: t.dataset.refresh, key: BOARD_KEY }, location.origin); }
   else if (t.dataset.board) setBoard(view.sid, t.dataset.board === "on");
   else if (t.dataset.filter) { view.filter = t.dataset.filter; store.set("filter", view.filter); render(); }
-  else if (t.dataset.sid) go({ name:"student", sid:t.dataset.sid, tab:"info" });
+  else if (t.dataset.sid) openStudent(t.dataset.sid, (view.home||"books")==="groups" ? "groups" : "books");
   else if (t.hasAttribute("data-home")) go({ name:"home", sid:null });
   else if (t.dataset.tab) go({ tab:t.dataset.tab });
   else if (t.dataset.cnt) { const id = view.sid; const s = students.find(x=>x["리드인 학생번호"]===id); const R = recommend(s); const sel = store.get("sel:"+id,null); const n = sel?sel.length:R.list.slice(0,num(s["레벨"])<=2?12:9).length; const c = Math.max(1, Math.min(n, store.get("cnt:"+id,n) + (+t.dataset.cnt))); store.set("cnt:"+id, c); render(); }
