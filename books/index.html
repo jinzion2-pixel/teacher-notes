@@ -547,15 +547,11 @@ function nameList(){
 }
 function homeBooks(){
   const rec = recentIds().map(id => students.find(s => String(s["리드인 학생번호"])===id)).filter(Boolean);
-  const low = SELC ? students.filter(s => { const n = SELC[s["리드인 학생번호"]] ?? 99; return n >= 1 && n <= 3; /* 0권은 뺌 (원장님 2026-12-04: 선택 도서를 쓰지 않는 학생이 섞여서) */ }).sort((a,b)=>(SELC[a["리드인 학생번호"]]-SELC[b["리드인 학생번호"]]) || a["이름"].localeCompare(b["이름"],"ko")) : null;
   const lvs = [...new Set(students.map(s=>String(s["레벨"])))].sort((a,b)=>a-b), cs = ["1","2","3","4"];
   return `<div class="stack">
   <div class="panel"><label for="q" style="font-size:15px;color:var(--ink)">🔍 학생 이름 검색 <span class="muted small">(초성도 돼요: ㅈㅇㅊ)</span></label>
     <input type="text" id="q" value="${esc(q)}" placeholder="이름 또는 초성" autocomplete="off" style="font-size:18px;padding:10px 12px">
     ${rec.length?`<div class="row small" style="gap:6px;margin-top:10px"><span class="muted">⏱ 최근 본 학생</span>${rec.map(s=>`<button class="btn small" data-open="${esc(s["리드인 학생번호"])}">${esc(s["이름"])}</button>`).join("")}</div>`:""}</div>
-  <div class="panel lowp"><h3>🔴 선택 도서가 적은 학생 <span class="muted small">(리드인 선택 도서 1~3권 남음 · 0권인 학생은 빼고 보여요)</span></h3>
-    ${low===null?`<p class="note" style="margin:6px 0 0">남은 권수는 리드인 갱신 때 같이 가져와 여기에 보여요. (다음 갱신부터 보여요)</p>`
-      : `<div class="ngrid" style="margin-top:8px">${low.map(s=>card(s, `<em>남은 책 ${SELC[s["리드인 학생번호"]]}권</em>`)).join("") || `<p class="muted">없어요.</p>`}</div>`}</div>
   <div class="panel"><div class="row between"><h3>학생 이름</h3><div class="row small">
     <select id="fLv"><option value="">레벨 전체</option>${lvs.map(v=>`<option value="${v}" ${fLv===v?"selected":""}>${esc(LV(v))}</option>`).join("")}</select>
     <select id="fC"><option value="">코스 전체</option>${cs.map(v=>`<option value="${v}" ${fC===v?"selected":""}>${v}코스</option>`).join("")}</select></div></div>
