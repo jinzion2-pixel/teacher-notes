@@ -181,6 +181,30 @@ const norm = s => String(s || "").replace(/^\[(구판|개정)\]/, "").replace(/\
 
 const byStu = {}; for (const d of diag) (byStu[d["리드인 학생번호"]] ||= []).push(d);
 const recByStu = {}; for (const r of recent) (recByStu[r["리드인 학생번호"]] ||= []).push(r);
+// 초독 기준 이해도 (2026-12-04 원장님): 리드인 화면의 이해도는 책마다 마지막 진단이라 재독 점수가 섞여 있어 쓰지 않음.
+// 진단기록에서 책마다 처음 진단한 점수만 모아 학생·학원 평균을 다시 계산함.
+const THER = ["어휘","사실","추론","비판"], GEN = ["문학","인문","사회","과학","예술"];
+const therOf = {}; for (const b of books) { const k = norm(b["도서명"]); if (k && b["테라피 영역"] && !therOf[k]) therOf[k] = b["테라피 영역"]; }
+const firstDiag = {}; // 학생번호 → 책마다 첫 진단 행
+for (const [sid, rows] of Object.entries(byStu)) {
+  const m = new Map();
+  for (const d of [...rows].sort((a,b)=>String(a["일시"]).localeCompare(String(b["일시"])))) {
+    if (d["구분"]!=="진단" || num(d["점수"])===null) continue;
+    if (!m.has(d["리드인 도서ID"])) m.set(d["리드인 도서ID"], d);
+  }
+  firstDiag[sid] = [...m.values()];
+}
+const avgOf = v => v.length ? Math.round(v.reduce((a,b)=>a+b,0) / v.length * 10) / 10 : null;
+const sumUp = rows => { const all = rows.map(d=>num(d["점수"]));
+  const by = (keyOf, keys) => Object.fromEntries(keys.map(k => { const v = rows.filter(d=>keyOf(d)===k).map(d=>num(d["점수"])); return [k, { avg: avgOf(v), n: v.length }]; }));
+  return { avg: avgOf(all), n: all.length, ther: by(d=>therOf[norm(d["도서명"])], THER), gen: by(d=>d["장르"], GEN) }; };
+// 학원 같은 레벨 평균: 그 레벨일 때 그 레벨 책을 처음 읽은 점수 (모든 학생)
+const ACAD = {}; { const byLv = {};
+  for (const rows of Object.values(firstDiag)) for (const d of rows) if (String(d["도서 레벨"])===String(d["학생 레벨"])) (byLv[d["도서 레벨"]] ||= []).push(d);
+  for (const [lv, rows] of Object.entries(byLv)) ACAD[lv] = sumUp(rows); }
+const firstCache = {};
+function firstStats(s){ const id = String(s["리드인 학생번호"]);
+  return firstCache[id] ||= { ...sumUp((firstDiag[id]||[]).filter(d=>String(d["도서 레벨"])===String(s["레벨"]))), acad: ACAD[String(s["레벨"])] || null }; }
 const collected = students[0] ? students[0]["수집일"] : "";
 const daysOld = collected ? Math.floor((Date.now() - new Date(collected + "T00:00:00")) / 864e5) : null;
 
@@ -191,11 +215,11 @@ const RULE = { gap: 5, focusFirst: 70, topFirst: 80, tooFast: 60, minBooks: 5 };
 const BELL = new Set((D["다음코스가능"] || []).map(String));
 function autoGroup(s){
   const id = String(s["리드인 학생번호"]), st = stuStats(s);
-  const me = num(s["현재레벨 이해도"]), lvAvg = num(s["같은레벨 이해도"]);
+  const fs1 = firstStats(s), me = fs1.n >= RULE.minBooks ? fs1.avg : null, lvAvg = fs1.acad ? fs1.acad.avg : null;
   const gap = me!==null && lvAvg!==null ? Math.round((me - lvAvg) * 10) / 10 : null;
   const sp = st.rec.map(r => num(r["학년평균 대비 시간(%)"])).filter(v => v !== null);
   const speed = sp.length ? Math.round(sp.reduce((a,b)=>a+b,0) / sp.length) : null;
-  const f = st.avgFirst, gapTxt = gap===null ? "" : `같은 레벨 평균보다 ${gap>0?"+":""}${gap}점`;
+  const f = st.avgFirst, gapTxt = gap===null ? "" : `현재 레벨 초독 ${me}%(${fs1.n}권), 학원 같은 레벨 초독 평균보다 ${gap>0?"+":""}${gap}점`;
   if (BELL.has(id)) return { g:"move", why:"리드인에 다음 코스 가능(종) 표시" };
   if (st.first.length < RULE.minBooks) return { g:"none", why:`기록 부족 — 최근 초독 점수 ${st.first.length}권 (${RULE.minBooks}권 미만)` };
   const low = [], high = [];
@@ -290,17 +314,17 @@ function home(){
   <details class="panel small"><summary><b>자동 분류 기준</b> (위에서부터 먼저 걸리는 그룹)</summary><ol style="margin:8px 0 0;padding-left:20px">
     <li>코스·레벨 전환 대상: 리드인에 다음 코스 가능(종) 표시</li>
     <li>기록 부족·미분류: 최근 10권 중 초독 점수가 ${RULE.minBooks}권 미만 — 약점으로 단정하지 않음</li>
-    <li>집중관리: 현재 레벨 이해도가 같은 레벨 평균보다 ${RULE.gap}점 이상 낮거나, 최근 초독 평균 ${RULE.focusFirst}% 미만</li>
-    <li>잘하는 학생: 같은 레벨 평균보다 ${RULE.gap}점 이상 높고, 최근 초독 평균 ${RULE.topFirst}% 이상, 읽는 시간이 학년 평균의 ${RULE.tooFast}% 이상(너무 빠르지 않음)</li>
-    <li>안정적인 학생: 나머지</li></ol><p class="note" style="margin:6px 0 0">재독 점수는 분류에 쓰지 않습니다. 이 분류는 선생님용이며 학생용 독서판에는 나오지 않습니다.</p></details>
+    <li>집중관리: 현재 레벨 책의 초독 평균이 학원 같은 레벨 초독 평균보다 ${RULE.gap}점 이상 낮거나(현재 레벨 ${RULE.minBooks}권 이상일 때), 최근 초독 평균 ${RULE.focusFirst}% 미만</li>
+    <li>잘하는 학생: 학원 같은 레벨 초독 평균보다 ${RULE.gap}점 이상 높고, 최근 초독 평균 ${RULE.topFirst}% 이상, 읽는 시간이 학년 평균의 ${RULE.tooFast}% 이상(너무 빠르지 않음)</li>
+    <li>안정적인 학생: 나머지</li></ol><p class="note" style="margin:6px 0 0">재독 점수는 분류에 쓰지 않습니다. 리드인 화면의 이해도는 재독 점수가 섞여 있어 쓰지 않고, 책마다 처음 읽은 점수로 다시 계산합니다. 이 분류는 선생님용이며 학생용 독서판에는 나오지 않습니다.</p></details>
   ${boardStrip()}
   <div class="groups">${cols}</div>
   <p class="note">‘최근 초독’은 최근 10권의 처음 읽은 점수 평균입니다. 학년 표기는 리드인 학년 값 그대로입니다.</p></div>`;
 }
 
-function barRow(label, me, grade, level, color){
+function barRow(label, me, grade, level, color, n){
   const w = v => v===null?0:Math.max(0,Math.min(100,v));
-  return `<div class="bar"><span>${label}</span><div class="tr">${me!==null?`<i style="width:${w(me)}%;background:${color}"></i>`:""}${grade!==null?`<em style="left:${w(grade)}%" title="같은 학년 평균"></em>`:""}</div><span class="num small">${me!==null?Math.round(me):"기록 없음"}${grade!==null?` <span class="muted">/ 학년 ${Math.round(grade)}</span>`:""}</span></div>`;
+  return `<div class="bar"><span>${label}</span><div class="tr">${me!==null?`<i style="width:${w(me)}%;background:${color}"></i>`:""}${grade!==null?`<em style="left:${w(grade)}%" title="학원 같은 레벨 초독 평균"></em>`:""}</div><span class="num small">${me!==null?Math.round(me):"기록 없음"}${me!==null&&n?` <span class="muted">(${n}권)</span>`:""}${grade!==null?` <span class="muted">/ 학원 ${Math.round(grade)}</span>`:""}</span></div>`;
 }
 
 function studentView(s){
@@ -310,12 +334,13 @@ function studentView(s){
   const speedVals = rows.map(r => num(r["학년평균 대비 시간(%)"])).filter(v => v !== null).sort((a,b)=>a-b);
   const med = speedVals.length ? speedVals[Math.floor(speedVals.length/2)] : null;
   const ths = [["어휘","어휘"],["사실","사실"],["추론","추론"],["비판","비판"]];
-  const therapyMe = ths.map(([k]) => num(s[k]));
-  const genres = ["문학","인문","사회","과학","예술"];
-  const gv = genres.map(k => num(s[k]));
+  const F = firstStats(s), A = F.acad;
+  const therapyMe = ths.map(([k]) => F.ther[k].avg);
+  const genres = GEN;
+  const gv = genres.map(k => F.gen[k].avg);
   const recorded = ths.map(([k],i)=>[k,therapyMe[i]]).filter(x=>x[1]!==null);
   const sorted = [...recorded].sort((a,b)=>b[1]-a[1]);
-  const strong = sorted.slice(0,2).map(x=>x[0]), weak = sorted.slice(-2).map(x=>x[0]);
+  const half = Math.floor(sorted.length/2), strong = sorted.slice(0,half).map(x=>x[0]), weak = half ? sorted.slice(half).map(x=>x[0]) : [];
   return `<div class="stack">
   <div class="panel sthead"><div><h2>${esc(s["이름"])}</h2><div class="row small" style="margin-top:6px;gap:6px"><span class="chip c-plain">초${esc(s["학년"])}</span><span class="chip c-plain">${esc(LV(lv))}</span><span class="chip c-plain">${esc(COURSE[course]||course+"코스")}</span><span class="chip c-plain">진단 ${esc(s["진단 권수"])}권</span></div>
     <div style="margin-top:8px">${BOARD===null?"":onBoard(id)?`<span class="chip c-good" style="font-size:13px;padding:4px 10px">📚 독서판 진행 중${BOARD[id]&&BOARD[id].since?" · "+esc(String(BOARD[id].since).slice(0,10))+"부터":""}</span> <button class="btn small" data-board="off">독서판 끝내기</button>`:`<span class="chip c-plain" style="font-size:13px;padding:4px 10px">독서판 안 함</span> <button class="btn small" data-board="on">독서판 시작하기</button>`}</div>${refreshBox(s)}</div>
@@ -333,10 +358,11 @@ function studentView(s){
       <p class="note" style="margin:8px 0 0">${speedVals.length}권 기준. 시간이 지나치게 짧거나 비어 있는 책은 읽기 기록이 일부만 남은 경우일 수 있습니다. 빠름·느림 구간 기준은 아직 정하지 않았습니다.</p></div>
   </div>
   <div class="grid2">
-    <div class="panel"><div class="kicker">내용별 이해도 · 현재 레벨</div><div class="bars">${ths.map(([k],i)=>barRow(k, therapyMe[i], num(s["같은학년 "+k]), num(s["같은레벨 "+k]), i<2?"var(--accent)":"var(--accent)")).join("")}</div>
-      <div class="legend"><span><i style="background:var(--accent)"></i>학생</span><span><i style="background:var(--ink);width:2px"></i>같은 학년 평균</span></div>
-      ${recorded.length?`<div class="row small" style="gap:6px;margin-top:10px"><span class="chip c-good">상대적으로 나은 영역 · ${strong.join(", ")}</span><span class="chip c-warn">보완할 영역 · ${weak.join(", ")}</span></div>`:""}</div>
-    <div class="panel"><div class="kicker">장르별 이해도 · 현재 레벨</div><div class="bars">${genres.map((k,i)=>barRow(k, gv[i], null, null, "var(--info)")).join("")}</div>
+    <div class="panel"><div class="kicker">내용별 초독 이해도 · 현재 레벨 책 ${F.n}권</div><div class="bars">${ths.map(([k],i)=>barRow(k, therapyMe[i], A?A.ther[k].avg:null, null, "var(--accent)", F.ther[k].n)).join("")}</div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>학생 (책마다 처음 읽은 점수)</span><span><i style="background:var(--ink);width:2px"></i>학원 같은 레벨 초독 평균</span></div>
+      <p class="note" style="margin:6px 0 0">현재 레벨 초독 평균 <b class="num">${F.avg ?? "—"}${F.avg!==null?"%":""}</b>${A&&A.avg!==null?` · 학원 같은 레벨 ${A.avg}%`:""}. 참고: 리드인 화면 값 ${esc(s["현재레벨 이해도"]||"—")}%는 재독 점수가 섞여 있어 쓰지 않아요.</p>
+      ${recorded.length>=2?`<div class="row small" style="gap:6px;margin-top:10px"><span class="chip c-good">상대적으로 나은 영역 · ${strong.join(", ")}</span><span class="chip c-warn">보완할 영역 · ${weak.join(", ")}</span></div>`:""}</div>
+    <div class="panel"><div class="kicker">장르별 초독 이해도 · 현재 레벨</div><div class="bars">${genres.map((k,i)=>barRow(k, gv[i], A?A.gen[k].avg:null, null, "var(--info)", F.gen[k].n)).join("")}</div>
       <p class="note" style="margin:8px 0 0">‘기록 없음’은 현재 레벨에서 그 장르를 아직 진단하지 않았다는 뜻이며 약점이 아닙니다.</p></div>
   </div>
   <div class="panel"><div class="kicker">최근 10권 · 초독 → 재독</div><div class="tablewrap"><table><thead><tr><th>도서명</th><th>장르</th><th>테라피</th><th>이해도 이력</th><th>마지막 진단</th><th class="r">학년 평균 대비 시간</th></tr></thead><tbody>
@@ -374,8 +400,10 @@ function recommend(s){
   const withInd = cand.filter(b => pct(b) && pct(b) > 0), noInd = cand.filter(b => !(pct(b) && pct(b) > 0));
   // 학생 이해도로 난이도 맞추기
   // 이 학생 예상 = 책의 다른 학생 평균 이해도 + (학생의 그 테라피 이해도 − 같은 레벨 평균). 테라피 기록이 없으면 전체 이해도 차이로 계산
-  const base = num(s["현재레벨 이해도"]) ?? stuStats(s).avgFirst, lvAvg = num(s["같은레벨 이해도"]);
-  const exp = b => { const p = pct(b); if (!(p > 0)) return null; const t = b["테라피 영역"], me = num(s[t]), avg = num(s["같은레벨 "+t]);
+  // 모두 초독(책마다 처음 읽은 점수) 기준. 리드인 화면 이해도는 재독이 섞여 쓰지 않음 (2026-12-04)
+  const F = firstStats(s), A = F.acad || { ther: {} };
+  const base = F.n >= RULE.minBooks ? F.avg : stuStats(s).avgFirst, lvAvg = A.avg ?? null;
+  const exp = b => { const p = pct(b); if (!(p > 0)) return null; const t = b["테라피 영역"], ft = F.ther[t], me = ft && ft.n >= RULE.minBooks ? ft.avg : null, avg = A.ther[t] ? A.ther[t].avg : null;
     const adj = me!==null && avg!==null ? me - avg : (base!==null && lvAvg!==null ? base - lvAvg : 0); return Math.round(Math.min(100, p + adj)); };
   // 약한 학생: 이해하기 쉬운 책부터 점점 어려운 책으로 / 잘하는 학생: 쉬운 책(예상이 평소 이해도보다 높은 책)은 빼고 평소 수준부터 점점 어려운 책으로
   const path = g==="focus" ? "easy" : g==="top" ? "hard" : (base!==null && lvAvg!==null ? (base < lvAvg ? "easy" : "hard") : "mid");
@@ -393,10 +421,10 @@ function recommend(s){
   let weak = [], weakG = [], mixInfo = null, prevG = null;
   if (course==="3"){
     // 리드인 기준: 어사추비 중 부족한 테라피 2개, 테라피1(둘 중 이해도 높은 쪽) 3권 : 테라피2(낮은 쪽) 2권
-    const rec4 = ["어휘","사실","추론","비판"].map(k=>[k,num(s[k])]).filter(x=>x[1]!==null).sort((a,b)=>b[1]-a[1]);
+    const rec4 = THER.map(k=>[k,F.ther[k].avg]).filter(x=>x[1]!==null).sort((a,b)=>b[1]-a[1]);
     weak = rec4.slice(-2).map(x=>x[0]);
     // 보완할 장르(배경지식) = 기록 있는 장르 중 낮은 두 장르. 각 테라피 줄 안에서 이 장르 책을 먼저
-    const recG = ["문학","인문","사회","과학","예술"].map(k=>[k,num(s[k])]).filter(x=>x[1]!==null).sort((a,b)=>b[1]-a[1]);
+    const recG = GEN.map(k=>[k,F.gen[k].avg]).filter(x=>x[1]!==null).sort((a,b)=>b[1]-a[1]);
     weakG = recG.length > 2 ? recG.slice(-2).map(x=>x[0]) : [];
     const isG = b => weakG.includes(b["장르"]);
     const inner = (a,b)=>(isG(b)-isG(a)) || key(a,b);
@@ -453,9 +481,9 @@ function recommend(s){
 function recView(s){
   const id = s["리드인 학생번호"], R = recommend(s);
   const who = R.g==="focus" ? "집중관리 학생으로 지정되어" : R.g==="top" ? "잘하는 학생으로 지정되어"
-    : R.path==="mid" ? "" : `현재 레벨 이해도 ${R.base}%가 같은 레벨 평균 ${R.lvAvg}%보다 ${R.path==="easy"?"낮아":"같거나 높아"}`;
+    : R.path==="mid" ? "" : `초독 이해도 ${R.base}%가 학원 같은 레벨 초독 평균 ${R.lvAvg}%보다 ${R.path==="easy"?"낮아":"같거나 높아"}`;
   const dir = R.path==="easy" ? `${who} 이해하기 쉬운 책(이 학생 예상 점수가 높은 책)부터 시작해 점점 어려운 책으로 올라가도록 놓았습니다.`
-    : R.path==="hard" ? `${who} 쉬운 책(예상 점수가 평소 이해도 ${R.base ?? "—"}%보다 높은 책 ${R.excluded.easy||0}권)은 빼고, 평소 수준의 책부터 점점 어려운 책으로 올라가도록 놓았습니다.`
+    : R.path==="hard" ? `${who} 쉬운 책(예상 점수가 평소 초독 이해도 ${R.base ?? "—"}%보다 높은 책 ${R.excluded.easy||0}권)은 빼고, 평소 수준의 책부터 점점 어려운 책으로 올라가도록 놓았습니다.`
     : "이 학생의 이해도 기록이 부족해 같은 레벨의 중간 난이도 책을 앞에 두었습니다. 그룹을 지정하면 방향이 바뀝니다.";
   const sel = store.get("sel:" + id, null);
   return `<div class="stack">${boardBanner(s)}
@@ -466,7 +494,7 @@ function recView(s){
     ${R.course==="4"&&R.mixInfo?`<li>4코스: 리드인 추천테라피 기준(진로 계열마다 1권)대로 계열을 돌아가며 한 권씩 놓았습니다. 후보 — ${esc(R.mixInfo)}. 한 계열 책이 모자라면 다른 계열로 채웁니다.</li>`:""}
     ${R.course==="3"?`<li>3코스: ${R.weak.length?`리드인 추천테라피 기준대로 부족한 테라피 2개를 ${esc(R.mixInfo)} 비율로 섞었습니다(앞쪽이 둘 중 이해도가 높은 테라피).`:"테라피 기록이 없어 테라피 우선순위 없이 골랐습니다."}${R.weakG.length?` 각 테라피 안에서는 배경지식이 필요한 장르(${esc(R.weakG.join("·"))}) 책을 먼저 두었습니다.`:""}</li>
     `:""}
-    <li>‘이 학생 예상’ = 그 책의 다른 학생 평균 이해도 + (이 학생의 그 테라피 이해도 − 같은 레벨 평균). 참고용 계산이며, 쉽다·어렵다의 고정 점수 기준은 정하지 않았습니다.</li>
+    <li>‘이 학생 예상’ = 그 책의 다른 학생 평균 이해도 + (이 학생의 그 테라피 초독 이해도 − 학원 같은 레벨 초독 평균). 그 테라피 책을 현재 레벨에서 ${RULE.minBooks}권 미만 읽었으면 전체 초독 차이로 계산합니다. 리드인 화면 이해도는 재독이 섞여 쓰지 않습니다. 참고용 계산이며, 쉽다·어렵다의 고정 점수 기준은 정하지 않았습니다.</li>
     <li>재독 점수만으로 난이도를 올리지 않습니다.</li></ul>
     <label class="row small" style="margin-top:8px;gap:6px;display:flex"><input type="checkbox" id="stable" ${R.stable?"checked":""}> 이 학생은 이해도가 안정적임 (1~4레벨 지표 없는 책 포함 · 기준 수치 미정이라 직접 표시)</label></div>
   <div class="tablewrap"><table><thead><tr><th style="width:34px"></th><th>도서명</th><th>장르</th><th>테라피</th><th>구분</th><th class="r">평균 이해도</th>${R.exp?`<th class="r">이 학생 예상</th>`:""}<th class="r">쪽수</th><th>비고</th></tr></thead><tbody>
