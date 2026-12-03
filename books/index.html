@@ -161,9 +161,32 @@ const recByStu = {}; for (const r of recent) (recByStu[r["리드인 학생번호
 const collected = students[0] ? students[0]["수집일"] : "";
 const daysOld = collected ? Math.floor((Date.now() - new Date(collected + "T00:00:00")) / 864e5) : null;
 
-const GROUPS = [["top","잘하는 학생"],["stable","안정적인 학생"],["focus","집중관리 학생"],["move","코스·레벨 전환 대상"],["none","미분류"]];
+const GROUPS = [["top","잘하는 학생"],["stable","안정적인 학생"],["focus","집중관리 학생"],["move","코스·레벨 전환 대상"],["none","기록 부족·미분류"]];
 const COURSE = {"1":"1코스 문학·인문","2":"2코스 사회·과학·예술","3":"3코스 테라피","4":"4코스 진로"};
-const groupOf = id => store.get("group:" + id, "none");
+// 그룹 자동 분류 (원장님 확정 2026-12-03). 선생님이 학생 화면에서 직접 고르면 그 값이 우선
+const RULE = { gap: 5, focusFirst: 70, topFirst: 80, tooFast: 60, minBooks: 5 };
+const BELL = new Set((D["다음코스가능"] || []).map(String));
+function autoGroup(s){
+  const id = String(s["리드인 학생번호"]), st = stuStats(s);
+  const me = num(s["현재레벨 이해도"]), lvAvg = num(s["같은레벨 이해도"]);
+  const gap = me!==null && lvAvg!==null ? Math.round((me - lvAvg) * 10) / 10 : null;
+  const sp = st.rec.map(r => num(r["학년평균 대비 시간(%)"])).filter(v => v !== null);
+  const speed = sp.length ? Math.round(sp.reduce((a,b)=>a+b,0) / sp.length) : null;
+  const f = st.avgFirst, gapTxt = gap===null ? "" : `같은 레벨 평균보다 ${gap>0?"+":""}${gap}점`;
+  if (BELL.has(id)) return { g:"move", why:"리드인에 다음 코스 가능(종) 표시" };
+  if (st.first.length < RULE.minBooks) return { g:"none", why:`기록 부족 — 최근 초독 점수 ${st.first.length}권 (${RULE.minBooks}권 미만)` };
+  const low = [], high = [];
+  if (gap!==null && gap <= -RULE.gap) low.push(gapTxt);
+  if (f!==null && f < RULE.focusFirst) low.push(`최근 초독 평균 ${f}%`);
+  if (low.length) return { g:"focus", why: low.join(", ") };
+  if (gap!==null && gap >= RULE.gap && f!==null && f >= RULE.topFirst && (speed===null || speed >= RULE.tooFast))
+    return { g:"top", why:`${gapTxt}, 최근 초독 평균 ${f}%${speed!==null?`, 읽는 시간 학년 평균의 ${speed}%`:""}` };
+  const why = [gapTxt, f!==null?`최근 초독 평균 ${f}%`:""].filter(Boolean).join(", ");
+  if (gap!==null && gap >= RULE.gap && f!==null && f >= RULE.topFirst && speed!==null && speed < RULE.tooFast) return { g:"stable", why:`${why} — 점수는 높지만 읽는 시간이 학년 평균의 ${speed}%로 매우 빨라 안정 그룹에 둠` };
+  return { g:"stable", why };
+}
+const manualOf = id => { const v = store.get("group:" + id, null); return v && v !== "auto" ? v : null; };
+const groupOf = id => manualOf(id) || autoGroup(students.find(x => String(x["리드인 학생번호"]) === String(id))).g;
 const stableOf = id => store.get("stable:" + id, false);
 
 function stuStats(s){
@@ -187,10 +210,16 @@ function home(){
   const cols = GROUPS.map(([g, label]) => {
     const list = students.filter(s => groupOf(s["리드인 학생번호"]) === g).sort((a,b)=>a["이름"].localeCompare(b["이름"],"ko"));
     return `<div class="group g-${g}"><header><h3>${label}</h3><span class="chip c-plain num">${list.length}명</span></header><ul>${
-      list.map(s => { const st = stuStats(s); return `<li class="stu" data-sid="${esc(s["리드인 학생번호"])}"><div><b>${esc(s["이름"])}</b><div class="sub">초${esc(s["학년"])} · ${esc(LV(s["레벨"]))} · ${esc(s["코스"])}코스</div></div><div class="fig">최근 초독<br><b class="num">${st.avgFirst ?? "—"}${st.avgFirst!==null?"%":""}</b></div></li>`; }).join("") || `<li class="note" style="padding:10px">학생 화면에서 그룹을 지정하면 여기에 보입니다.</li>`
+      list.map(s => { const st = stuStats(s); return `<li class="stu" data-sid="${esc(s["리드인 학생번호"])}"><div><b>${esc(s["이름"])}</b>${manualOf(s["리드인 학생번호"])?` <span class="chip c-plain" title="선생님이 직접 지정">직접</span>`:""}<div class="sub">초${esc(s["학년"])} · ${esc(LV(s["레벨"]))} · ${esc(s["코스"])}코스</div></div><div class="fig">최근 초독<br><b class="num">${st.avgFirst ?? "—"}${st.avgFirst!==null?"%":""}</b></div></li>`; }).join("") || `<li class="note" style="padding:10px">학생 화면에서 그룹을 지정하면 여기에 보입니다.</li>`
     }</ul></div>`;
   }).join("");
-  return `<div class="stack"><div class="row between"><div><h2>학생 현황</h2><p class="muted small" style="margin:4px 0 0">학생을 누르면 학생 화면으로 들어갑니다. 그룹 자동 분류 기준은 아직 정하지 않아, 학생 화면에서 직접 지정합니다.</p></div></div>
+  return `<div class="stack"><div class="row between"><div><h2>학생 현황</h2><p class="muted small" style="margin:4px 0 0">학생을 누르면 학생 화면으로 들어갑니다. 그룹은 아래 기준으로 자동 분류되며, 학생 화면에서 직접 바꿀 수 있습니다(‘직접’ 표시).</p></div></div>
+  <details class="panel small"><summary><b>자동 분류 기준</b> (위에서부터 먼저 걸리는 그룹)</summary><ol style="margin:8px 0 0;padding-left:20px">
+    <li>코스·레벨 전환 대상: 리드인에 다음 코스 가능(종) 표시</li>
+    <li>기록 부족·미분류: 최근 10권 중 초독 점수가 ${RULE.minBooks}권 미만 — 약점으로 단정하지 않음</li>
+    <li>집중관리: 현재 레벨 이해도가 같은 레벨 평균보다 ${RULE.gap}점 이상 낮거나, 최근 초독 평균 ${RULE.focusFirst}% 미만</li>
+    <li>잘하는 학생: 같은 레벨 평균보다 ${RULE.gap}점 이상 높고, 최근 초독 평균 ${RULE.topFirst}% 이상, 읽는 시간이 학년 평균의 ${RULE.tooFast}% 이상(너무 빠르지 않음)</li>
+    <li>안정적인 학생: 나머지</li></ol><p class="note" style="margin:6px 0 0">재독 점수는 분류에 쓰지 않습니다. 이 분류는 선생님용이며 학생용 독서판에는 나오지 않습니다.</p></details>
   <div class="groups">${cols}</div>
   <p class="note">‘최근 초독’은 최근 10권의 처음 읽은 점수 평균입니다. 학년 표기는 리드인 학년 값 그대로입니다.</p></div>`;
 }
@@ -216,7 +245,8 @@ function studentView(s){
   return `<div class="stack">
   <div class="panel sthead"><div><h2>${esc(s["이름"])}</h2><div class="row small" style="margin-top:6px;gap:6px"><span class="chip c-plain">초${esc(s["학년"])}</span><span class="chip c-plain">${esc(LV(lv))}</span><span class="chip c-plain">${esc(COURSE[course]||course+"코스")}</span><span class="chip c-plain">진단 ${esc(s["진단 권수"])}권</span></div></div>
     <div class="row"><div class="courses">${["1","2","3","4"].map(c=>`<span class="${c===course?"cur":""}">${c}코스</span>`).join("")}</div>
-    <select id="grp">${GROUPS.map(([k,l])=>`<option value="${k}" ${k===g?"selected":""}>${l}</option>`).join("")}</select></div></div>
+    <div><select id="grp"><option value="auto" ${!manualOf(id)?"selected":""}>자동: ${esc(GROUPS.find(x=>x[0]===autoGroup(s).g)[1])}</option>${GROUPS.map(([k,l])=>`<option value="${k}" ${manualOf(id)===k?"selected":""}>직접: ${l}</option>`).join("")}</select>
+    <div class="small muted" style="margin-top:4px;max-width:340px">자동 분류 근거: ${esc(autoGroup(s).why || "—")}</div></div></div></div>
   <div class="tabs">${[["info","학습 상태"],["rec","추천 15권"],["board","독서판 만들기"]].map(([k,l])=>`<button class="${view.tab===k?"on":""}" data-tab="${k}">${l}</button>`).join("")}</div>
   ${view.tab==="info"?`
   <div class="grid2">
