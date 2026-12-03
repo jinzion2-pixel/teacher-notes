@@ -255,9 +255,20 @@ function sheet(s, to, fromOverride){
     : to === "3" ? [`${LV(lv)}에서 진단 이해도 70% 이상인 책 ${course3Target(s)}권 읽기`, "모르는 낱말과 어려운 문장은 다시 읽고 확인하기", "목표를 이루면 선생님과 확인한 뒤 4코스로 넘어가기"]
     : to === "4" ? ["고른 진로 분야마다 1권씩 읽기", "책마다 진단 이해도 70% 넘기기"]
     : ["문학·인문 책을 골고루 읽기", "책마다 진단 이해도 70% 넘기기"];
-  const cheer = to === "2" ? "새로운 분야의 책이 세상을 보는 눈을 넓혀 줄 거예요!"
-    : to === "3" ? "읽기 힘을 하나씩 단단하게 — 차근차근 해낼 수 있어요!"
-    : to === "4" ? "책 속에서 나의 꿈을 찾아가는 시간, 응원해요!" : "한 권 한 권이 큰 힘이 됩니다. 응원해요!";
+  // 응원 문구 (원장님 2026-12-04): 새 코스와 아이 상황(초독 기준)에 맞춰 존댓말로. 내부 판단 표현은 쓰지 않음
+  const cheer = (() => {
+    const FS = firstStats(s), me = FS.n >= MIN_BOOKS ? FS.avg : null, avg = FS.acad ? FS.acad.avg : null;
+    const low = me !== null && avg !== null && me < avg - 3, good = me !== null && avg !== null && me >= avg + 3;
+    const given = name.length >= 3 ? name.slice(1) : name;
+    const st = strongPool[0] && strongPool[0][1] >= 70 ? strongPool[0][0] : null; // 70% 이상일 때만 자랑
+    const head = st ? `${st} ${from === "3" ? "힘을 꼼꼼히 키워 온" : "책을 꼼꼼히 읽어 온"} ${given} 학생, ` : `${given} 학생, `;
+    if (to === "2") return head + (low ? "낯선 분야도 한 권씩 천천히 읽다 보면 금방 익숙해질 거예요!" : pre ? `이미 읽어 본 ${pre}권의 경험으로 새 분야도 자신 있게 넓혀 가요!` : "새로운 분야의 책이 세상을 보는 눈을 넓혀 줄 거예요!");
+    if (to === "3") { const w = best(s, ["어휘","사실","추론","비판"]).slice(-2).map(x => x[0]).reverse();
+      const ww = w.length === 2 ? `${w[0]} 힘과 ${w[1]} 힘` : "읽기 힘";
+      return head + (low ? `${ww}을 천천히, 하나씩 단단하게 키워 가요. 차근차근 해낼 수 있어요!` : `${ww}까지 단단해지면 더 깊이 읽는 독서가가 될 거예요. 응원해요!`); }
+    if (to === "4") return head + (good ? "지금까지 쌓은 읽기 힘으로 책 속에서 나의 꿈을 찾아가요. 응원해요!" : "책 속에서 나의 꿈을 찾아가는 시간, 즐겁게 시작해요. 응원해요!");
+    return head + "한 권 한 권이 큰 힘이 돼요. 응원해요!";
+  })();
   const track = ["1","2","3","4"].map(c => {
     const cls = c === to ? "now" : (Number(c) < Number(to) ? "done" : "");
     const tag = c === to ? "지금 시작" : c === from ? "마침" : (Number(c) < Number(to) ? "지나옴" : "");
