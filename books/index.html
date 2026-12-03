@@ -325,6 +325,15 @@ function recommend(s){
     ordered = [...mixed, ...ordered.filter(b=>!seen.has(b))];
     mixInfo = wts.map(([g,w])=>`${g} ${w}`).join(" : ");
   }
+  if (course==="4"){
+    // 리드인 기준: 4코스는 진로 계열마다 1권씩. 계열을 돌아가며 한 권씩 놓음 (순서는 리드인 추천 화면 순서)
+    const order = ["인문","사회","교육","자연","공학","예체능"];
+    const areas = [...order, ...[...new Set(ordered.map(b=>b["진로영역"]).filter(a=>a && !order.includes(a)))]];
+    const bks = areas.map(a=>({ name: a, w: 1, list: ordered.filter(b=>b["진로영역"]===a) })).filter(bk=>bk.list.length);
+    const mixed = wmix(bks), seen = new Set(mixed);
+    ordered = [...mixed, ...ordered.filter(b=>!seen.has(b))];
+    mixInfo = bks.map(bk=>`${bk.name} ${bk.list.length}권`).join(" · ");
+  }
   const list = ordered.slice(0, 15);
   return { list, excluded, cand: cand.length, g, stable, course, lv, weak, weakG, base, lvAvg, exp, path, prevG, mixInfo };
 }
@@ -341,6 +350,7 @@ function recView(s){
     <ul><li>이미 읽은 책 ${R.excluded.read}권 제외 (구판·개정판은 한 권으로 봄)</li><li>같은 책의 다른 판 ${R.excluded.other}권, 학원 미소장 ${R.excluded.notOwned}권, 추천 제외 ${R.excluded.banned}권 제외</li>
     <li>${R.lv>=5?"5레벨 이상이라 지표 없는 책도 후보에 넣었습니다.":(R.stable?"이해도 안정으로 표시되어 지표 없는 책도 후보에 넣었습니다.":`지표 없는 책 ${R.excluded.noIndicator}권은 ‘이해도 안정’ 표시 전까지 뺐습니다.`)}</li>
     ${R.prevG?`<li>${esc(R.course)}코스: 리드인 추천테라피 비율(${esc(LV(R.lv))} ${esc(R.mixInfo)})대로 장르를 섞었습니다. ${R.prevG.by==="prev"?`앞 레벨(${esc(LV(R.prevG.lv))}) 초독 평균이 높은 장르를 우선했습니다 — ${R.prevG.rows.map(r=>`${esc(r.g)} ${r.avg!==null?r.avg+"%("+r.n+"권)":"기록 없음"}`).join(" · ")}.`:R.prevG.by==="default"?`앞 레벨 기록이 없어 리드인 기본값(1~3레벨 인문, 4레벨 이상 문학 우선)을 따랐습니다.`:`비율이 같은 과학·예술은 앞 레벨(${esc(LV(R.prevG.lv))}) 초독 평균이 높은 쪽을 먼저 넣었습니다 — ${R.prevG.rows.map(r=>`${esc(r.g)} ${r.avg!==null?r.avg+"%("+r.n+"권)":"기록 없음"}`).join(" · ")}.`} 각 장르 안에서는 위 난이도 순서이고, 한 장르 책이 모자라면 다른 장르로 채웁니다.</li>`:""}
+    ${R.course==="4"&&R.mixInfo?`<li>4코스: 리드인 추천테라피 기준(진로 계열마다 1권)대로 계열을 돌아가며 한 권씩 놓았습니다. 후보 — ${esc(R.mixInfo)}. 한 계열 책이 모자라면 다른 계열로 채웁니다.</li>`:""}
     ${R.course==="3"?`<li>3코스: ${R.weak.length?`리드인 추천테라피 기준대로 부족한 테라피 2개를 ${esc(R.mixInfo)} 비율로 섞었습니다(앞쪽이 둘 중 이해도가 높은 테라피).`:"테라피 기록이 없어 테라피 우선순위 없이 골랐습니다."}${R.weakG.length?` 각 테라피 안에서는 배경지식이 필요한 장르(${esc(R.weakG.join("·"))}) 책을 먼저 두었습니다.`:""}</li>
     `:""}
     <li>‘이 학생 예상’ = 그 책의 다른 학생 평균 이해도 + (이 학생의 그 테라피 이해도 − 같은 레벨 평균). 참고용 계산이며, 쉽다·어렵다의 고정 점수 기준은 정하지 않았습니다.</li>
