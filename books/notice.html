@@ -113,7 +113,7 @@ const COURSE = {
   "2": { name: "2코스", area: "사회·과학·예술", genres: ["사회","과학","예술"],
     train: ["정보가 담긴 글에서 중요한 내용을 찾아 정리해요.", "학교에서 배우는 사회·과학 내용과 이어지는 책을 읽어요.", "처음 보는 낱말은 표시해 두고 뜻을 확인해요."] },
   "3": { name: "3코스", area: "어휘·사실·추론·비판 테라피", genres: [],
-    train: ["진단에서 자주 틀린 문제 유형 두 가지를 골라 더 연습해요.", "책 두께와 난이도는 선생님이 맞춰서 조금씩 올려요."] },
+    train: ["진단 결과를 보고 더 키워야 할 힘 두 가지를 골라 연습해요.", "책 두께와 난이도는 선생님이 맞춰서 조금씩 올려요."] },
   "4": { name: "4코스", area: "진로 독서", genres: [],
     train: ["궁금한 직업이 나오는 책을 읽어요.", "고른 진로 분야마다 1권씩 읽어요."] },
 };
@@ -174,14 +174,14 @@ function parentMsg(s, from, to, F, T, nDone, pre){
   // 1) 지금까지: 사실 + 같은 레벨 평균과 비교
   let p1 = nDone ? `${LV(lv)} 책 ${nDone}권(다시 읽은 책 제외)을 읽고 진단까지 마쳤습니다.` : `${LV(lv)} ${F.name} 과정을 마쳤습니다.`;
   if (me !== null && avg !== null) {
-    if (me >= avg + 3) p1 += ` ${LV(lv)} 평균 이해도는 ${r1(me)}점으로, 같은 레벨 평균(${r1(avg)}점)보다 높습니다.`;
-    else if (me >= avg - 3) p1 += ` ${LV(lv)} 평균 이해도는 ${r1(me)}점으로, 같은 레벨 평균(${r1(avg)}점)과 비슷합니다.`;
+    if (me >= avg + 3) p1 += ` ${LV(lv)} 평균 이해도는 ${r1(me)}%로, 같은 레벨 평균(${r1(avg)}%)보다 높습니다.`;
+    else if (me >= avg - 3) p1 += ` ${LV(lv)} 평균 이해도는 ${r1(me)}%로, 같은 레벨 평균(${r1(avg)}%)과 비슷합니다.`;
   }
   const strongT = T.genres.length ? best(s, T.genres)[0] : null, strongF = best(s, F.genres)[0];
   // 점수는 리드인 통과 기준(70%) 이상일 때만 자랑으로 씀
-  if (pre && strongT && strongT[1] >= 70) p1 += ` ${F.name}를 하면서 ${T.area} 책도 이미 ${pre}권 읽었는데, 특히 ${strongT[0]} 책 이해도가 ${r1(strongT[1])}점으로 가장 높았습니다.`;
+  if (pre && strongT && strongT[1] >= 70) p1 += ` ${F.name}를 하면서 ${T.area} 책도 이미 ${pre}권 읽었는데, 특히 ${strongT[0]} 책 이해도가 ${r1(strongT[1])}%로 가장 높았습니다.`;
   else if (pre) p1 += ` ${F.name}를 하면서 ${T.area} 책도 이미 ${pre}권 읽었습니다.`;
-  else if (from === "3") { const b = best(s, ["어휘","사실","추론","비판"])[0]; if (b) p1 += ` 특히 ${b[0]} 문항을 가장 잘 풀었습니다.`; }
+  else if (from === "3") { const b = best(s, ["어휘","사실","추론","비판"])[0]; if (b) p1 += ` 특히 ${b[0]} 힘이 가장 좋았습니다.`; }
   else if (strongF) p1 += ` 특히 ${strongF[0]} 책을 가장 잘 이해했습니다.`;
   L.push("– " + p1);
   // 2) 새 코스의 의미
@@ -190,8 +190,8 @@ function parentMsg(s, from, to, F, T, nDone, pre){
   if (to === "2") L.push(`– 2코스는 사회·과학·예술 책을 읽으면서 정보가 담긴 글에서 중요한 내용을 찾는 연습을 합니다. 학교에서 배우는 사회·과학 내용과 바로 이어지는 책들이라 ` +
     (g !== null && g >= 7 ? `중학교 공부에 바로 도움이 됩니다.` : g !== null && g >= 5 ? `교과가 어려워지는 고학년에 꼭 읽어 두면 좋습니다.` : `미리 읽어 두면 학교 공부가 훨씬 수월해집니다.`) +
     ` 책은 사회 2권, 과학 1권, 예술 1권 비율로 읽습니다.`);
-  else if (to === "3") L.push(`– 3코스는 진단에서 자주 틀리는 문제 유형을 골라 집중해서 연습하는 과정입니다. ` +
-    (weak.length === 2 ? `${nick}는 ${weak[0]}(${P2[weak[0]]})${jongOf(weak[0]) ? "과" : "와"} ${weak[1]}(${P2[weak[1]]}) 문제를 중심으로 연습합니다.` : "") +
+  else if (to === "3") L.push(`– 3코스는 진단 결과를 보고 더 키워야 할 힘을 골라 집중해서 키우는 과정입니다. ` +
+    (weak.length === 2 ? `${nick}는 ${weak[0]}(${P2[weak[0]]})${jongOf(weak[0]) ? "과" : "와"} ${weak[1]}(${P2[weak[1]]}) 힘을 중심으로 키웁니다.` : "") +
     ` ${LV(lv)}에서 이해도 70% 이상인 책을 ${course3Target(s)}권 읽으면 선생님과 확인하고 4코스로 넘어갑니다.`);
   else if (to === "4") L.push(`– 4코스는 관심 있는 직업이 나오는 진로 책을 읽는 과정입니다. 선생님과 같이 진로 분야를 고르고, 분야마다 1권씩 읽습니다.`);
   else L.push(`– 1코스는 이야기책과 인문책을 함께 읽는 과정입니다.`);
@@ -233,7 +233,7 @@ function sheet(s, to, fromOverride){
   const strong = strongPool[0] ? strongPool[0][0] : null;
   const achieved = [
     nDone ? `${LV(lv)} 책 <b>${nDone}권</b>을 읽고 진단까지 마쳤어요.` : `${LV(lv)}에서 ${F.name} 과정을 마쳤어요.`,
-    strong ? (from === "3" ? `특히 <b>${esc(strong)}</b> 문제를 가장 잘 풀었어요.` : `그중 <b>${esc(strong)}</b> 책을 가장 잘 이해했어요.`) : "",
+    strong ? (from === "3" ? `특히 <b>${esc(strong)}</b> 힘이 가장 좋았어요.` : `그중 <b>${esc(strong)}</b> 책을 가장 잘 이해했어요.`) : "",
     "리드인 진단 결과, 다음 코스로 넘어갈 준비가 되었어요.",
   ].filter(Boolean);
   // 새 코스에서 학생에게 맞춘 연습
@@ -246,8 +246,8 @@ function sheet(s, to, fromOverride){
   } else if (to === "3") {
     const r = best(s, ["어휘","사실","추론","비판"]), w = r.slice(-2).map(x => x[0]).reverse();
     const jong = t => { const c = String(t).charCodeAt(String(t).length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 !== 0; };
-    mine = w.length === 2 ? `이번에 더 연습할 문제는 <b>${esc(w[0])}</b>${jong(w[0]) ? "과" : "와"} <b>${esc(w[1])}</b>${jong(w[1]) ? "이에요" : "예요"}.<br>· ${esc(POWER[w[0]])}<br>· ${esc(POWER[w[1]])}`
-      : "진단에서 자주 틀린 문제 유형을 골라 더 연습해요.";
+    mine = w.length === 2 ? `이번에 키울 힘은 <b>${esc(w[0])}</b>${jong(w[0]) ? "과" : "와"} <b>${esc(w[1])}</b>${jong(w[1]) ? "이에요" : "예요"}.<br>· ${esc(POWER[w[0]])}<br>· ${esc(POWER[w[1]])}`
+      : "진단 결과를 보고 더 키워야 할 힘을 골라 연습해요.";
   } else if (to === "4") {
     mine = "궁금한 직업을 선생님과 같이 고르고, 그 직업이 나오는 책을 읽어요.";
   } else if (to === "1") {
@@ -266,8 +266,8 @@ function sheet(s, to, fromOverride){
     const head = nDone ? `우리 ${given}, ${LV(lv)} 책 ${nDone}권 읽느라 정말 애썼어요. ` : `우리 ${given}, `;
     if (to === "2") return head + (low ? "처음엔 낯설어도 괜찮아요. 모르는 건 선생님한테 물어보면서 같이 읽어요." : pre ? `사회·과학 책도 벌써 ${pre}권 읽어 봤으니 금방 익숙해질 거예요^^` : "이제 사회·과학·예술 책도 재미있게 읽어 봐요^^");
     if (to === "3") { const w = best(s, ["어휘","사실","추론","비판"]).slice(-2).map(x => x[0]).reverse();
-      const ww = w.length === 2 ? `${w[0]}·${w[1]} 문제를` : "자주 틀린 문제를";
-      return head + (low ? `이제 ${ww} 천천히 같이 연습해요.` : `이제 ${ww} 더 연습해 봐요. 선생님이 옆에서 볼게요^^`); }
+      const ww = w.length === 2 ? `${w[0]}·${w[1]} 힘을` : "읽기 힘을";
+      return head + (low ? `이제 ${ww} 천천히 같이 키워 가요.` : `이제 ${ww} 더 키워 봐요. 선생님이 옆에서 볼게요^^`); }
     if (to === "4") return head + "드디어 4코스예요! 어떤 직업이 궁금한지 선생님한테 꼭 알려 주세요^^";
     return head + "재미있는 이야기책 많이 읽어 봐요^^";
   })();
@@ -281,7 +281,7 @@ function sheet(s, to, fromOverride){
   // 학부모용은 존댓말(~합니다)로 따로 씀
   const done2 = [
     nDone ? `${LV(lv)} 책 ${nDone}권을 읽고 진단까지 마쳤습니다.` : `${LV(lv)} ${F.name} 과정을 마쳤습니다.`,
-    strong ? (from === "3" ? `특히 ${strong} 문제를 가장 잘 풀었습니다.` : `특히 ${strong} 책을 가장 잘 이해했습니다.`) : "",
+    strong ? (from === "3" ? `특히 ${strong} 힘이 가장 좋았습니다.` : `특히 ${strong} 책을 가장 잘 이해했습니다.`) : "",
   ].filter(Boolean);
   let next2 = [];
   if (to === "2") {
@@ -291,7 +291,7 @@ function sheet(s, to, fromOverride){
       : r.length >= 2 ? `${r[0][0]} 책부터 시작하고, ${r.slice(1).map(x => x[0]).join("·")} 책도 하나씩 읽습니다.` : "처음 읽는 분야도 선생님과 같이 한 권씩 읽습니다."];
   } else if (to === "3") {
     const w = best(s, ["어휘","사실","추론","비판"]).slice(-2).map(x => x[0]).reverse();
-    next2 = [w.length === 2 ? `진단에서 자주 틀린 ${w[0]}(${PLAIN[w[0]]})${jongOf(w[0]) ? "과" : "와"} ${w[1]}(${PLAIN[w[1]]}) 문제를 집중해서 연습합니다.` : "진단에서 자주 틀린 문제 유형을 골라 집중해서 연습합니다.",
+    next2 = [w.length === 2 ? `진단 결과를 보고 ${w[0]}(${PLAIN[w[0]]})${jongOf(w[0]) ? "과" : "와"} ${w[1]}(${PLAIN[w[1]]}) 힘을 집중해서 키웁니다.` : "진단 결과를 보고 더 키워야 할 힘을 골라 집중해서 키웁니다.",
       "책 두께와 난이도는 아이에게 맞춰 조금씩 올립니다."];
   } else if (to === "4") {
     next2 = ["궁금한 직업을 선생님과 같이 고르고, 그 직업이 나오는 책을 읽습니다.", "고른 진로 분야마다 1권씩 읽습니다."];
