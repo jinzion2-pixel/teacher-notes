@@ -95,6 +95,14 @@ label{font-size:13px;font-weight:500;color:var(--ink-2);display:block;margin-bot
 .pcard .g{color:#3c7d59;font-weight:700;font-size:11.5px}
 .pcard .ft{display:flex;justify-content:space-between;align-items:flex-end;color:#8a97a3;font-size:11px}
 .pcard .ring{width:28px;height:28px;border-radius:50%;border:2px solid #4b7266}
+.coupon{margin-top:10px;border:2px dashed #e0703a;border-radius:12px;background:#fff7f0;padding:10px 16px;display:flex;align-items:center;gap:14px}
+.coupon .amt{flex:none;background:#e0703a;color:#fff;border-radius:10px;padding:6px 12px;text-align:center;line-height:1.2}
+.coupon .amt b{display:block;font-size:20px}
+.coupon .amt span{font-size:11.5px}
+.coupon .msg{flex:1;font-size:14px;color:#7a3a12;line-height:1.5}
+.coupon .msg strong{font-size:15.5px}
+.coupon .sign{flex:none;font-size:11.5px;color:#9a6a4a;text-align:center}
+.coupon .sign i{display:block;width:60px;height:34px;border-bottom:1px solid #c9a58a;margin-bottom:3px}
 .paper .foot{background:#fff1c7;border-radius:10px;padding:10px 14px;margin-top:10px;font-size:14px;color:#6b4a0c}
 @media print{
   body{background:#fff}
@@ -382,7 +390,8 @@ function boardView(s){
   <div id="printArea"><div class="paper"><div class="ph"><span class="tag">${esc(name)} · ${esc(LV(s["레벨"]))} · ${esc(s["코스"])}코스</span><h3>${esc(goal)}</h3><div style="font-size:12px;opacity:.85">리드인 독서중심논술학원 장검점</div></div>
     <div class="cheer">${esc(cheer)}</div>
     <div class="pgrid">${list.map((b,i)=>{ const cv = (window.BOOK_COVERS||{})[b["도서명"]]; return `<div class="pcard">${cv?`<img class="cv" src="https://www.readin.co.kr/${esc(cv)}" alt="">`:""}<div class="tx"><div><div class="g">${String(i+1).padStart(2,"0")} ${b["구분"]==="진로"&&b["진로영역"]?"진로 · "+esc(b["진로영역"]):esc(b["장르"])}</div><div>${esc(b["도서명"].replace(/^\[(구판|개정)\]\s*/,"").replace(/\s*\(.*?\)\s*$/,""))}</div></div><div class="ft"><span>읽은 날 &nbsp; 월 &nbsp; 일</span><span class="ring"></span></div></div></div>`; }).join("")}</div>
-    <div class="foot">끝까지 읽은 책에는 동그라미에 완독 표시를 해 보자!</div></div></div>
+    <div class="foot">끝까지 읽은 책에는 동그라미에 완독 표시를 해 보자!</div>
+    <div class="coupon"><div class="amt"><span>분식 쿠폰</span><b>2,000원</b></div><div class="msg"><strong>독서판을 끝까지 다 채우면</strong><br>분식 쿠폰 2,000원을 받을 수 있어요!</div><div class="sign"><i></i>선생님 확인</div></div></div></div>
   </div>`;
 }
 
