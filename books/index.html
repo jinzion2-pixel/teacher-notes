@@ -227,7 +227,7 @@ function refreshBox(s){
   const when = p ? `리드인에서 ${esc(String(p.at||"").slice(5,16))}에 따로 갱신함` : `전체 갱신 ${esc(collected)}`;
   if (!BOARD_KEY) return `<div class="small muted" style="margin-top:6px">${when}</div>`;
   if (refreshing === id) return `<div class="small" style="margin-top:6px"><button class="btn small" disabled>🔄 리드인에서 가져오는 중… (20~30초)</button></div>`;
-  if (!hasExt()) return `<div class="small muted" style="margin-top:6px">${when} · 한 명씩 갱신하려면 학원 컴퓨터 크롬에 ‘리드인 한 명 갱신’ 확장을 설치해 주세요.</div>`;
+  if (!hasExt()) return `<div class="small muted" style="margin-top:6px">${when}</div>`;
   return `<div class="small muted" style="margin-top:6px"><button class="btn small" data-refresh="${esc(id)}">🔄 리드인에서 이 학생 갱신</button> ${when}</div>`;
 }
 window.addEventListener("message", e => {
