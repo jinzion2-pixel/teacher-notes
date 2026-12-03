@@ -382,7 +382,7 @@ function studentView(s){
     <div><select id="grp"><option value="auto" ${!manualOf(id)?"selected":""}>자동: ${esc(GROUPS.find(x=>x[0]===autoGroup(s).g)[1])}</option>${GROUPS.map(([k,l])=>`<option value="${k}" ${manualOf(id)===k?"selected":""}>직접: ${l}</option>`).join("")}</select>
     <div class="small muted" style="margin-top:4px;max-width:340px">자동 분류 근거: ${esc(autoGroup(s).why || "—")}${inMove(id)?`<br>🔔 코스·레벨 전환 대상에도 들어가 있어요${BELL.has(String(id))?" (리드인 다음 코스 가능 표시)":" (직접 지정)"}`:""}</div></div></div></div>
   ${course==="3"?c3Panel(s):""}
-  <div class="tabs">${[["rec","추천 15권"],["board","독서판 만들기"],["info","학습 상태"]].map(([k,l])=>`<button class="${view.tab===k?"on":""}" data-tab="${k}">${l}</button>`).join("")}</div>
+  <div class="tabs">${[["rec","추천 15권"],["board","독서판 만들기"],["info","학습 상태"],["report","📝 월말 리포트"]].map(([k,l])=>`<button class="${view.tab===k?"on":""}" data-tab="${k}">${l}</button>`).join("")}</div>
   ${view.tab==="info"?`
   <div class="grid2">
     <div class="panel"><div class="kicker">최근 초독 이해도 (최근 ${st.first.length}권)</div>
@@ -403,7 +403,7 @@ function studentView(s){
   <div class="panel"><div class="kicker">최근 10권 · 초독 → 재독</div><div class="tablewrap"><table><thead><tr><th>도서명</th><th>장르</th><th>테라피</th><th>이해도 이력</th><th>마지막 진단</th><th class="r">학년 평균 대비 시간</th></tr></thead><tbody>
     ${rows.map(r=>`<tr><td>${esc(r["도서명"])}</td><td>${esc(r["장르"])}</td><td>${esc(r["테라피 영역"])}</td><td class="num">${esc(r["진단 이력(초독→재독)"])}</td><td class="num">${esc(r["마지막 진단일"])}</td><td class="r num">${r["학년평균 대비 시간(%)"]?esc(r["학년평균 대비 시간(%)"])+"%":"—"}</td></tr>`).join("")}
   </tbody></table></div></div>`
-  : view.tab==="rec" ? recView(s) : boardView(s)}
+  : view.tab==="rec" ? recView(s) : view.tab==="report" ? reportView(s) : boardView(s)}
   </div>`;
 }
 
@@ -586,6 +586,162 @@ function boardView(s){
   </div>`;
 }
 
+// ===== 월말 리포트 (원장님 2026-12-04: 미리 만들어 두고 계속 고도화) =====
+// 근거: 글쓰기자료/피드백_블로그_표현모음.md (송림하기점 월말 카톡 리포트 짜임: "-" 항목마다 사실 → 이유 → 앞으로 할 일)
+// 규칙: 이해도는 책마다 처음 읽은 점수(초독)만, "점" 대신 "이해도 ○%", 존댓말, 떨어진 점수는 어머님 글에 쓰지 않고 선생님께만 알림,
+//       5권 미만 영역은 강점·약점으로 쓰지 않음, 코스 이동은 한 줄만(자세한 건 코스 안내문), 다른 학원 문장 베끼지 않음.
+const THER_PLAIN = { "어휘":"어휘 뜻을 정확히 아는", "사실":"내용을 정확히 확인하는", "추론":"인물의 마음이나 숨은 뜻을 짐작하는", "비판":"내 생각으로 판단하는" };
+const THER_COACH = {
+  "어휘":"모르는 어휘는 표시해 두었다가 뜻을 찾아보고, 그 어휘로 문장을 만들어 보게 하고 있습니다.",
+  "사실":"답을 바로 알려 주기보다 책에서 근거가 되는 문장을 다시 찾아보게 하고 있습니다.",
+  "추론":"\"왜 그랬을까?\" 하고 인물의 마음을 한 번 더 생각해 보게 하고 있습니다.",
+  "비판":"책을 읽고 나서 \"OO라면 어떻게 했을까?\"를 물어보며 자기 생각을 말해 보게 하고 있습니다." };
+const eul = t => jong(t) ? "을" : "를", eun = t => jong(t) ? "은" : "는", iga = t => jong(t) ? "이" : "가";
+const bookTitle = t => String(t||"").replace(/^\[(구판|개정)\]\s*/,"").replace(/\[.*?\]/g,"").replace(/\(.*?\)/g,"").trim();
+const qt = t => `『${bookTitle(t)}』`;
+const ymOf = d => String(d||"").slice(0,7), mOf = ym => +ym.slice(5,7);
+const prevYm = ym => { let [y,m] = ym.split("-").map(Number); m--; if (!m) { m = 12; y--; } return `${y}-${String(m).padStart(2,"0")}`; };
+const pagesOf = {}; for (const b of books) { const p = num(b["쪽수(서점·1~3레벨)"]); if (p) pagesOf[norm(b["도서명"])] = p; }
+function reportMonths(id){ const ms = [...new Set((byStu[id]||[]).map(d => ymOf(d["일시"])).filter(Boolean))].sort().reverse(); return ms.slice(0, 6); }
+function reportData(s, ym){
+  const id = String(s["리드인 학생번호"]), all = [...(byStu[id]||[])].sort((a,b)=>String(a["일시"]).localeCompare(String(b["일시"])));
+  const F = firstDiag[id] || [], inM = d => ymOf(d["일시"]) === ym, upTo = d => ymOf(d["일시"]) <= ym;
+  const mon = F.filter(inM), prev = F.filter(d => ymOf(d["일시"]) === prevYm(ym));
+  const notes = all.filter(d => d["구분"]==="독서노트" && inM(d)).length;
+  const monRows = all.filter(inM), days = new Set(monRows.map(d => String(d["일시"]).slice(0,10))).size;
+  const total = F.filter(upTo).length, before = F.filter(d => ymOf(d["일시"]) < ym).length;
+  const sc = d => num(d["점수"]), avg = a => avgOf(a.map(sc));
+  // 그 달의 학생 레벨·코스 (진단 기록에 남은 값), 달 안에서 바뀌었는지
+  const lvs = monRows.map(d => String(d["학생 레벨"])), cs = monRows.map(d => String(d["학생 코스"]));
+  // 레벨: 달 안에서 올라갔으면 lvStart → lvEnd. 이해도 비교는 그 달에 가장 많이 읽은 학생 레벨(lv) 기준
+  const lvEnd = lvs.length ? lvs[lvs.length-1] : String(s["레벨"]), lvStart = lvs[0] || lvEnd;
+  const lvCnt = {}; mon.forEach(d => { const k = String(d["학생 레벨"]); lvCnt[k] = (lvCnt[k]||0)+1; });
+  const lv = Object.keys(lvCnt).sort((a,b)=>lvCnt[b]-lvCnt[a] || b-a)[0] || lvEnd;
+  const bookLv = {}; mon.forEach(d => { const k = String(d["도서 레벨"]); bookLv[k] = (bookLv[k]||0)+1; });
+  const cAtEnd = cs.length ? cs[cs.length-1] : String(s["코스"]), cStart = cs[0] || cAtEnd;
+  const later = all.filter(d => ymOf(d["일시"]) > ym), isLatest = !later.length;
+  // 다음 달 코스: 지난달·이번 달 리포트면 지금 코스(학생 요약), 더 옛날 달이면 그다음 기록의 코스
+  const nd = new Date(), curYm = `${nd.getFullYear()}-${String(nd.getMonth()+1).padStart(2,"0")}`;
+  const cNow = (isLatest || ym >= prevYm(curYm)) ? String(s["코스"]) : String(later[0]["학생 코스"]);
+  // 레벨 기준 누적 초독 (그 달까지, 학생 레벨 = 책 레벨)
+  const lvRows = F.filter(d => upTo(d) && String(d["도서 레벨"])===lv && String(d["학생 레벨"])===lv), L = sumUp(lvRows), A = ACAD[lv] || null;
+  // 다시 읽은 결과 (그 달 처음 읽은 책)
+  const reread = mon.map(d => { const r = all.filter(x => x["구분"]==="진단" && x["리드인 도서ID"]===d["리드인 도서ID"] && x !== d && String(x["일시"]) > String(d["일시"])); return { d, after: r.length ? sc(r[r.length-1]) : null }; });
+  const timeOf = d => { const r = (recByStu[id]||[]).find(x => String(x["리드인 도서ID"])===String(d["리드인 도서ID"])); return r ? { ratio: num(r["학년평균 대비 시간(%)"]), pages: num(r["전체 쪽수"]) } : null; };
+  const firstEver = F[0] ? F[0]["일시"] : null, startLv = F[0] ? String(F[0]["학생 레벨"]) : null;
+  const genres = {}; mon.forEach(d => genres[d["장르"]] = (genres[d["장르"]]||0)+1);
+  const newGenres = Object.keys(genres).filter(g => g && !F.some(d => ymOf(d["일시"]) < ym && d["장르"]===g && String(d["도서 레벨"])===lv));
+  return { id, ym, mon, prev, notes, days, total, before, avgM: avg(mon), avgP: avg(prev), lv, lvStart, lvEnd, bookLv, cStart, cAtEnd, cNow, isLatest, L, A, reread, timeOf, firstEver, startLv, genres, newGenres };
+}
+function reportAuto(s, ym, extra){
+  const R = reportData(s, ym), m = mOf(ym), name = s["이름"], given = name.length >= 3 ? name.slice(1) : name, gi = given + (jong(given) ? "이" : "");
+  const out = [], warn = [], items = [];
+  out.push(`안녕하세요 어머님~ 리드인 장검점입니다.`, `${gi} ${m}월 리포트 보내드립니다^^`, ``, `[${name} ${m}월 리포트]`);
+  if (!R.mon.length) {
+    items.push(`${m}월에는 리드인 진단 기록이 없습니다.`);
+    warn.push(`${m}월 진단 기록이 없어요. 결석·방학인지 확인하고 직접 써 주세요.`);
+  } else {
+    // 1. 읽은 양 + 누적 + 이정표
+    let t1 = (R.before === 0 ? `${m}월에 리드인을 시작했어요. ` : "") + `${m}월에는 ${Object.entries(R.bookLv).sort((a,b)=>a[0]-b[0]).map(([k,n])=>`${LV(k)} 책 ${n}권`).join("과 ")}을 새로 ${R.notes?`읽었고, 독서노트는 ${R.notes}편을 썼습니다`:"읽었습니다"}.`;
+    t1 += ` 지금까지 읽은 책이 모두 ${R.total}권입니다(다시 읽은 책 제외).`;
+    const mark = [50,100,150,200,250,300,400,500].find(k => R.before < k && R.total >= k);
+    if (mark) t1 += ` 이번 달에 ${mark}권을 넘었어요!`;
+    if (R.lvStart !== R.lvEnd) t1 += ` 이번 달에 ${LV(R.lvStart)}에서 ${LV(R.lvEnd)}로 올라갔습니다.`;
+    else if (R.before > 0 && R.startLv !== null && R.startLv !== R.lvEnd && R.firstEver) t1 += ` ${mOf(ymOf(R.firstEver))}월${ymOf(R.firstEver).slice(0,4)!==ym.slice(0,4)?`(${ymOf(R.firstEver).slice(0,4)}년)`:""}에 ${LV(R.startLv)} 책부터 시작했는데 지금은 ${LV(R.lvEnd)} 책을 읽고 있어요.`;
+    const big = R.mon.map(d => ({ d, p: (R.timeOf(d)||{}).pages || pagesOf[norm(d["도서명"])] || null })).filter(x => x.p >= 100).sort((a,b)=>b.p-a.p)[0];
+    if (big) t1 += ` ${qt(big.d["도서명"])}처럼 ${Math.floor(big.p/10)*10}쪽이 넘는 책도 끝까지 읽어 냈어요.`;
+    items.push(t1);
+    // 2. 이해도 (초독) + 가장 잘 나온 책 + 레벨 평균
+    let t2 = `${m}월에 처음 읽은 책의 이해도는 평균 ${Math.round(R.avgM)}%`;
+    if (R.prev.length >= 3 && R.avgM - R.avgP >= 3) t2 += `로, ${mOf(prevYm(ym))}월(${Math.round(R.avgP)}%)보다 올랐습니다.`;
+    else t2 += `입니다.`;
+    if (R.prev.length >= 3 && R.avgP - R.avgM >= 5) warn.push(`이해도가 지난달(${Math.round(R.avgP)}%)보다 ${Math.round(R.avgP - R.avgM)}점 낮아요. 어머님 글에는 넣지 않았어요. 필요하면 이유와 계획을 직접 덧붙여 주세요.`);
+    if (R.mon.length < 3) warn.push(`${m}월 처음 읽은 책이 ${R.mon.length}권뿐이라 평균은 가볍게 보세요.`);
+    const top = R.mon.filter(d => num(d["점수"])===100);
+    const best = top.length ? top : (() => { const mx = Math.max(...R.mon.map(d=>num(d["점수"]))); return mx >= 80 ? R.mon.filter(d=>num(d["점수"])===mx) : []; })();
+    if (best.length) { const v = num(best[0]["점수"]), b3 = best.slice(-3).map(d=>qt(d["도서명"])).join(", ");
+      t2 += ` ${b3}${best.length>3?` 등 ${best.length}권은`:eun(b3.slice(-2,-1))} 처음 읽고 이해도 ${v}%가 나왔어요.`; }
+    if (R.L.n >= RULE.minBooks && R.A && R.A.avg !== null) { const gap = R.L.avg - R.A.avg;
+      if (gap >= 3) t2 += ` ${LV(R.lv)} 책 전체로 보면 평균 ${Math.round(R.L.avg)}%로, 우리 학원 ${LV(R.lv)} 평균(${Math.round(R.A.avg)}%)보다 높습니다.`;
+      else if (gap > -3) t2 += ` ${LV(R.lv)} 책 전체로 보면 평균 ${Math.round(R.L.avg)}%로, 우리 학원 ${LV(R.lv)} 평균(${Math.round(R.A.avg)}%)과 비슷합니다.`;
+      else warn.push(`${LV(R.lv)} 초독 평균 ${R.L.avg}%가 학원 평균 ${R.A.avg}%보다 낮아 비교 문장은 넣지 않았어요.`); }
+    items.push(t2);
+    // 3. 잘하는 힘 / 더 키울 힘 (그 레벨 누적, 5권 이상 영역만)
+    const th = THER.map(t => ({ t, ...R.L.ther[t] })).filter(x => x.n >= RULE.minBooks && x.avg !== null).sort((a,b)=>b.avg-a.avg);
+    if (th.length >= 2 && th[0].avg >= 70) { const hi = th[0], lo = th[th.length-1];
+      let t3 = `${THER_PLAIN[hi.t]} ${hi.t} 문제를 특히 잘 해내고 있습니다(${hi.n}권, 평균 ${Math.round(hi.avg)}%).`;
+      if (hi.avg - lo.avg >= 3) t3 += ` ${THER_PLAIN[lo.t]} ${lo.t} 문제는 ${Math.round(lo.avg)}%로 조금 더 연습이 필요합니다. ${THER_COACH[lo.t].replace("OO", gi)}`;
+      items.push(t3);
+    } else if (th.length === 1 && th[0].avg >= 70) items.push(`${THER_PLAIN[th[0].t]} ${th[0].t} 문제를 잘 해내고 있습니다(${th[0].n}권, 평균 ${Math.round(th[0].avg)}%).`);
+    else if (th.length >= 1) { const lo = th[th.length-1]; items.push(`${THER_PLAIN[lo.t]} ${lo.t} 문제를 더 연습하고 있습니다. ${THER_COACH[lo.t].replace("OO", gi)}`); }
+    else warn.push(`${LV(R.lv)}에서 어사추비 영역마다 5권이 안 돼서 잘하는 힘·더 키울 힘은 쓰지 않았어요.`);
+    // 4. 처음에 어려웠던 책 → 다시 읽기 / 빨리 읽은 책
+    const low = R.reread.filter(x => num(x.d["점수"]) < 70).sort((a,b)=>num(a.d["점수"])-num(b.d["점수"]))[0];
+    if (low) { const tm = R.timeOf(low.d), v = num(low.d["점수"]);
+      let t4 = `${qt(low.d["도서명"])}${eun(bookTitle(low.d["도서명"]))} 처음에 이해도 ${v}%가 나왔습니다.`;
+      const fast = tm && tm.ratio !== null && tm.ratio < 60;
+      if (fast) t4 += ` 같은 학년 친구들보다 훨씬 짧은 시간에 읽었더라고요.`;
+      if (low.after !== null && low.after > v) t4 += ` 다시 읽었더니 ${low.after}%가 나왔어요.`;
+      t4 += fast ? ` 빨리 읽고 싶은 마음이 앞설 때가 있어서, 한 장씩 천천히 읽는 연습을 같이 하고 있습니다.` : low.after === null ? ` 다시 읽고 한 번 더 확인하겠습니다.` : "";
+      items.push(t4); }
+    // 5. 장르 (이번 달 처음 만난 장르)
+    if (R.newGenres.length && R.before >= 10) items.push(`이번 달에는 ${LV(R.lv)}에서 처음으로 ${R.newGenres.join("·")} 책을 읽어 봤어요.`);
+    // 6. 3코스: 4코스까지 얼마나 왔는지 (지금 3코스인 학생, 가장 최근 달만)
+    if (R.isLatest && R.cAtEnd === "3" && String(s["코스"]) === "3") { const c3 = course3Info(s), tgt = course3Target(s);
+      if (c3.pass > 0) items.push(`3코스에서 처음 읽고 이해도 70% 이상 나온 ${LV(R.lv)} 책이 지금까지 ${c3.pass}권입니다. 4코스 목표는 ${tgt}권이에요.`); }
+  }
+  // 선생님 입력: 아이가 한 말·장면, 트레이닝
+  if (extra.talk) items.splice(1, 0, extra.talk.trim());
+  if (extra.train) items.push(extra.train.trim()); else warn.push("읽기·독해트레이닝 칸이 비어 있어요. 몇 권 몇 강까지 했는지, 1차시에 다시읽기 없이 끝낸 강의 수, 2차시·다시읽기로 넘어간 횟수를 넣어 주세요.");
+  if (!extra.talk) warn.push("이번 달 아이가 한 말이나 기억나는 장면을 한 줄 넣으면 훨씬 우리 아이 이야기처럼 읽혀요.");
+  // 6. 다음 달
+  const c = R.cNow, cw = course3Info(s).weak.map(x=>x.t);
+  if (R.cNow !== R.cAtEnd || R.cStart !== R.cAtEnd) { const to = R.cNow !== R.cAtEnd ? R.cNow : R.cAtEnd;
+    if (to === "1" && R.lvStart !== R.lvEnd) items.push(`${LV(R.lvEnd)}로 올라가면서 1코스 이야기책과 인문책부터 다시 읽습니다.`); else
+    items.push(`${R.cNow !== R.cAtEnd ? "다음 달부터는" : "이번 달부터"} ${to}코스로 옮겨 ${{"1":"이야기책과 인문책을","2":"사회·과학·예술 책을","3":"어휘·사실·추론·비판 중 더 키울 힘에 맞춘 책을","4":"진로 책을"}[to]||"새 코스 책을"} 읽습니다.`);
+    warn.push(`이 달 전후로 코스가 ${R.cStart!==R.cAtEnd?R.cStart:R.cAtEnd}코스 → ${to}코스로 바뀌었어요. 리포트에는 한 줄만 넣었어요. 아직 안내하지 않았다면 이 줄은 빼고 코스 안내문을 먼저 보내 주세요.`); }
+  else if (c==="1") items.push(`다음 달에도 이야기책과 인문책을 함께 읽습니다.`);
+  else if (c==="2") items.push(`다음 달에도 사회·과학·예술 책을 고루 읽습니다. 모르는 어휘는 표시해 두었다가 선생님한테 물어보도록 하겠습니다.`);
+  else if (c==="3") items.push(cw.length===2 ? `다음 달에는 ${cw[0]}·${cw[1]} 힘을 키우려고 고른 책을 중심으로 읽습니다.` : `다음 달에도 어휘·사실·추론·비판 힘을 골고루 키우는 책을 읽습니다.`);
+  else if (c==="4") items.push(`다음 달에도 진로 책을 읽으며 궁금한 직업을 함께 찾아보겠습니다.`);
+  out.push(...items.map(t => "- " + t));
+  // 가정에서 한 가지: 이번 달 가장 잘 읽은 책 이야기
+  const fav = [...R.mon].sort((a,b)=>num(b["점수"])-num(a["점수"]) || String(b["일시"]).localeCompare(String(a["일시"])))[0];
+  if (fav && num(fav["점수"]) >= 80) out.push(``, `(가정에서) ${gi}${iga(gi)} 이번 달 ${qt(fav["도서명"])}${eul(bookTitle(fav["도서명"]))} 잘 읽었어요. 저녁에 "그 책 주인공은 어땠어?" 한 번만 물어봐 주세요^^`);
+  else out.push(``, `(가정에서) 저녁에 "오늘 리드인에서 읽은 책 주인공은 어땠어?" 한 번만 물어봐 주세요^^`);
+  return { text: out.join("\n"), warn, R };
+}
+function reportView(s){
+  const id = String(s["리드인 학생번호"]), months = reportMonths(id);
+  if (!months.length) return `<div class="panel muted">진단 기록이 없어 리포트를 만들 수 없어요.</div>`;
+  const now = new Date(), cur = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+  const def = now.getDate() <= 15 && months.includes(prevYm(cur)) ? prevYm(cur) : months[0];
+  const ym = months.includes(view.repMonth) ? view.repMonth : def;
+  const extra = { talk: store.get(`rtalk:${id}:${ym}`, ""), train: store.get(`rtrain:${id}:${ym}`, "") };
+  const A = reportAuto(s, ym, extra), saved = store.get(`report:${id}:${ym}`, null), text = saved ?? A.text, R = A.R;
+  if (ym === def && now.getDate() <= 15 && def !== prevYm(cur)) A.warn.unshift(`${mOf(prevYm(cur))}월 진단 기록이 없어 가장 최근 달(${mOf(ym)}월) 리포트를 보여 드려요.`);
+  if (saved !== null) A.warn.unshift("선생님이 고쳐 쓴 글이 보이고 있어요. 위 칸(한 말·트레이닝)을 바꿔도 글은 그대로예요. 새 자료로 다시 만들려면 ‘자동 문구로 되돌리기’를 누르세요.");
+  const rows = R.reread.map(x => { const tm = R.timeOf(x.d); return `<tr><td class="num">${esc(String(x.d["일시"]).slice(5,10))}</td><td>${esc(bookTitle(x.d["도서명"]))}</td><td>${esc(x.d["장르"])}</td><td>${esc(therOf[norm(x.d["도서명"])]||"")}</td><td class="num">${esc(x.d["점수"])}${x.after!==null?` → ${x.after}`:""}</td><td class="r num">${tm&&tm.ratio!==null?tm.ratio+"%":"—"}</td></tr>`; }).join("");
+  return `<div class="stack">
+  <div class="panel"><div class="row between"><h3 style="margin:0">📝 월말 리포트 <span class="muted small">학부모님 카톡용 · 초독 기준</span></h3>
+    <select id="repMonth">${months.map(x=>`<option value="${x}" ${x===ym?"selected":""}>${x.slice(0,4)}년 ${mOf(x)}월</option>`).join("")}</select></div>
+    <div class="grid2" style="margin-top:10px">
+      <div><label for="repTalk">이번 달 아이가 한 말·기억나는 장면 <span class="muted small">(한 줄, 두 번째 항목에 들어가요)</span></label>
+        <input type="text" id="repTalk" value="${esc(extra.talk)}" placeholder='예: "선생님 이 책 다음 권도 있어요?" 하고 먼저 물어봤어요.'></div>
+      <div><label for="repTrain">읽기·독해트레이닝 <span class="muted small">(앱에 기록이 없어 직접 써 주세요)</span></label>
+        <input type="text" id="repTrain" value="${esc(extra.train)}" placeholder="예: 읽기트레이닝 2권 8강까지 했고, 1차시에 다시읽기 없이 끝낸 강의가 5강입니다."></div>
+    </div>
+    <label for="repText" style="margin-top:10px;display:block">리포트 <span class="muted small">(자동으로 써 둠 · 고쳐 쓰면 이 달 것으로 저장돼요)</span></label>
+    <textarea id="repText" data-ym="${ym}" style="min-height:340px;line-height:1.6">${esc(text)}</textarea>
+    <div class="row" style="gap:6px;margin-top:8px"><button class="btn primary" id="repCopy">📋 카톡용으로 복사</button>${saved!==null?`<button class="btn" id="repReset">자동 문구로 되돌리기</button>`:""}<span class="note" id="repMsg"></span></div></div>
+  ${A.warn.length?`<div class="panel"><div class="kicker">선생님 확인 (어머님께 보내지 않음)</div><ul class="small" style="margin:6px 0 0;padding-left:18px">${A.warn.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>`:""}
+  <details class="panel small"><summary><b>숫자 근거</b> — ${esc(mOf(ym))}월 처음 읽은 책 ${R.mon.length}권 · 출석 ${R.days}일 · 독서노트 ${R.notes}편</summary>
+    <p class="note">${LV(R.lv)} 초독 누적 ${R.L.n}권 평균 ${R.L.avg ?? "—"}%${R.A?` · 학원 ${LV(R.lv)} ${R.A.avg}%`:""} · 어사추비 ${THER.map(t=>`${t} ${R.L.ther[t].avg ?? "—"}(${R.L.ther[t].n})`).join(" · ")} · 지난달 초독 ${R.prev.length}권 평균 ${R.avgP ?? "—"}%</p>
+    <div class="tablewrap"><table><thead><tr><th>날짜</th><th>도서명</th><th>장르</th><th>테라피</th><th>초독 → 재독</th><th class="r">학년 평균 대비 시간</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="note">읽는 시간은 최근 10권에만 있어요. 리드인 화면 이해도(재독 포함)는 쓰지 않아요.</p></details>
+  </div>`;
+}
+
 // ===== 체험: 첫 화면 두 탭 (📚 책 넣기 / 📊 이해도별 관리) =====
 const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 const choOf = ch => { const c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 ? CHO[Math.floor(c / 588)] : ch; };
@@ -645,9 +801,11 @@ function render(){
   if (view.name !== "student" && (view.home||"books")==="books") { const i = document.getElementById("q"); if (i && !("ontouchstart" in window)) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-sid],[data-home],[data-tab],[data-cnt],[data-board],[data-filter],[data-refresh],#print,#cheerReset");
+  const t = e.target.closest("[data-sid],[data-home],[data-tab],[data-cnt],[data-board],[data-filter],[data-refresh],#print,#cheerReset,#repCopy,#repReset");
   if (!t) return;
   if (t.id === "cheerReset") { try { localStorage.removeItem("bookapp:cheer:" + view.sid); } catch {} render(); return; }
+  if (t.id === "repReset") { const ym = document.getElementById("repText").dataset.ym; try { localStorage.removeItem(`bookapp:report:${view.sid}:${ym}`); } catch {} render(); return; }
+  if (t.id === "repCopy") { const ta = document.getElementById("repText"), msg = document.getElementById("repMsg"); const done = () => { msg.textContent = "복사했어요. 카톡에 붙여 넣으세요."; }; (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(done).catch(() => { ta.select(); document.execCommand("copy"); done(); }); return; }
   if (t.dataset.refresh) { refreshing = t.dataset.refresh; render(); window.postMessage({ type: "JG_REFRESH", id: t.dataset.refresh, key: BOARD_KEY }, location.origin); }
   else if (t.dataset.board) setBoard(view.sid, t.dataset.board === "on");
   else if (t.dataset.filter) { view.filter = t.dataset.filter; store.set("filter", view.filter); render(); }
@@ -660,11 +818,17 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => {
   const id = view.sid;
   if (e.target.id === "grp") { store.set("group:" + id, e.target.value); render(); }
+  else if (e.target.id === "repMonth") { view.repMonth = e.target.value; render(); }
+  else if (e.target.id === "repTalk" || e.target.id === "repTrain") render();
   else if (e.target.id === "stable") { store.set("stable:" + id, e.target.checked); store.set("sel:" + id, null); render(); }
   else if (e.target.classList.contains("pick")) { store.set("sel:" + id, [...document.querySelectorAll(".pick:checked")].map(x => x.dataset.t)); store.set("cnt:" + id, document.querySelectorAll(".pick:checked").length); }
 });
 document.addEventListener("input", e => {
   const id = view.sid;
+  if (e.target.id === "repTalk" || e.target.id === "repTrain" || e.target.id === "repText") { const ta = document.getElementById("repText"), ym = ta.dataset.ym;
+    if (e.target.id === "repText") { store.set(`report:${id}:${ym}`, ta.value); return; }
+    store.set(`${e.target.id === "repTalk" ? "rtalk" : "rtrain"}:${id}:${ym}`, e.target.value);
+    if (store.get(`report:${id}:${ym}`, null) === null) { const s = students.find(x => x["리드인 학생번호"] === id); ta.value = reportAuto(s, ym, { talk: store.get(`rtalk:${id}:${ym}`, ""), train: store.get(`rtrain:${id}:${ym}`, "") }).text; } return; }
   if (e.target.id === "goal" || e.target.id === "cheer") { store.set(e.target.id + ":" + id, e.target.value); const p = document.querySelector(e.target.id==="goal"?".paper .ph h3":".paper .cheer"); if (p) p.textContent = e.target.value; }
 });
 render();
