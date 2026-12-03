@@ -374,7 +374,11 @@ function studentView(s){
   return `<div class="stack">
   <div class="panel sthead"><div><h2>${esc(s["이름"])}</h2><div class="row small" style="margin-top:6px;gap:6px"><span class="chip c-plain">초${esc(s["학년"])}</span><span class="chip c-plain">${esc(LV(lv))}</span><span class="chip c-plain">${esc(COURSE[course]||course+"코스")}</span><span class="chip c-plain">진단 ${esc(s["진단 권수"])}권</span></div>
     <div style="margin-top:8px">${BOARD===null?"":onBoard(id)?`<span class="chip c-good" style="font-size:13px;padding:4px 10px">📚 독서판 진행 중${BOARD[id]&&BOARD[id].since?" · "+esc(String(BOARD[id].since).slice(0,10))+"부터":""}</span> <button class="btn small" data-board="off">독서판 끝내기</button>`:`<span class="chip c-plain" style="font-size:13px;padding:4px 10px">독서판 안 함</span> <button class="btn small" data-board="on">독서판 시작하기</button>`}</div>${refreshBox(s)}</div>
-    <div class="row"><div class="courses">${["1","2","3","4"].map(c=>`<span class="${c===course?"cur":""}">${c}코스</span>`).join("")}</div>
+    <div class="row"><div><div class="courses">${["1","2","3","4"].map(c=>`<span class="${c===course?"cur":""}">${c}코스</span>`).join("")}</div>
+      ${(()=>{ const c = num(course); if (c===null || c < 1) return ""; const a = []; // 코스 이동 안내문 인쇄 (notice.html, 원장님 2026-12-04)
+        if (c <= 3) a.push(`<a class="btn small ${inMove(id)&&c<=2?"primary":""}" style="text-decoration:none" target="_blank" href="notice.html?m=${esc(id)}:${c+1}:${c}">🖨 ${c}→${c+1}코스 안내문</a>`);
+        if (c >= 2) a.push(`<a class="btn small" style="text-decoration:none" target="_blank" href="notice.html?m=${esc(id)}:${c}:${c-1}" title="리드인에서 이미 코스를 옮긴 경우">🖨 ${c-1}→${c}코스 안내문 (이미 옮김)</a>`);
+        return `<div class="row small" style="gap:6px;margin-top:6px">${a.join("")}</div>`; })()}</div>
     <div><select id="grp"><option value="auto" ${!manualOf(id)?"selected":""}>자동: ${esc(GROUPS.find(x=>x[0]===autoGroup(s).g)[1])}</option>${GROUPS.map(([k,l])=>`<option value="${k}" ${manualOf(id)===k?"selected":""}>직접: ${l}</option>`).join("")}</select>
     <div class="small muted" style="margin-top:4px;max-width:340px">자동 분류 근거: ${esc(autoGroup(s).why || "—")}${inMove(id)?`<br>🔔 코스·레벨 전환 대상에도 들어가 있어요${BELL.has(String(id))?" (리드인 다음 코스 가능 표시)":" (직접 지정)"}`:""}</div></div></div></div>
   ${course==="3"?c3Panel(s):""}
@@ -534,27 +538,47 @@ function recView(s){
   <p class="note">후보 ${R.cand}권 중 ${R.list.length}권. 체크한 책으로 ‘독서판 만들기’ 탭에서 독서판을 만듭니다. 15권이 안 될 때의 처리 방식은 아직 정하지 않았습니다.</p>
   <div><button class="btn primary" data-tab="board">체크한 책으로 독서판 만들기</button></div></div>`;
 }
+// 독서판 응원 문구 (원장님 2026-12-04): 코스와 아이 상황에 맞게, 존댓말로. 학생이 보는 글이라 내부 판단(집중관리 등)은 쓰지 않음
+const jong = t => { const c = String(t).charCodeAt(String(t).length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 !== 0; };
+function strongOf(s, keys){ // 초독 70% 이상, 5권 이상인 영역 중 가장 높은 것 (자랑은 70% 이상만)
+  const F = firstStats(s); return keys.map(k => [k, (F.ther[k]||F.gen[k]||{}).avg ?? null, (F.ther[k]||F.gen[k]||{}).n || 0]).filter(x => x[1]!==null && x[1] >= 70 && x[2] >= RULE.minBooks).sort((a,b)=>b[1]-a[1])[0] || null; }
+function boardCheer(s, cnt){
+  const id = String(s["리드인 학생번호"]), course = String(s["코스"]), g = groupOf(id), grade = num(s["학년"]);
+  const name = s["이름"], given = name.length >= 3 ? name.slice(1) : name;
+  const L = [];
+  if (course==="1") L.push(`${given} 학생, 이야기 속 인물의 마음과 생각을 따라가며 읽는 책 ${cnt}권이에요.`);
+  else if (course==="2") L.push(`${given} 학생, 사회·과학·예술 책으로 아는 세상을 넓혀 가는 ${cnt}권이에요.`);
+  else if (course==="3") { const w = course3Info(s).weak.map(x=>x.t); L.push(w.length===2 ? `${given} 학생, ${w[0]} 힘과 ${w[1]} 힘을 키워 주는 책 ${cnt}권이에요.` : `${given} 학생, 읽기 힘을 골고루 키워 주는 책 ${cnt}권이에요.`); }
+  else if (course==="4") L.push(`${given} 학생, 관심 있는 진로를 책 속에서 찾아보는 ${cnt}권이에요.`);
+  else L.push(`${given} 학생, 즐겁게 읽을 책 ${cnt}권이에요.`);
+  const keys = course==="1" ? ["문학","인문"] : course==="2" ? ["사회","과학","예술"] : course==="3" ? THER : GEN;
+  const st = strongOf(s, keys);
+  if (st) L.push(course==="3" ? `${st[0]} 문제를 잘 풀어 온 힘이 큰 도움이 될 거예요.` : `${st[0]} 책을 꼼꼼히 이해해 온 것처럼 이번 책들도 잘 해낼 수 있어요.`);
+  if (g==="focus") L.push(grade!==null && grade <= 2 ? "한 권씩 천천히 읽어도 괜찮아요. 끝까지 읽는 것이 가장 큰 힘이에요!" : "서두르지 않고 한 권씩 끝까지 읽는 것이 가장 큰 힘이 돼요. 선생님이 옆에서 함께할게요!");
+  else if (g==="top") L.push("조금 더 도전이 되는 책도 들어 있어요. 지금처럼 꼼꼼히 읽으면 충분히 해낼 수 있어요!");
+  else L.push("빠르게 읽는 힘과 문제를 정확하게 확인하는 습관을 지금처럼 키워 가요. 응원해요!");
+  return L.join("\n");
+}
 function boardView(s){
   const id = s["리드인 학생번호"], lv = num(s["레벨"]), name = s["이름"];
   const R = recommend(s);
   const sel = store.get("sel:" + id, null);
   const picked = sel ? R.list.filter(b => sel.includes(b["도서명"])) : R.list.slice(0, lv<=2?12:9);
   const cnt = store.get("cnt:" + id, picked.length);
-  const first = name.length >= 3 ? name.slice(1) : name;
-  const goal = store.get("goal:" + id, `${cnt}권 읽고, ${LV(lv)}을 멋지게 마무리하자!`);
-  const cheer = store.get("cheer:" + id, `${first}아~ 한 권씩 끝까지 읽으며 내용을 꼼꼼히 이해해 보자.\n차곡차곡 쌓인 힘으로 다음 레벨도 함께 가 보자!`);
+  const goal = store.get("goal:" + id, `${cnt}권을 끝까지 읽고 ${LV(lv)}${jong(LV(lv))?"을":"를"} 멋지게 마무리해요!`);
+  const autoCheer = boardCheer(s, cnt), cheer = store.get("cheer:" + id, autoCheer);
   const list = picked.slice(0, cnt);
   return `<div class="stack">${boardBanner(s)}
   <div class="panel boardctl">
     <div><label>권수 <span class="muted">(1~2레벨 기본 12권 · 3레벨 이상 9권 이상)</span></label><div class="row"><button class="btn" data-cnt="-1">−</button><span class="big num" style="font-size:22px">${cnt}</span><button class="btn" data-cnt="1">+</button><span class="small muted">체크한 책 ${picked.length}권 중</span></div></div>
     <div><label for="goal">독서 목표</label><input type="text" id="goal" value="${esc(goal)}"></div>
-    <div style="grid-column:1/-1"><label for="cheer">응원 문구</label><textarea id="cheer">${esc(cheer)}</textarea></div>
+    <div style="grid-column:1/-1"><label for="cheer">응원 문구 <span class="muted small">(코스와 아이 상황에 맞춰 자동으로 써 둠 · 고쳐 쓸 수 있어요)</span></label><textarea id="cheer">${esc(cheer)}</textarea>${cheer!==autoCheer?`<button class="btn small" id="cheerReset" style="margin-top:6px">자동 문구로 되돌리기</button>`:""}</div>
     <div style="grid-column:1/-1" class="row"><button class="btn primary" id="print">인쇄 / PDF로 저장</button><span class="note">인쇄 창에서 ‘PDF로 저장’을 고르면 PDF 파일이 됩니다. 카톡용 이미지 만들기는 다음 단계에서 추가합니다.</span></div>
   </div>
   <div id="printArea"><div class="paper"><div class="ph"><span class="tag">${esc(name)} · ${esc(LV(s["레벨"]))} · ${esc(s["코스"])}코스</span><h3>${esc(goal)}</h3><div style="font-size:12px;opacity:.85">리드인 독서중심논술학원 장검점</div></div>
     <div class="cheer">${esc(cheer)}</div>
     <div class="pgrid">${list.map((b,i)=>{ const cv = (window.BOOK_COVERS||{})[b["도서명"]]; return `<div class="pcard">${cv?`<img class="cv" src="https://www.readin.co.kr/${esc(cv)}" alt="">`:""}<div class="tx"><div><div class="g">${String(i+1).padStart(2,"0")} ${b["구분"]==="진로"&&b["진로영역"]?"진로 · "+esc(b["진로영역"]):esc(b["장르"])}</div><div>${esc(b["도서명"].replace(/^\[(구판|개정)\]\s*/,"").replace(/\s*\(.*?\)\s*$/,""))}</div></div><div class="ft"><span>읽은 날 &nbsp; 월 &nbsp; 일</span><span class="ring"></span></div></div></div>`; }).join("")}</div>
-    <div class="foot">끝까지 읽은 책에는 동그라미에 완독 표시를 해 보자!</div>
+    <div class="foot">끝까지 읽은 책에는 동그라미에 완독 표시를 해 주세요!</div>
     <div class="coupon"><div class="amt"><span>분식 쿠폰</span><b>2,000원</b></div><div class="msg"><strong>독서판을 끝까지 다 채우면</strong><br>분식 쿠폰 2,000원을 받을 수 있어요!</div><div class="sign"><i></i>선생님 확인</div></div></div></div>
   </div>`;
 }
@@ -618,8 +642,9 @@ function render(){
   if (view.name !== "student" && (view.home||"books")==="books") { const i = document.getElementById("q"); if (i && !("ontouchstart" in window)) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-sid],[data-home],[data-tab],[data-cnt],[data-board],[data-filter],[data-refresh],#print");
+  const t = e.target.closest("[data-sid],[data-home],[data-tab],[data-cnt],[data-board],[data-filter],[data-refresh],#print,#cheerReset");
   if (!t) return;
+  if (t.id === "cheerReset") { try { localStorage.removeItem("bookapp:cheer:" + view.sid); } catch {} render(); return; }
   if (t.dataset.refresh) { refreshing = t.dataset.refresh; render(); window.postMessage({ type: "JG_REFRESH", id: t.dataset.refresh, key: BOARD_KEY }, location.origin); }
   else if (t.dataset.board) setBoard(view.sid, t.dataset.board === "on");
   else if (t.dataset.filter) { view.filter = t.dataset.filter; store.set("filter", view.filter); render(); }
