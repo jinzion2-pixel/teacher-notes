@@ -131,7 +131,24 @@ function booksAtLevel(s){
   }
   return [...seen.values()];
 }
-function best(s, keys){ const r = keys.map(k => [k, num(s[k])]).filter(x => x[1] !== null).sort((a, b) => b[1] - a[1]); return r; }
+// 초독 기준 (2026-12-04 원장님): 리드인 화면 이해도는 책마다 마지막 진단이라 재독이 섞여 있어 쓰지 않음.
+// 책마다 처음 진단한 점수만 씀. 도서 앱(index.html)의 firstStats와 같은 계산
+const MIN_BOOKS = 5; // 도서 앱 RULE.minBooks와 같은 값
+const norm = s => String(s || "").replace(/^\[(구판|개정)\]/, "").replace(/\(.*?\)/g, "").replace(/\[.*?\]/g, "").replace(/[\s·,.!?~'"\-:_]/g, "").toLowerCase();
+const THER = ["어휘","사실","추론","비판"], GEN = ["문학","인문","사회","과학","예술"];
+const therOf = {}; for (const b of tbl(D["전체도서목록"])) { const k = norm(b["도서명"]); if (k && b["테라피 영역"] && !therOf[k]) therOf[k] = b["테라피 영역"]; }
+const firstDiag = {};
+for (const [sid, rows] of Object.entries(byStu)) { const m = new Map();
+  for (const d of [...rows].sort((a, b) => String(a["일시"]).localeCompare(String(b["일시"])))) { if (d["구분"] !== "진단" || num(d["점수"]) === null) continue; if (!m.has(d["리드인 도서ID"])) m.set(d["리드인 도서ID"], d); }
+  firstDiag[sid] = [...m.values()]; }
+const avgOf = v => v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10 : null;
+const sumUp = rows => { const by = (keyOf, keys) => Object.fromEntries(keys.map(k => { const v = rows.filter(d => keyOf(d) === k).map(d => num(d["점수"])); return [k, { avg: avgOf(v), n: v.length }]; }));
+  return { avg: avgOf(rows.map(d => num(d["점수"]))), n: rows.length, ther: by(d => therOf[norm(d["도서명"])], THER), gen: by(d => d["장르"], GEN) }; };
+const ACAD = {}; { const byLv = {}; for (const rows of Object.values(firstDiag)) for (const d of rows) if (String(d["도서 레벨"]) === String(d["학생 레벨"])) (byLv[d["도서 레벨"]] ||= []).push(d);
+  for (const [lv, rows] of Object.entries(byLv)) ACAD[lv] = sumUp(rows); }
+const firstStats = s => ({ ...sumUp((firstDiag[String(s["리드인 학생번호"])] || []).filter(d => String(d["도서 레벨"]) === String(s["레벨"]))), acad: ACAD[String(s["레벨"])] || null });
+const firstVal = (F, k) => (F.ther[k] || F.gen[k] || { avg: null }).avg;
+function best(s, keys){ const F = firstStats(s); return keys.map(k => [k, firstVal(F, k)]).filter(x => x[1] !== null).sort((a, b) => b[1] - a[1]); }
 
 // 3코스 이동 목표 권수 (원장님 확정 2026-12-02): 이해도 70% 이상인 책만 셈
 function course3Target(s){
@@ -149,7 +166,7 @@ function parentMsg(s, from, to, F, T, nDone, pre){
   const name = s["이름"], lv = s["레벨"], g = num(s["학년"]), lvN = num(lv);
   const given = name.length === 3 ? name.slice(1) : name;
   const nick = given + (jongOf(given) ? "이" : "");          // 한결 → 한결이, 진서 → 진서
-  const me = num(s["현재레벨 이해도"]), avg = num(s["같은레벨 이해도"]);
+  const FS = firstStats(s), me = FS.n >= MIN_BOOKS ? FS.avg : null, avg = FS.acad ? FS.acad.avg : null;
   const r1 = v => Math.round(v);
   const L = [];
   // 1) 지금까지: 사실 + 같은 레벨 평균과 비교
@@ -182,7 +199,7 @@ function parentMsg(s, from, to, F, T, nDone, pre){
     "사실": "읽은 내용을 다시 확인하며 정확하게 읽는 습관을 잡아 가려고 합니다.",
     "추론": "책을 읽고 나서 \"왜 그렇게 됐을까?\"를 함께 이야기하는 시간을 가지려고 합니다.",
     "비판": "읽은 내용에 대해 \"나라면 어떻게 했을까?\" 자기 생각을 말해 보는 시간을 가지려고 합니다." };
-  const gap = ["어휘","사실","추론","비판"].map(k => [k, num(s[k]), num(s["같은레벨 " + k])]).filter(x => x[1] !== null && x[2] !== null).map(x => [x[0], x[1] - x[2]]).sort((a, b) => a[1] - b[1])[0];
+  const gap = THER.map(k => [k, FS.ther[k].n >= MIN_BOOKS ? FS.ther[k].avg : null, FS.acad ? FS.acad.ther[k].avg : null]).filter(x => x[1] !== null && x[2] !== null).map(x => [x[0], x[1] - x[2]]).sort((a, b) => a[1] - b[1])[0];
   if (to !== "3" && gap && gap[1] <= -5) {
     const why = lvN === 4 ? `4레벨부터는 책이 두꺼워지고 내용도 어려워져서, 많은 아이들이 이 구간에서 시간이 걸립니다.`
       : lvN !== null && lvN > 4 ? `${LV(lv)} 책은 분량이 많고 내용도 어려워서, 많은 아이들이 이 구간에서 시간이 걸립니다.`
