@@ -154,6 +154,15 @@ const num = v => { const n = parseFloat(String(v).replace(/[,%]/g, "")); return 
 const store = { get(k, d){ try { const v = localStorage.getItem("bookapp:" + k); return v ? JSON.parse(v) : d; } catch { return d; } },
                 set(k, v){ try { localStorage.setItem("bookapp:" + k, JSON.stringify(v)); } catch {} } };
 const tbl = rows => { const h = rows[0]; return rows.slice(1).map(r => Object.fromEntries(h.map((k, i) => [k, r[i] ?? ""]))); };
+// 한 명 갱신 (2026-12-03): 크롬 확장으로 리드인에서 가져온 한 학생 자료를 전체 자료 위에 덮어씀. 다음 전체 갱신 때 사라짐
+const PATCH = D["한명갱신"] || {};
+for (const [pid, p] of Object.entries(PATCH)) {
+  const at = D["학생요약"].findIndex((r, i) => i && String(r[1]) === pid);
+  if (at > 0) D["학생요약"][at] = p.r1; else D["학생요약"].push(p.r1);
+  D["진단기록"] = D["진단기록"].filter((r, i) => !i || String(r[0]) !== pid).concat(p.r2);
+  D["최근10권"] = D["최근10권"].filter((r, i) => !i || String(r[0]) !== pid).concat(p.r3);
+  const bell = new Set((D["다음코스가능"] || []).map(String)); if (p.canNext) bell.add(pid); else bell.delete(pid); D["다음코스가능"] = [...bell];
+}
 
 const students = tbl(D["학생요약"]);
 const diag = tbl(D["진단기록"]);
@@ -210,6 +219,23 @@ function setBoard(id, on){
   const who = store.get("who", "") || "";
   boardCall("boardSet", [[String(id)], on, who]).then(o => { BOARD = o; render(); }).catch(e => alert("저장하지 못했어요: " + (e.message || e)));
 }
+// 한 명 갱신 단추: 인터넷판 주소 + 확장이 설치된 학원 컴퓨터 크롬에서만 동작
+const hasExt = () => document.documentElement.dataset.jgExt === "1";
+let refreshing = null;
+function refreshBox(s){
+  const id = String(s["리드인 학생번호"]), p = PATCH[id];
+  const when = p ? `리드인에서 ${esc(String(p.at||"").slice(5,16))}에 따로 갱신함` : `전체 갱신 ${esc(collected)}`;
+  if (!BOARD_KEY) return `<div class="small muted" style="margin-top:6px">${when}</div>`;
+  if (refreshing === id) return `<div class="small" style="margin-top:6px"><button class="btn small" disabled>🔄 리드인에서 가져오는 중… (20~30초)</button></div>`;
+  if (!hasExt()) return `<div class="small muted" style="margin-top:6px">${when} · 한 명씩 갱신하려면 학원 컴퓨터 크롬에 ‘리드인 한 명 갱신’ 확장을 설치해 주세요.</div>`;
+  return `<div class="small muted" style="margin-top:6px"><button class="btn small" data-refresh="${esc(id)}">🔄 리드인에서 이 학생 갱신</button> ${when}</div>`;
+}
+window.addEventListener("message", e => {
+  if (e.source !== window || !e.data || e.data.type !== "JG_REFRESH_RESULT") return;
+  refreshing = null;
+  if (e.data.ok) { try { sessionStorage.setItem("bookapp:back", JSON.stringify(view)); } catch {} location.reload(); }
+  else { alert("갱신하지 못했어요.\n" + e.data.error); render(); }
+});
 function boardBanner(s){
   const id = s["리드인 학생번호"];
   if (BOARD === null) return `<div class="panel small muted">독서판 명단을 불러오는 중…</div>`;
@@ -227,6 +253,7 @@ function stuStats(s){
 }
 
 let view = { name: "home", sid: null, tab: "info", filter: store.get("filter", "all") };
+try { const b = JSON.parse(sessionStorage.getItem("bookapp:back") || "null"); if (b) { view = Object.assign(view, b); sessionStorage.removeItem("bookapp:back"); } } catch {}
 function go(v){ view = Object.assign({}, view, v); render(); window.scrollTo(0,0); }
 
 function header(){
@@ -282,7 +309,7 @@ function studentView(s){
   const strong = sorted.slice(0,2).map(x=>x[0]), weak = sorted.slice(-2).map(x=>x[0]);
   return `<div class="stack">
   <div class="panel sthead"><div><h2>${esc(s["이름"])}</h2><div class="row small" style="margin-top:6px;gap:6px"><span class="chip c-plain">초${esc(s["학년"])}</span><span class="chip c-plain">${esc(LV(lv))}</span><span class="chip c-plain">${esc(COURSE[course]||course+"코스")}</span><span class="chip c-plain">진단 ${esc(s["진단 권수"])}권</span></div>
-    <div style="margin-top:8px">${BOARD===null?"":onBoard(id)?`<span class="chip c-good" style="font-size:13px;padding:4px 10px">📚 독서판 진행 중${BOARD[id]&&BOARD[id].since?" · "+esc(String(BOARD[id].since).slice(0,10))+"부터":""}</span> <button class="btn small" data-board="off">독서판 끝내기</button>`:`<span class="chip c-plain" style="font-size:13px;padding:4px 10px">독서판 안 함</span> <button class="btn small" data-board="on">독서판 시작하기</button>`}</div></div>
+    <div style="margin-top:8px">${BOARD===null?"":onBoard(id)?`<span class="chip c-good" style="font-size:13px;padding:4px 10px">📚 독서판 진행 중${BOARD[id]&&BOARD[id].since?" · "+esc(String(BOARD[id].since).slice(0,10))+"부터":""}</span> <button class="btn small" data-board="off">독서판 끝내기</button>`:`<span class="chip c-plain" style="font-size:13px;padding:4px 10px">독서판 안 함</span> <button class="btn small" data-board="on">독서판 시작하기</button>`}</div>${refreshBox(s)}</div>
     <div class="row"><div class="courses">${["1","2","3","4"].map(c=>`<span class="${c===course?"cur":""}">${c}코스</span>`).join("")}</div>
     <div><select id="grp"><option value="auto" ${!manualOf(id)?"selected":""}>자동: ${esc(GROUPS.find(x=>x[0]===autoGroup(s).g)[1])}</option>${GROUPS.map(([k,l])=>`<option value="${k}" ${manualOf(id)===k?"selected":""}>직접: ${l}</option>`).join("")}</select>
     <div class="small muted" style="margin-top:4px;max-width:340px">자동 분류 근거: ${esc(autoGroup(s).why || "—")}</div></div></div></div>
@@ -469,9 +496,10 @@ function render(){
   $("#app").innerHTML = header() + (view.name==="student" && s ? studentView(s) : home());
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-sid],[data-home],[data-tab],[data-cnt],[data-board],[data-filter],#print");
+  const t = e.target.closest("[data-sid],[data-home],[data-tab],[data-cnt],[data-board],[data-filter],[data-refresh],#print");
   if (!t) return;
-  if (t.dataset.board) setBoard(view.sid, t.dataset.board === "on");
+  if (t.dataset.refresh) { refreshing = t.dataset.refresh; render(); window.postMessage({ type: "JG_REFRESH", id: t.dataset.refresh, key: BOARD_KEY }, location.origin); }
+  else if (t.dataset.board) setBoard(view.sid, t.dataset.board === "on");
   else if (t.dataset.filter) { view.filter = t.dataset.filter; store.set("filter", view.filter); render(); }
   else if (t.dataset.sid) go({ name:"student", sid:t.dataset.sid, tab:"info" });
   else if (t.hasAttribute("data-home")) go({ name:"home", sid:null });
