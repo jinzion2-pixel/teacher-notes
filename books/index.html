@@ -151,6 +151,40 @@ label{font-size:13px;font-weight:500;color:var(--ink-2);display:block;margin-bot
     })
     .catch((e) => note("자료를 불러오지 못했어요: " + (e.message || e)));
 })();
+// 새 버전 자동 새로고침: 앱을 열 때, 다른 앱에 갔다 돌아올 때, 10분마다 서버의 최신 앱과 비교합니다.
+// 다르면 바로 새로고침하고, 글을 입력하는 중이면 위에 '새 버전' 띠만 보여 줍니다.
+(function () {
+  const mine = () => (document.getElementById("app-main") || {}).textContent || "";
+  let busy = false, shown = false;
+  const typing = () => { const a = document.activeElement; return !!a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && !/^(checkbox|radio|button)$/i.test(a.type)) || a.isContentEditable); };
+  // 주소 뒤에 ?v=시간 을 붙여 열어야 휴대폰·GitHub에 남은 옛 파일 대신 새 파일을 받습니다. 2분 안에 또 바뀌면 자동으로 다시 열지 않고 띠만 보여 줍니다(무한 새로고침 방지).
+  const go = () => { try { sessionStorage.setItem("bookapp:upd", String(Date.now())); } catch (e) {} location.replace(location.pathname + "?v=" + Date.now()); };
+  const recent = () => { try { return Date.now() - Number(sessionStorage.getItem("bookapp:upd") || 0) < 120000; } catch (e) { return false; } };
+  const banner = () => {
+    if (shown) return; shown = true;
+    const b = document.createElement("button");
+    b.textContent = "새 버전이 있어요 · 눌러서 새로고침";
+    b.style.cssText = "position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9999;padding:10px 16px;border:0;border-radius:20px;background:#2f6f4f;color:#fff;font:600 14px sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer";
+    b.onclick = go;
+    document.body.appendChild(b);
+  };
+  const check = () => {
+    if (busy || !navigator.onLine) return; busy = true;
+    fetch(location.pathname + "?v=" + Date.now(), { cache: "no-store" })
+      .then((r) => (r.ok ? r.text() : ""))
+      .then((t) => {
+        if (!t) return;
+        const el = new DOMParser().parseFromString(t, "text/html").getElementById("app-main");
+        if (!el || el.textContent === mine()) return;
+        if (typing() || recent()) banner(); else go();
+      })
+      .catch(() => {})
+      .finally(() => { busy = false; });
+  };
+  setTimeout(check, 4000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
+  setInterval(check, 10 * 60 * 1000);
+})();
 </script>
 <script type="text/plain" id="app-main">
 (function(){
