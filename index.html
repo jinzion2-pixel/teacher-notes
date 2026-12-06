@@ -83,6 +83,7 @@ textarea{min-height:96px;resize:vertical}
 .vinfo{padding:12px 14px}
 .fb{display:inline-block;min-width:26px;font-size:12px;font-weight:700}
 .fb.f0{color:#c0392b}.fb.f1{color:#b7791f}.fb.f2{color:var(--accent)}
+.fb.ph{margin-left:4px}
 .lensrow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:8px;font-size:13px}
 .lens{border-radius:6px;padding:2px 8px}
 .lens.have{background:var(--accent-2);color:var(--accent);font-weight:700}
@@ -127,15 +128,15 @@ const Mock = (() => {
   const S = [["9001","가상학생가","5","3","2"],["9002","가상학생나","3","2","1"],["9003","가상학생다","7","4","3"]].map(([id,name,grade,level,course]) => ({id,name,grade,level,course}));
   const notes = [{ id:"n1", time:"2026-12-01 16:20", sid:"9001", name:"가상학생가", teacher:"가상 선생님", kind:"대화 후 상승", book:"가상 책 1", text:"(예시) 줄거리를 같이 이야기한 뒤 재독에서 60→85로 올랐어요.", req:"" }];
   const photos = [];
-  let camp = { title: "연말 인사 피드백 모으기", start: "2026-12-01", due: "2026-12-20", target: 3 };
+  let camp = { title: "연말 인사 피드백 모으기", start: "2026-12-01", due: "2026-12-18", target: 3, photo: 3 };
   const reqs = [{ id:"R1", time:"2026-12-02 10:00", title:"(예시) 코스 이동 안내", guide:"어머님께 전할 한마디 부탁드려요", due:"", ids:["9001","9002"], done:[] }];
   return {
     addPhoto: p => { const s = S.find(x => x.id === p.sid); photos.unshift({ id: "P" + Date.now(), time: "방금", sid: p.sid, name: s.name, teacher: p.teacher, moment: p.moment, star: p.star, memo: p.memo, _img: p.preview }); return { id: 1 }; },
     getPhotos: sid => photos.filter(x => !sid || x.sid === sid).map(({ _img, ...x }) => x),
     getPhotoImage: id => { const x = photos.find(p => p.id === id); return { id, type: "image/jpeg", data: x && x._img || "" }; },
     deletePhoto: id => { const i = photos.findIndex(p => p.id === id); if (i >= 0) photos.splice(i, 1); return true; },
-    setCampaign: c => (camp = c ? { title: c.title || "피드백 모으기", start: c.start || "2026-12-01", due: c.due || "", target: +c.target || 3 } : null),
-    getInit: () => ({ stats: (() => { const by = {}; for (const n of notes) { const o = by[n.sid] || (by[n.sid] = { n: 0, lens: {}, last: "", teachers: 1 }); o.n++; if (n.lens) o.lens[n.lens] = (o.lens[n.lens] || 0) + 1; o.last = n.time; } return { start: camp ? camp.start : "2026-12-01", target: camp ? camp.target : 3, campaign: camp, by }; })(),
+    setCampaign: c => (camp = c ? { title: c.title || "피드백 모으기", start: c.start || "2026-12-01", due: c.due || "", target: +c.target || 3, photo: +c.photo || 0 } : null),
+    getInit: () => ({ stats: (() => { const by = {}; const get = sid => by[sid] || (by[sid] = { n: 0, p: 0, lens: {}, last: "", teachers: 1 }); for (const p of photos) get(p.sid).p++; for (const n of notes) { const o = get(n.sid); o.n++; if (n.lens) o.lens[n.lens] = (o.lens[n.lens] || 0) + 1; o.last = n.time; } return { start: camp ? camp.start : "2026-12-01", target: camp ? camp.target : 3, photo: camp ? camp.photo || 0 : 0, campaign: camp, by }; })(),
       lenses: ["격려","칭찬","관찰","성장"], students:S, moments:["집중 잘할 때","글밥 많은 책 읽을 때","90·100점 기념","질문했을 때","독서노트 열심히 쓸 때","레벨·코스 올라갈 때","기특한 모든 순간"], kinds:["어려운 책","어휘 공부","시트지 공부","대화 후 상승","독서노트","아이가 한 말","읽기·독해 트레이닝","기타"], reportKind:"리포트 한마디", requests: reqs.map(r => ({...r, done: r.ids.filter(id => notes.some(n => n.req === r.id && n.sid === id))})), recent: notes.slice().reverse() }),
     getStudent: id => ({ books:[{title:"가상 책 1",level:"3",genre:"문학",hist:"60→85",date:"2026-12-01"},{title:"가상 책 2",level:"3",genre:"과학",hist:"70",date:"2026-11-28"}], notes: notes.filter(n => n.sid === id).reverse() }),
     addNote: n => { const s = S.find(x => x.id === n.sid); notes.push({ id:"n"+Date.now(), time:"2026-12-02 21:40", sid:n.sid, name:s.name, teacher:n.teacher, kind:n.kind, book:n.book||"", text:n.text, req:n.req||"", lens:n.lens||"" }); return {id:1}; },
@@ -188,26 +189,35 @@ function studentPicker(onPick, picked) {
   if (picked) { box.append(h("div", { class: "picked" }, h("div", {}, fbBadge(picked), " ", h("b", {}, picked.name), " ", h("small", { class: "muted" }, stuLine(picked))), h("button", { onclick: () => onPick(null) }, "바꾸기")), lensStatus(picked)); return box; }
   const q = h("input", { type: "search", placeholder: "학생 이름 검색", autocomplete: "off" });
   const list = h("div", { class: "list" });
-  // 피드백이 적은 아이가 위로 (같으면 마지막 기록이 오래된 아이 먼저)
-  const sorted = INIT.students.slice().sort((a, b) => fbOf(a).n - fbOf(b).n || String(fbOf(a).last).localeCompare(String(fbOf(b).last)) || a.name.localeCompare(b.name, "ko"));
+  // 한마디·사진이 많이 모자란 아이가 위로 (같으면 한마디 적은 아이, 마지막 기록이 오래된 아이 먼저)
+  const sorted = INIT.students.slice().sort((a, b) => need(b) - need(a) || fbOf(a).n - fbOf(b).n || String(fbOf(a).last).localeCompare(String(fbOf(b).last)) || a.name.localeCompare(b.name, "ko"));
   const draw = () => { const t = q.value.trim(); list.replaceChildren(...sorted.filter(s => !t || s.name.includes(t)).map(s => h("button", { class: "stu", onclick: () => onPick(s) }, h("span", {}, fbBadge(s), " ", s.name), h("small", {}, stuLine(s))))); };
   q.oninput = draw; draw();
-  box.append(h("p", { class: "muted", style: "margin:0 0 6px" }, `🔴 아직 없음 · 🟡 ${TARGET() - 1}개 이하 · 🟢 ${TARGET()}개 이상 (${fbSince()}부터) — 적은 아이가 위에 있어요`), q, list); return box;
+  box.append(h("p", { class: "muted", style: "margin:0 0 6px" }, `🔴 아직 없음 · 🟡 ${TARGET() - 1}개 이하 · 🟢 ${TARGET()}개 이상${PHOTO() ? ` · 📸 사진 ${PHOTO()}장 이상` : ""} (${fbSince()}부터) — 모자란 아이가 위에 있어요`), q, list); return box;
 }
 // ---------- 피드백 개수 표시 ----------
 const TARGET = () => (INIT.stats && INIT.stats.target) || 3;
-const fbOf = s => (INIT.stats && INIT.stats.by[s.id]) || { n: 0, lens: {}, last: "" };
+const PHOTO = () => (INIT.stats && INIT.stats.campaign && INIT.stats.campaign.photo) || 0; // 아이마다 사진 몇 장 (0이면 안 셈)
+const fbOf = s => (INIT.stats && INIT.stats.by[s.id]) || { n: 0, p: 0, lens: {}, last: "" };
+const phOf = s => fbOf(s).p || 0;
+const need = s => Math.max(0, TARGET() - fbOf(s).n) + Math.max(0, PHOTO() - phOf(s)); // 모자란 한마디 + 사진
+const fbDone = s => need(s) === 0;
 const fbSince = () => { const d = (INIT.stats && INIT.stats.start) || ""; return d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : "이번 달"; };
-function fbBadge(s) { const n = fbOf(s).n; return h("span", { class: "fb " + (n === 0 ? "f0" : n < TARGET() ? "f1" : "f2"), title: `피드백 ${n}개` }, (n === 0 ? "🔴" : n < TARGET() ? "🟡" : "🟢") + (n ? n : "")); }
+function fbBadge(s) {
+  const n = fbOf(s).n, p = phOf(s), P = PHOTO();
+  const note = h("span", { class: "fb " + (n === 0 ? "f0" : n < TARGET() ? "f1" : "f2"), title: `한마디 ${n}개` }, (n === 0 ? "🔴" : n < TARGET() ? "🟡" : "🟢") + (n ? n : ""));
+  if (!P) return note;
+  return h("span", {}, note, h("span", { class: "fb ph " + (p >= P ? "f2" : p ? "f1" : "f0"), title: `사진 ${p}장` }, "📸" + p));
+}
 function lensStatus(s) {
   const l = fbOf(s).lens || {};
-  return h("div", { class: "lensrow" }, (INIT.lenses || []).map(k => h("span", { class: "lens " + (l[k] ? "have" : "miss") }, (l[k] ? "✓ " : "") + k)), h("span", { class: "muted" }, ` · 이번 기간 ${fbOf(s).n}개`));
+  return h("div", { class: "lensrow" }, (INIT.lenses || []).map(k => h("span", { class: "lens " + (l[k] ? "have" : "miss") }, (l[k] ? "✓ " : "") + k)), h("span", { class: "muted" }, ` · 이번 기간 한마디 ${fbOf(s).n}개${PHOTO() ? ` · 사진 ${phOf(s)}장` : ""}`));
 }
 function campaignBanner() {
   const st = INIT.stats; if (!st || !st.campaign) return null;
-  const c = st.campaign, left = INIT.students.filter(s => fbOf(s).n < c.target).length;
+  const c = st.campaign, left = INIT.students.filter(s => !fbDone(s)).length;
   const due = c.due ? ` · ${+c.due.slice(5, 7)}/${+c.due.slice(8, 10)}까지` : "";
-  return h("div", { class: "banner" }, h("b", {}, "🎄 " + c.title), h("div", {}, `아이마다 ${c.target}개씩 모아요${due}`), h("div", { class: "bar" }, h("i", { style: `width:${Math.round((INIT.students.length - left) / Math.max(1, INIT.students.length) * 100)}%` })), h("small", {}, left ? `아직 ${left}명 남았어요 — 🔴 아이부터 부탁드려요 💚` : "모든 아이 다 모았어요! 고맙습니다 🎉"));
+  return h("div", { class: "banner" }, h("b", {}, "🎄 " + c.title), h("div", {}, `아이마다 한마디 ${c.target}개${c.photo ? ` + 사진 ${c.photo}장` : ""}씩 모아요${due}`), h("div", { class: "bar" }, h("i", { style: `width:${Math.round((INIT.students.length - left) / Math.max(1, INIT.students.length) * 100)}%` })), h("small", {}, left ? `아직 ${left}명 남았어요 — 🔴 아이부터 부탁드려요 💚` : "모든 아이 다 모았어요! 고맙습니다 🎉"));
 }
 function noteItem(n, onDel) {
   return h("div", { class: "note" },
@@ -365,7 +375,7 @@ function renderPhoto() {
       } catch (e) { x.st = "실패"; toast("못 올린 사진이 있어요: " + (e.message || e)); }
       renderPhoto();
     }
-    if (ok) { toast(`${P.stu.name} 사진 ${ok}장 올렸어요 💚`); P.sent += ok; P.list = null; }
+    if (ok) { toast(`${P.stu.name} 사진 ${ok}장 올렸어요 💚`); P.sent += ok; P.list = null; call("getInit").then(d => { INIT = d; if (view === "photo") renderPhoto(); }).catch(() => {}); } // 사진 장수 새로 세기
     if (P.files.every(x => x.st === "완료")) { P.files.forEach(x => URL.revokeObjectURL(x.url)); P.files = []; P.memo = ""; P.star = false; }
     renderPhoto();
   } }, P.files.length ? `사진 ${P.files.filter(x => x.st !== "완료").length}장 올리기` : "사진 올리기");
@@ -502,14 +512,14 @@ function renderAdmin() {
 }
 
 // ---------- 원장님: 피드백 모으기 (연말 인사 등) ----------
-const C = { title: "연말 인사 피드백 모으기", start: "", due: "", target: "3" };
+const C = { title: "연말 인사 피드백 모으기", start: "", due: "", target: "3", photo: "3" };
 function campaignCard() {
   const st = INIT.stats || { by: {}, target: 3 }, cur = st.campaign;
   const card = h("div", { class: "card" }, h("h2", {}, "🎄 피드백 모으기"));
   if (cur) {
-    const lack = INIT.students.filter(s => fbOf(s).n < cur.target).sort((a, b) => fbOf(a).n - fbOf(b).n || a.name.localeCompare(b.name, "ko"));
+    const lack = INIT.students.filter(s => !fbDone(s)).sort((a, b) => need(b) - need(a) || fbOf(a).n - fbOf(b).n || a.name.localeCompare(b.name, "ko"));
     const done = INIT.students.length - lack.length;
-    card.append(h("p", { style: "margin:0" }, h("b", {}, cur.title), h("br"), h("small", { class: "muted" }, `${cur.start}부터${cur.due ? " · " + cur.due + "까지" : ""} · 아이마다 ${cur.target}개`)),
+    card.append(h("p", { style: "margin:0" }, h("b", {}, cur.title), h("br"), h("small", { class: "muted" }, `${cur.start}부터${cur.due ? " · " + cur.due + "까지" : ""} · 아이마다 한마디 ${cur.target}개${cur.photo ? ` + 사진 ${cur.photo}장` : ""}`)),
       h("div", { class: "bar", style: "background:var(--chip)" }, h("i", { style: `width:${Math.round(done / Math.max(1, INIT.students.length) * 100)}%;background:var(--accent)` })),
       h("p", { class: "muted", style: "margin:0 0 8px" }, `${INIT.students.length}명 중 ${done}명 다 모음 · 남은 아이 ${lack.length}명`));
     if (lack.length) {
@@ -526,9 +536,10 @@ function campaignCard() {
   const s = h("input", { type: "date", value: C.start }); s.oninput = () => C.start = s.value;
   const d = h("input", { type: "date", value: C.due }); d.oninput = () => C.due = d.value;
   const n = h("input", { type: "text", inputmode: "numeric", value: C.target }); n.oninput = () => C.target = n.value.replace(/\D/g, "");
+  const ph = h("input", { type: "text", inputmode: "numeric", value: C.photo }); ph.oninput = () => C.photo = ph.value.replace(/\D/g, "");
   const go = h("button", { class: "btn", onclick: async () => { go.disabled = true; try { await call("setCampaign", { ...C }); toast("시작했어요! 선생님들 화면 위에 안내가 떠요"); await load(); } catch (e) { toast("못 했어요: " + (e.message || e)); go.disabled = false; } } }, "모으기 시작");
   card.append(h("p", { class: "muted", style: "margin:-4px 0 0" }, "시작하면 선생님들 화면 맨 위에 안내와 진행률이 뜨고, 피드백 적은 아이가 위로 올라와요."),
-    h("label", { class: "t" }, "제목"), t, h("label", { class: "t" }, "언제부터 센까요"), s, h("label", { class: "t" }, "마감 (선택)"), d, h("label", { class: "t" }, "아이마다 몇 개"), n, go);
+    h("label", { class: "t" }, "제목"), t, h("label", { class: "t" }, "언제부터 센까요"), s, h("label", { class: "t" }, "마감 (선택)"), d, h("label", { class: "t" }, "아이마다 한마디 몇 개"), n, h("label", { class: "t" }, "아이마다 사진 몇 장 (0이면 안 세요)"), ph, go);
   return card;
 }
 
