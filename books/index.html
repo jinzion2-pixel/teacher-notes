@@ -77,6 +77,8 @@ td.r,th.r{text-align:right}
 .tabs button{flex:none;border:0;background:none;padding:9px 14px;font:inherit;font-weight:500;color:var(--ink-2);border-bottom:3px solid transparent;cursor:pointer}
 .tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
 .note{font-size:12.5px;color:var(--ink-3)}
+.trn td{white-space:nowrap;vertical-align:top}.trn td.warn{color:#a8323a;font-weight:700;white-space:normal;min-width:120px}
+.linkbtn{font:inherit;font-weight:700;border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer}
 .bstrip{border-left:5px solid var(--good)}
 .bchip{padding:5px 10px}
 .bbanner{border-radius:10px;padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -406,7 +408,7 @@ function studentView(s){
   const sorted = [...recorded].sort((a,b)=>b[1]-a[1]);
   const half = Math.floor(sorted.length/2), strong = sorted.slice(0,half).map(x=>x[0]), weak = half ? sorted.slice(half).map(x=>x[0]) : [];
   return `<div class="stack">
-  <div class="panel sthead"><div><h2>${esc(s["이름"])}</h2><div class="row small" style="margin-top:6px;gap:6px"><span class="chip c-plain">초${esc(s["학년"])}</span><span class="chip c-plain">${esc(LV(lv))}</span><span class="chip c-plain">${esc(COURSE[course]||course+"코스")}</span><span class="chip c-plain">진단 ${esc(s["진단 권수"])}권</span></div>
+  <div class="panel sthead"><div><h2>${esc(s["이름"])}</h2><div class="row small" style="margin-top:6px;gap:6px"><span class="chip c-plain">초${esc(s["학년"])}</span><span class="chip c-plain">${esc(LV(lv))}</span><span class="chip c-plain">${esc(COURSE[course]||course+"코스")}</span><span class="chip c-plain">진단 ${esc(s["진단 권수"])}권</span></div>${trainLine(id)}
     <div style="margin-top:8px">${BOARD===null?"":onBoard(id)?`<span class="chip c-good" style="font-size:13px;padding:4px 10px">📚 독서판 진행 중${BOARD[id]&&BOARD[id].since?" · "+esc(String(BOARD[id].since).slice(0,10))+"부터":""}</span> <button class="btn small" data-board="off">독서판 끝내기</button>`:`<span class="chip c-plain" style="font-size:13px;padding:4px 10px">독서판 안 함</span> <button class="btn small" data-board="on">독서판 시작하기</button>`}</div>${refreshBox(s)}</div>
     <div class="row"><div><div class="courses">${["1","2","3","4"].map(c=>`<span class="${c===course?"cur":""}">${c}코스</span>`).join("")}</div>
       ${(()=>{ const c = num(course); if (c===null || c < 1) return ""; const a = []; // 코스 이동 안내문 인쇄 (notice.html, 원장님 2026-12-04)
@@ -805,9 +807,50 @@ function homeBooks(){
     <select id="fC"><option value="">코스 전체</option>${cs.map(v=>`<option value="${v}" ${fC===v?"selected":""}>${v}코스</option>`).join("")}</select></div></div>
     <div id="nlist">${nameList()}</div></div></div>`;
 }
+// ===== 🗺 리드인·트레이닝 현황 (원장님 2026-12-06: 원할 때 들어가서 보는 화면) =====
+// 자료: data.js "트레이닝" (리드인 학생목록 + 읽쓰플러스 학습관리를 아이디로 연결, 학생 진단 기록 시트 「트레이닝」 탭과 같음)
+const TRN = (() => { const t = D["트레이닝"]; if (!t || t.length < 2) return null; const h = t[0];
+  return new Map(t.slice(1).map(r => [String(r[h.indexOf("리드인 학생번호")]), Object.fromEntries(h.map((k, i) => [k, r[i] ?? ""]))])); })();
+let tq = "", tOnly = false;
+const since = d => { const m = String(d || "").match(/^(\d{4})\.(\d{2})\.(\d{2})$/); if (!m) return "";
+  const t = new Date(); let mo = (t.getFullYear() - m[1]) * 12 + (t.getMonth() + 1 - m[2]) - (t.getDate() < +m[3] ? 1 : 0);
+  const y = Math.floor(mo / 12), r = mo % 12; return (y ? y + "년 " : "") + (r ? r + "개월" : y ? "" : "1개월 미만"); };
+function trainLine(id){ // 학생 화면 맨 위 한 줄
+  const r = TRN && TRN.get(String(id)); if (!r) return "";
+  const parts = [r["재미있는 책읽기"] && "재미있는 책읽기 " + r["재미있는 책읽기"].split(" (")[0], r["읽기트레이닝"] && "읽트 " + r["읽기트레이닝"], r["독해트레이닝"] && "독트 " + r["독해트레이닝"],
+    r["듣기트레이닝"] && "듣기 " + r["듣기트레이닝"], r["비문학트레이닝"] && "비문학 " + r["비문학트레이닝"]].filter(Boolean);
+  return `<div class="row small" style="gap:6px;margin-top:8px"><span class="chip c-info">🗺 ${esc(r["리드인 시작일"])} 시작 · ${esc(since(r["리드인 시작일"]))}</span>${parts.map(p=>`<span class="chip c-plain">${esc(p)}</span>`).join("")}${r["확인할 것"]?`<span class="chip c-tbd">${esc(r["확인할 것"])}</span>`:""}</div>`;
+}
+function trainRows(){
+  const list = students.map(s => ({ s, r: TRN.get(String(s["리드인 학생번호"])) || {} }))
+    .filter(({ s, r }) => nameMatch(s["이름"], tq) && (!tOnly || r["확인할 것"])).sort((a, b) => a.s["이름"].localeCompare(b.s["이름"], "ko"));
+  return `<p class="small muted" style="margin:0 0 8px">${list.length}명 · 이름을 누르면 학생 화면으로 가요</p>
+  <div class="tablewrap" style="overflow-x:auto"><table class="trn"><thead><tr><th>이름</th><th>학년</th><th>리드인 시작</th><th>레벨·코스</th><th>재미있는 책읽기</th><th>읽기트레이닝</th><th>독해트레이닝</th><th>듣기</th><th>비문학</th><th>확인할 것</th></tr></thead><tbody>
+  ${list.map(({ s, r }) => `<tr><td><button class="linkbtn" data-open="${esc(s["리드인 학생번호"])}">${esc(s["이름"])}</button></td><td>${esc(r["학년"]||"")}</td>
+    <td class="num">${esc(r["리드인 시작일"]||"")}<div class="tiny muted">${esc(since(r["리드인 시작일"]))}</div></td>
+    <td>${esc(LV(s["레벨"]))}${String(s["코스"])>"0"?" "+esc(s["코스"])+"코스":""}${BELL.has(String(s["리드인 학생번호"]))?" 🔔":""}</td>
+    <td>${esc(r["재미있는 책읽기"]||"")}</td><td>${esc(r["읽기트레이닝"]||"")}</td><td>${esc(r["독해트레이닝"]||"")}</td><td>${esc(r["듣기트레이닝"]||"")}</td><td>${esc(r["비문학트레이닝"]||"")}</td>
+    <td class="warn">${esc(r["확인할 것"]||"")}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function homeTrain(){
+  if (!TRN) return `<div class="panel"><p class="muted">트레이닝 현황 자료가 아직 없어요. 다음 갱신 때 들어와요.</p></div>`;
+  const anyR = TRN.values().next().value || {};
+  const nChk = [...TRN.values()].filter(r => r["확인할 것"]).length;
+  return `<div class="stack"><div class="panel">
+    <div class="row between"><h3 style="margin:0">🗺 리드인·트레이닝 현황</h3><span class="small muted">${esc(anyR["수집일"]||"")} 기준 · 리드인 + 읽쓰플러스</span></div>
+    <div class="row small" style="gap:8px;margin:10px 0">
+      <input type="text" id="tq" value="${esc(tq)}" placeholder="이름 또는 초성" autocomplete="off" style="max-width:200px">
+      <label class="row" style="gap:4px"><input type="checkbox" id="tOnly" ${tOnly?"checked":""}> 확인할 것만 (${nChk}명)</label></div>
+    <div id="tlist">${trainRows()}</div>
+    <p class="note" style="margin-top:10px">읽트·독트: 지금 하는 권 (대기 = 미리 넣은 라이선스) · 듣기는 단계만 · 신규 무료 오픈은 하는 것으로 치지 않아요 · 한국사는 넣지 않아요</p>
+  </div></div>`;
+}
+document.addEventListener("input", e => { if (e.target.id === "tq") { tq = e.target.value; const n = document.getElementById("tlist"); if (n) n.innerHTML = trainRows(); } });
+document.addEventListener("change", e => { if (e.target.id === "tOnly") { tOnly = e.target.checked; const n = document.getElementById("tlist"); if (n) n.innerHTML = trainRows(); } });
+
 function homeTabs(){
   const ht = view.home || "books";
-  return `<div class="tabs hometabs">${[["books","📚 책 넣기"],["groups","📊 이해도별 관리"]].map(([k,l])=>`<button class="${ht===k?"on":""}" data-hometab="${k}">${l}</button>`).join("")}</div>` + (ht==="books" ? homeBooks() : home());
+  return `<div class="tabs hometabs">${[["books","📚 책 넣기"],["groups","📊 이해도별 관리"],["train","🗺 트레이닝 현황"]].map(([k,l])=>`<button class="${ht===k?"on":""}" data-hometab="${k}">${l}</button>`).join("")}</div>` + (ht==="books" ? homeBooks() : ht==="train" ? homeTrain() : home());
 }
 function openStudent(id, from){
   const r = [String(id), ...recentIds().filter(x => x !== String(id))].slice(0, 6); store.set("recent", r);
