@@ -547,7 +547,8 @@ function recommend(s){
     mixInfo = bks.map(bk=>`${bk.name} ${bk.list.length}권`).join(" · ");
   }
   const list = ordered.slice(0, 15);
-  return { list, excluded, cand: cand.length, g, stable, course, lv, weak, weakG, base, lvAvg, exp, path, prevG, mixInfo };
+  const more = ordered.slice(0, BOARD_MAX12); // 1·2코스 독서판을 더 늘릴 때 이어서 넣을 책 (같은 순서)
+  return { list, more, excluded, cand: cand.length, g, stable, course, lv, weak, weakG, base, lvAvg, exp, path, prevG, mixInfo };
 }
 function recView(s){
   const id = s["리드인 학생번호"], R = recommend(s);
@@ -598,18 +599,26 @@ function boardCheer(s, cnt){
   else L.push(good ? "다 채우면 분식 쿠폰 받는 거 잊지 마세요!" : "다 채우면 분식 쿠폰 받는 거 잊지 마세요^^");
   return L.join("\n");
 }
+// 독서판 책 목록 (원장님 2026-12-07: 1·2코스는 코스 넘어가는 기준에 비해 적어서 9권 넘게, 20권까지 넣을 수 있게)
+// 체크한 책(없으면 기본 12권/9권)이 먼저, 권수를 더 늘리면 추천 순서대로 이어서 채움
+const BOARD_MAX12 = 20;
+function boardPool(s, R){
+  const id = s["리드인 학생번호"], lv = num(s["레벨"]), sel = store.get("sel:" + id, null);
+  const picked = sel ? R.list.filter(b => sel.includes(b["도서명"])) : R.list.slice(0, lv<=2?12:9);
+  const pool = ["1","2"].includes(String(s["코스"])) ? [...picked, ...(R.more||[]).filter(b => !picked.includes(b))].slice(0, Math.max(BOARD_MAX12, picked.length)) : picked;
+  return { picked, pool };
+}
 function boardView(s){
   const id = s["리드인 학생번호"], lv = num(s["레벨"]), name = s["이름"];
   const R = recommend(s);
-  const sel = store.get("sel:" + id, null);
-  const picked = sel ? R.list.filter(b => sel.includes(b["도서명"])) : R.list.slice(0, lv<=2?12:9);
-  const cnt = store.get("cnt:" + id, picked.length);
+  const { picked, pool } = boardPool(s, R), c12 = pool.length > picked.length;
+  const cnt = Math.min(store.get("cnt:" + id, picked.length), pool.length);
   const goal = store.get("goal:" + id, `${LV(lv)} 책 ${cnt}권 완독하기!`);
   const autoCheer = boardCheer(s, cnt), cheer = store.get("cheer:" + id, autoCheer);
-  const list = picked.slice(0, cnt);
+  const list = pool.slice(0, cnt);
   return `<div class="stack">${boardBanner(s)}
   <div class="panel boardctl">
-    <div><label>권수 <span class="muted">(1~2레벨 기본 12권 · 3레벨 이상 9권 이상)</span></label><div class="row"><button class="btn" data-cnt="-1">−</button><span class="big num" style="font-size:22px">${cnt}</span><button class="btn" data-cnt="1">+</button><span class="small muted">체크한 책 ${picked.length}권 중</span></div></div>
+    <div><label>권수 <span class="muted">(1~2레벨 기본 12권 · 3레벨 이상 9권 · 1·2코스는 20권까지 늘릴 수 있어요)</span></label><div class="row"><button class="btn" data-cnt="-1">−</button><span class="big num" style="font-size:22px">${cnt}</span><button class="btn" data-cnt="1">+</button><span class="small muted">${c12 ? `체크한 책 ${picked.length}권${cnt > picked.length ? ` + 추천 순서대로 ${cnt - picked.length}권 더` : ""} · 1·2코스는 ${pool.length}권까지` : `체크한 책 ${picked.length}권 중`}</span></div></div>
     <div><label for="goal">독서 목표</label><input type="text" id="goal" value="${esc(goal)}"></div>
     <div style="grid-column:1/-1"><label for="cheer">응원 문구 <span class="muted small">(코스와 아이 상황에 맞춰 자동으로 써 둠 · 고쳐 쓸 수 있어요)</span></label><textarea id="cheer">${esc(cheer)}</textarea>${cheer!==autoCheer?`<button class="btn small" id="cheerReset" style="margin-top:6px">자동 문구로 되돌리기</button>`:""}</div>
     <div style="grid-column:1/-1" class="row"><button class="btn primary" id="print">인쇄 / PDF로 저장</button><span class="note">인쇄 창에서 ‘PDF로 저장’을 고르면 PDF 파일이 됩니다. 카톡용 이미지 만들기는 다음 단계에서 추가합니다.</span></div>
@@ -889,7 +898,7 @@ document.addEventListener("click", e => {
   else if (t.dataset.sid) openStudent(t.dataset.sid, (view.home||"books")==="groups" ? "groups" : "books");
   else if (t.hasAttribute("data-home")) go({ name:"home", sid:null });
   else if (t.dataset.tab) go({ tab:t.dataset.tab });
-  else if (t.dataset.cnt) { const id = view.sid; const s = students.find(x=>x["리드인 학생번호"]===id); const R = recommend(s); const sel = store.get("sel:"+id,null); const n = sel?sel.length:R.list.slice(0,num(s["레벨"])<=2?12:9).length; const c = Math.max(1, Math.min(n, store.get("cnt:"+id,n) + (+t.dataset.cnt))); store.set("cnt:"+id, c); render(); }
+  else if (t.dataset.cnt) { const id = view.sid; const s = students.find(x=>x["리드인 학생번호"]===id); const R = recommend(s); const { picked, pool } = boardPool(s, R); const n = pool.length; const c = Math.max(1, Math.min(n, Math.min(n, store.get("cnt:"+id,picked.length)) + (+t.dataset.cnt))); store.set("cnt:"+id, c); render(); }
   else if (t.id === "print") window.print();
 });
 document.addEventListener("change", e => {
