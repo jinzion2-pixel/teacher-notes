@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 판: 2026-12-07 독서판 기록 -->
+<!-- 판: 2026-12-07 여러 이야기 책 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -456,7 +456,10 @@ function recommend(s){
   const okCourse = b => course==="1" ? (b["구분"]!=="진로" && ["문학","인문"].includes(b["장르"]))
     : course==="2" ? (b["구분"]!=="진로" && ["사회","과학","예술"].includes(b["장르"]))
     : course==="4" ? b["구분"]==="진로" : b["구분"]!=="진로";
-  const excluded = {read:0, other:0, notOwned:0, banned:0, noIndicator:0};
+  const excluded = {read:0, other:0, notOwned:0, banned:0, noIndicator:0, multi:0};
+  // 여러 이야기 책(단편집·옛이야기 모음, 2026-12-07 원장님): 이야기마다 인물·배경이 바뀌어 아이들이 힘들어함.
+  // 이해도가 중간 이상 편하게 나오는 학생(안정·잘하는)에게만 넣음. 집중관리·기록 부족 학생은 뺌. 연작(같은 주인공)은 해당 없음.
+  const multiOk = g==="stable" || g==="top";
   const cand = [];
   for (const b of books){
     if (String(b["레벨"]).replace("레벨","") !== lv || !okCourse(b)) continue;
@@ -465,6 +468,7 @@ function recommend(s){
     if (String(b["비고"]).startsWith("추천 제외")) { excluded.banned++; continue; }
     const keys = [norm(b["도서명"]), norm(b["같은 책 묶음(구판·개정판)"])].filter(Boolean);
     if (keys.some(k => read.has(k))) { excluded.read++; continue; }
+    if (b["여러 이야기"]==="여러 이야기" && !multiOk) { excluded.multi++; continue; }
     const rule = b["지표 없는 책 추천 규칙"];
     if (rule.startsWith("학생 이해도 안정") && !stable) { excluded.noIndicator++; continue; }
     cand.push(b);
@@ -563,6 +567,7 @@ function recView(s){
   return `<div class="stack">${boardBanner(s)}
   <div class="direction"><h3>이번 목록의 선정 방향</h3><p style="margin:0;font-size:14px">${esc(COURSE[R.course]||"")} 범위의 ${esc(LV(R.lv))} 책에서 골랐습니다. ${dir}</p>
     <ul><li>이미 읽은 책 ${R.excluded.read}권 제외 (구판·개정판은 한 권으로 봄)</li><li>같은 책의 다른 판 ${R.excluded.other}권, 학원 미소장 ${R.excluded.notOwned}권, 추천 제외 ${R.excluded.banned}권 제외</li>
+    ${R.excluded.multi?`<li>여러 이야기가 들어 있는 책(단편집·옛이야기 모음) ${R.excluded.multi}권은 이해도가 안정·잘하는 그룹일 때만 넣어서 이번에는 뺐습니다.</li>`:""}
     <li>${R.lv>=5?"5레벨 이상이라 지표 없는 책도 후보에 넣었습니다.":(R.stable?"이해도 안정으로 표시되어 지표 없는 책도 후보에 넣었습니다.":`지표 없는 책 ${R.excluded.noIndicator}권은 ‘이해도 안정’ 표시 전까지 뺐습니다.`)}</li>
     ${R.prevG?`<li>${esc(R.course)}코스: 리드인 추천테라피 비율(${esc(LV(R.lv))} ${esc(R.mixInfo)})대로 장르를 섞었습니다. ${R.prevG.by==="prev"?`앞 레벨(${esc(LV(R.prevG.lv))}) 초독 평균이 높은 장르를 우선했습니다 — ${R.prevG.rows.map(r=>`${esc(r.g)} ${r.avg!==null?r.avg+"%("+r.n+"권)":"기록 없음"}`).join(" · ")}.`:R.prevG.by==="default"?`앞 레벨 기록이 없어 리드인 기본값(1~3레벨 인문, 4레벨 이상 문학 우선)을 따랐습니다.`:`비율이 같은 과학·예술은 앞 레벨(${esc(LV(R.prevG.lv))}) 초독 평균이 높은 쪽을 먼저 넣었습니다 — ${R.prevG.rows.map(r=>`${esc(r.g)} ${r.avg!==null?r.avg+"%("+r.n+"권)":"기록 없음"}`).join(" · ")}.`} 각 장르 안에서는 위 난이도 순서이고, 한 장르 책이 모자라면 다른 장르로 채웁니다.</li>`:""}
     ${R.course==="4"&&R.mixInfo?`<li>4코스: 리드인 추천테라피 기준(진로 계열마다 1권)대로 계열을 돌아가며 한 권씩 놓았습니다. 후보 — ${esc(R.mixInfo)}. 한 계열 책이 모자라면 다른 계열로 채웁니다.</li>`:""}
