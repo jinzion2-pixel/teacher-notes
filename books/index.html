@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 판: 2026-12-07 독서판 완독 자동 표시 -->
+<!-- 판: 2026-12-07 앱 설정 공용 저장 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -197,8 +197,19 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LV = v => String(v) === "0" ? "기초" : v + "레벨";
 const num = v => { const n = parseFloat(String(v).replace(/[,%]/g, "")); return isNaN(n) ? null : n; };
-const store = { get(k, d){ try { const v = localStorage.getItem("bookapp:" + k); return v ? JSON.parse(v) : d; } catch { return d; } },
-                set(k, v){ try { localStorage.setItem("bookapp:" + k, JSON.stringify(v)); } catch {} } };
+// 공용 설정 (2026-12-07 원장님: "어디서 보든 똑같게"): 그룹 직접 지정·이해도 안정·추천 체크·권수·독서판 목표/응원 문구·월말 리포트 글은
+// 구글 시트 '앱설정' 탭에 저장해서 노트북 파일 앱·인터넷판·다른 기기가 같은 값을 봄 (바뀐 기록은 '앱설정기록' 탭). 열쇠가 없는 화면만 이 기기에 저장.
+const SHARED_RE = /^(group|stable|sel|cnt|goal|cheer|report|rtalk|rtrain):/;
+let SHARED = null, sharedOn = false, sharedErr = "";
+const sharedPend = {}; let sharedTimer = null;
+function sharedFlush(){ sharedTimer = null; const ent = Object.entries(sharedPend); if (!ent.length) return; ent.forEach(([k]) => delete sharedPend[k]);
+  boardCall("settingsSet", [ent, store.get("who", "") || ""]).catch(e => { sharedErr = "선생님이 고른 내용을 공용으로 저장하지 못했어요: " + (e.message || e); ent.forEach(([k,v]) => { if (!(k in sharedPend)) sharedPend[k] = v; }); render(); }); }
+const store = { get(k, d){ if (sharedOn && SHARED && SHARED_RE.test(k)) return k in SHARED ? SHARED[k] : d;
+                  try { const v = localStorage.getItem("bookapp:" + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+                set(k, v){ try { if (v === null || v === undefined) localStorage.removeItem("bookapp:" + k); else localStorage.setItem("bookapp:" + k, JSON.stringify(v)); } catch {}
+                  if (sharedOn && SHARED && SHARED_RE.test(k)) { if (v === null || v === undefined) delete SHARED[k]; else SHARED[k] = v; sharedPend[k] = v ?? null; clearTimeout(sharedTimer); sharedTimer = setTimeout(sharedFlush, 1200); } },
+                del(k){ store.set(k, null); } };
+window.addEventListener("beforeunload", () => { if (Object.keys(sharedPend).length) sharedFlush(); });
 const tbl = rows => { const h = rows[0]; return rows.slice(1).map(r => Object.fromEntries(h.map((k, i) => [k, r[i] ?? ""]))); };
 // 한 명 갱신 (2026-12-03): 크롬 확장으로 리드인에서 가져온 한 학생 자료를 전체 자료 위에 덮어씀. 다음 전체 갱신 때 사라짐
 const PATCH = D["한명갱신"] || {};
@@ -307,10 +318,22 @@ const stableOf = id => store.get("stable:" + id, false);
 // 독서판 진행 학생 (2026-12-03): 명단은 구글 시트 쪽(스크립트)에 하나만 두고, 어느 기기에서 바꿔도 같게 보임.
 // 열람 열쇠가 없는 화면(노트북 파일)에서는 이 기기에만 저장됨.
 const BOARD_API = "https://script.google.com/macros/s/AKfycbw0TdOsWJ5m_lrOkm7-9tlgchYizgrZCizWQUYfAcPJlOrELR2bKViMgPWO-OYHpnQB/exec";
-const BOARD_KEY = (() => { try { return localStorage.getItem("bookapp:key"); } catch { return null; } })();
+// 노트북 파일 앱은 비공개 폴더의 열람 열쇠(도서추천앱-열람열쇠.js)로 같은 독서판 명단·기록을 씀 (2026-12-07)
+const BOARD_KEY = (() => { try { return localStorage.getItem("bookapp:key") || window.BOOKAPP_VIEW_KEY || null; } catch { return window.BOOKAPP_VIEW_KEY || null; } })();
 let BOARD = BOARD_KEY ? null : (store.get("boardLocal", null) || Object.fromEntries((D["독서판"] || []).map(id => [String(id), { since: "" }]))), boardErr = "";
 const boardCall = (fn, args) => fetch(BOARD_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn, args: [BOARD_KEY, ...args] }) })
   .then(r => r.json()).then(d => { if (!d.ok) throw new Error(d.error); return d.data; });
+if (BOARD_KEY) { sharedOn = true;
+  boardCall("settingsGet", []).then(o => {
+    SHARED = o || {};
+    // 이 기기에만 있던 값은 처음 한 번 공용으로 올림 (공용에 이미 있으면 공용 값이 우선)
+    try { if (!localStorage.getItem("bookapp:sharedMoved")) { const up = [];
+      for (let i = 0; i < localStorage.length; i++) { const lk = localStorage.key(i); if (!lk.startsWith("bookapp:")) continue; const k = lk.slice(8);
+        if (SHARED_RE.test(k) && !(k in SHARED)) { try { const v = JSON.parse(localStorage.getItem(lk)); if (v !== null) { SHARED[k] = v; up.push([k, v]); } } catch {} } }
+      const done = () => localStorage.setItem("bookapp:sharedMoved", new Date().toISOString());
+      if (up.length) { for (let j = 0; j < up.length; j += 150) boardCall("settingsSet", [up.slice(j, j + 150), (store.get("who", "") || "") + " (이 기기 값 옮김)"]).then(done).catch(() => {}); } else done(); } } catch {}
+    render(); })
+  .catch(e => { sharedErr = "공용 설정을 불러오지 못했어요 (이 기기 값으로 보여요): " + (e.message || e); sharedOn = false; render(); }); }
 if (BOARD_KEY) boardCall("boardGet", []).then(o => { BOARD = o; render(); }).catch(e => { boardErr = "독서판 명단을 불러오지 못했어요: " + (e.message || e); BOARD = {}; render(); });
 const onBoard = id => !!(BOARD && BOARD[String(id)]);
 function setBoard(id, on){
@@ -974,15 +997,15 @@ document.addEventListener("click", e => {
 
 function render(){
   const s = view.sid ? students.find(x => x["리드인 학생번호"] === view.sid) : null;
-  $("#app").innerHTML = header() + (view.name==="student" && s ? studentView(s) : homeTabs());
+  $("#app").innerHTML = header() + (sharedErr ? `<div class="panel" style="background:#fdecea;color:#b33;margin-bottom:10px">${esc(sharedErr)}</div>` : "") + (view.name==="student" && s ? studentView(s) : homeTabs());
   if (view.name !== "student" && (view.home||"books")==="books") { const i = document.getElementById("q"); if (i && !("ontouchstart" in window)) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
 }
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-sid],[data-home],[data-tab],[data-cnt],[data-board],[data-filter],[data-refresh],[data-bd],#print,#cheerReset,#repCopy,#repReset");
   if (!t) return;
   if (t.dataset.bd) { if (t.dataset.bd === "view") view.boardNew = null; boardAct(t); return; }
-  if (t.id === "cheerReset") { try { localStorage.removeItem("bookapp:cheer:" + view.sid); } catch {} render(); return; }
-  if (t.id === "repReset") { const ym = document.getElementById("repText").dataset.ym; try { localStorage.removeItem(`bookapp:report:${view.sid}:${ym}`); } catch {} render(); return; }
+  if (t.id === "cheerReset") { store.del("cheer:" + view.sid); render(); return; }
+  if (t.id === "repReset") { const ym = document.getElementById("repText").dataset.ym; store.del(`report:${view.sid}:${ym}`); render(); return; }
   if (t.id === "repCopy") { const ta = document.getElementById("repText"), msg = document.getElementById("repMsg"); const done = () => { msg.textContent = "복사했어요. 카톡에 붙여 넣으세요."; }; (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(done).catch(() => { ta.select(); document.execCommand("copy"); done(); }); return; }
   if (t.dataset.refresh) { refreshing = t.dataset.refresh; render(); window.postMessage({ type: "JG_REFRESH", id: t.dataset.refresh, key: BOARD_KEY }, location.origin); }
   else if (t.dataset.board) setBoard(view.sid, t.dataset.board === "on");
