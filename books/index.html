@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 판: 2026-12-07 여러 이야기 책 -->
+<!-- 판: 2026-12-07 독서판 완독 자동 표시 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -618,7 +618,7 @@ function boardPool(s, R){
 // ===== 독서판 기록 (원장님 2026-12-07: "독서판 만들었던 기록, 한두 권 바꾼 것까지 모두 기록돼 있어야") =====
 // 인쇄할 때·책을 바꿀 때·완독 표시를 할 때마다 한 판씩 쌓음 (지우지 않음). 인터넷판은 구글 시트 '독서판기록' 탭, 노트북 파일은 이 기기에만.
 // 저장된 독서판이 있으면 독서판 탭은 그 독서판을 그대로 보여 줌 (추천이 바뀌어도 독서판은 안 바뀜).
-const HIST = {}, histErr = {};
+const HIST = {}, histErr = {}, autoSaving = {};
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 function histLoad(id){
   if (HIST[id] !== undefined) return;
@@ -653,10 +653,16 @@ function savedBoardView(s, R){
   const onBoard = new Set(show.books.map(b => norm(b.t)));
   const readSet = new Set((byStu[id]||[]).map(d => norm(d["도서명"])));
   const cand = [...R.list, ...(R.more||[])].filter((b,i,a) => a.indexOf(b) === i && !onBoard.has(norm(b["도서명"])));
+  // 완독 (원장님 2026-12-07): 아이가 리드인에서 진단한 책은 독서판에 저절로 완독 표시(첫 진단 날짜), 기록에도 남김. 완독한 책은 바꿀 수 없음
   const doneOf = t => { const f = (firstDiag[id]||[]).find(d => norm(d["도서명"]) === norm(t)); return f ? String(f["일시"]).slice(0,10) : ""; };
-  const rows = show.books.map((b,i) => { const rd = !b.done && readSet.has(norm(b.t)) ? doneOf(b.t) : "";
-    return `<tr><td class="num">${i+1}</td><td>${esc(b.t)}${rd?` <span class="chip" title="리드인 진단 기록이 있어요">리드인 진단 ${esc(rd.slice(5))}</span>`:""}</td><td>${b.done?`<b style="color:#1f5a36">완독 ${esc(b.done.slice(5).replace("-","/"))}</b>`:b.reading?"읽는 중":"<span class='muted'>아직</span>"}</td>
-    <td class="row small" style="gap:4px">${old?"":`${b.done?`<button class="btn small" data-bd="undone" data-i="${i}">완독 취소</button>`:`<button class="btn small" data-bd="done" data-i="${i}">완독 표시</button>${b.reading?"":`<button class="btn small" data-bd="reading" data-i="${i}">읽는 중</button>`}`}${b.done?"":`<button class="btn small" data-bd="swap" data-i="${i}">바꾸기</button>`}`}</td></tr>
+  const newDone = old ? [] : show.books.map((b,i) => [b,i]).filter(([b]) => !b.done && doneOf(b.t));
+  if (newDone.length && !autoSaving[id]) { autoSaving[id] = true;
+    histSave(s, { kind: "완독 (리드인 진단)", change: newDone.map(([b,i]) => `${i+1}번 ${b.t} 완독 ${doneOf(b.t)}`).join(", "), books: show.books.map(b => (!b.done && doneOf(b.t)) ? { ...b, done: doneOf(b.t), reading: false } : b), goal: show.goal, cheer: show.cheer })
+      .then(() => { autoSaving[id] = false; render(); }).catch(() => {}); }
+  const eff = show.books.map(b => (!b.done && doneOf(b.t)) ? { ...b, done: doneOf(b.t), reading: false } : b);
+  const rows = eff.map((b,i) => {
+    return `<tr><td class="num">${i+1}</td><td>${esc(b.t)}</td><td>${b.done?`<b style="color:#1f5a36">완독 ${esc(b.done.slice(5).replace("-","/"))}</b>`:b.reading?"읽는 중":"<span class='muted'>아직</span>"}</td>
+    <td class="row small" style="gap:4px">${old?"":b.done?(doneOf(b.t)?`<span class="muted">리드인 진단 · 바꿀 수 없어요</span>`:`<button class="btn small" data-bd="undone" data-i="${i}">완독 취소</button>`):`<button class="btn small" data-bd="done" data-i="${i}">완독 표시</button>${b.reading?"":`<button class="btn small" data-bd="reading" data-i="${i}">읽는 중</button>`}<button class="btn small" data-bd="swap" data-i="${i}">바꾸기</button>`}</td></tr>
     ${view.swapI===i && !old ? `<tr><td></td><td colspan="3"><div class="row small" style="gap:6px;flex-wrap:wrap"><select id="swapTo"><option value="">바꿔 넣을 책 고르기 (추천 순서)</option>${cand.map(c=>`<option value="${esc(c["도서명"])}">${esc(c["도서명"])} · ${esc(c["장르"])} · ${esc(c["평균 이해도"]||"지표 없음")}</option>`).join("")}</select>
       <input type="text" id="swapWhy" placeholder="바꾸는 이유 (예: 학원 미소장)" style="min-width:200px"><button class="btn small primary" data-bd="swapGo" data-i="${i}">바꾸기 저장</button><button class="btn small" data-bd="swapNo">취소</button></div></td></tr>` : ""}`; }).join("");
   const hist = [...h].reverse().map(x => `<li${x.ver===show.ver?' style="font-weight:700"':""}>${x.ver}판 · ${esc(x.time)} · ${esc(x.kind)}${x.change?` — ${esc(x.change)}`:""}${x.who?` <span class="muted">(${esc(x.who)})</span>`:""}
@@ -671,7 +677,7 @@ function savedBoardView(s, R){
     <div style="grid-column:1/-1"><label for="scheer">응원 문구</label><textarea id="scheer">${esc(show.cheer)}</textarea><button class="btn small" data-bd="text" style="margin-top:6px">목표·응원 문구 고친 것 저장</button></div></div>`}
     <details style="margin-top:8px" ${view.histOpen?"open":""}><summary class="small">독서판 기록 ${h.length}개 (만든 날·바꾼 책·완독 표시)</summary><ul class="small" style="margin:6px 0 0;padding-left:18px">${hist}</ul></details>
   </div>
-  ${boardPaper(s, show.goal, show.cheer, show.books)}
+  ${boardPaper(s, show.goal, show.cheer, eff)}
   </div>`;
 }
 async function boardAct(t){
@@ -699,12 +705,13 @@ function boardView(s){
   const R = recommend(s);
   if (histErr[id]) return `<div class="stack">${boardBanner(s)}<div class="panel" style="color:#b33">${esc(histErr[id])}<br>저장된 독서판을 확인할 수 없어서 새 독서판을 만들지 않아요. 잠시 뒤 다시 열어 주세요.</div></div>`;
   if (histLast(id) && view.boardNew !== id) return savedBoardView(s, R);
+  const localNote = BOARD_KEY ? "" : `<div class="panel" style="background:#fff4d6;border-color:#f0d58a">이 화면은 노트북 파일로 연 앱이라 <b>저장된 독서판 기록을 불러오지 못해요.</b> 독서판은 인터넷 주소(jinzion2-pixel.github.io/teacher-notes/books)로 연 앱에서 보고 인쇄해 주세요.</div>`;
   const { picked, pool } = boardPool(s, R), c12 = pool.length > picked.length;
   const cnt = Math.min(store.get("cnt:" + id, picked.length), pool.length);
   const goal = store.get("goal:" + id, `${LV(lv)} 책 ${cnt}권 완독하기!`);
   const autoCheer = boardCheer(s, cnt), cheer = store.get("cheer:" + id, autoCheer);
   const list = pool.slice(0, cnt);
-  return `<div class="stack">${boardBanner(s)}
+  return `<div class="stack">${boardBanner(s)}${localNote}
   <div class="panel boardctl">
     <div><label>권수 <span class="muted">(1~2레벨 기본 12권 · 3레벨 이상 9권 · 1·2코스는 20권까지 늘릴 수 있어요)</span></label><div class="row"><button class="btn" data-cnt="-1">−</button><span class="big num" style="font-size:22px">${cnt}</span><button class="btn" data-cnt="1">+</button><span class="small muted">${c12 ? `체크한 책 ${picked.length}권${cnt > picked.length ? ` + 추천 순서대로 ${cnt - picked.length}권 더` : ""} · 1·2코스는 ${pool.length}권까지` : `체크한 책 ${picked.length}권 중`}</span></div></div>
     <div><label for="goal">독서 목표</label><input type="text" id="goal" value="${esc(goal)}"></div>
