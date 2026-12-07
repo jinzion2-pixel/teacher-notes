@@ -110,6 +110,7 @@ label{font-size:13px;font-weight:500;color:var(--ink-2);display:block;margin-bot
 .pcard .g{color:#3c7d59;font-weight:700;font-size:11.5px}
 .pcard .ft{display:flex;justify-content:space-between;align-items:flex-end;color:#8a97a3;font-size:11px}
 .pcard .ring{width:28px;height:28px;border-radius:50%;border:2px solid #4b7266}
+.pcard .ring.on{display:flex;align-items:center;justify-content:center;color:#c0392b;font-weight:800;font-size:18px;border-color:#c0392b}
 .coupon{margin-top:10px;border:2px dashed #e0703a;border-radius:12px;background:#fff7f0;padding:10px 16px;display:flex;align-items:center;gap:14px}
 .coupon .amt{flex:none;background:#e0703a;color:#fff;border-radius:10px;padding:6px 12px;text-align:center;line-height:1.2}
 .coupon .amt b{display:block;font-size:20px}
@@ -608,9 +609,90 @@ function boardPool(s, R){
   const pool = ["1","2"].includes(String(s["코스"])) ? [...picked, ...(R.more||[]).filter(b => !picked.includes(b))].slice(0, Math.max(BOARD_MAX12, picked.length)) : picked;
   return { picked, pool };
 }
+// ===== 독서판 기록 (원장님 2026-12-07: "독서판 만들었던 기록, 한두 권 바꾼 것까지 모두 기록돼 있어야") =====
+// 인쇄할 때·책을 바꿀 때·완독 표시를 할 때마다 한 판씩 쌓음 (지우지 않음). 인터넷판은 구글 시트 '독서판기록' 탭, 노트북 파일은 이 기기에만.
+// 저장된 독서판이 있으면 독서판 탭은 그 독서판을 그대로 보여 줌 (추천이 바뀌어도 독서판은 안 바뀜).
+const HIST = {}, histErr = {};
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+function histLoad(id){
+  if (HIST[id] !== undefined) return;
+  if (!BOARD_KEY) { HIST[id] = store.get("boardHist:" + id, []); return; }
+  HIST[id] = null;
+  boardCall("boardHist", [String(id)]).then(h => { HIST[id] = h || []; render(); }).catch(e => { histErr[id] = e.message || String(e); HIST[id] = []; render(); });
+}
+function histSave(s, rec){
+  const id = String(s["리드인 학생번호"]), who = store.get("who", "") || "";
+  const full = { name: s["이름"], who, ...rec };
+  if (!BOARD_KEY) { const h = store.get("boardHist:" + id, []); h.push({ id: "B" + Date.now(), time: new Date().toLocaleString("sv-SE").slice(0,16), sid: id, ver: h.length + 1, kind: full.kind, change: full.change || "", who, books: full.books, goal: full.goal, cheer: full.cheer }); store.set("boardHist:" + id, h); HIST[id] = h; return Promise.resolve(h); }
+  return boardCall("boardSave", [id, full]).then(h => { HIST[id] = h; return h; });
+}
+const histLast = id => { const h = HIST[id]; return h && h.length ? h[h.length - 1] : null; };
+const bookByTitle = t => books.find(b => b["도서명"] === t) || null;
+function boardCards(list){ // list: [{t, done}]
+  return list.map((x,i) => { const b = bookByTitle(x.t) || {}, cv = (window.BOOK_COVERS||{})[x.t];
+    const lab = b["구분"]==="진로"&&b["진로영역"] ? "진로 · "+esc(b["진로영역"]) : esc(b["장르"]||"");
+    const dd = x.done ? x.done.split("-") : null;
+    return `<div class="pcard">${cv?`<img class="cv" src="https://www.readin.co.kr/${esc(cv)}" alt="">`:""}<div class="tx"><div><div class="g">${String(i+1).padStart(2,"0")} ${lab}</div><div>${esc(String(x.t).replace(/^\[(구판|개정)\]\s*/,"").replace(/\s*\(.*?\)\s*$/,""))}</div></div><div class="ft"><span>${dd?`읽은 날 &nbsp;${+dd[1]}월 ${+dd[2]}일`:"읽은 날 &nbsp; 월 &nbsp; 일"}</span><span class="ring${dd?" on":""}">${dd?"✓":""}</span></div></div></div>`; }).join("");
+}
+function boardPaper(s, goal, cheer, list){
+  return `<div id="printArea"><div class="paper"><div class="ph"><span class="tag">${esc(s["이름"])} · ${esc(LV(s["레벨"]))} · ${esc(s["코스"])}코스</span><h3>${esc(goal)}</h3><div style="font-size:12px;opacity:.85">리드인 독서중심논술학원 장검점</div></div>
+    <div class="cheer">${esc(cheer)}</div>
+    <div class="pgrid">${boardCards(list)}</div>
+    <div class="foot">끝까지 읽은 책에는 동그라미에 완독 표시를 해 주세요!</div>
+    <div class="coupon"><div class="amt"><span>분식 쿠폰</span><b>2,000원</b></div><div class="msg"><strong>독서판을 끝까지 다 채우면</strong><br>분식 쿠폰 2,000원을 받을 수 있어요!</div><div class="sign"><i></i>선생님 확인</div></div></div></div>`;
+}
+function savedBoardView(s, R){
+  const id = String(s["리드인 학생번호"]), h = HIST[id], last = histLast(id);
+  const show = (view.boardVer && h.find(x => x.ver === view.boardVer)) || last, old = show !== last;
+  const onBoard = new Set(show.books.map(b => norm(b.t)));
+  const readSet = new Set((byStu[id]||[]).map(d => norm(d["도서명"])));
+  const cand = [...R.list, ...(R.more||[])].filter((b,i,a) => a.indexOf(b) === i && !onBoard.has(norm(b["도서명"])));
+  const doneOf = t => { const f = (firstDiag[id]||[]).find(d => norm(d["도서명"]) === norm(t)); return f ? String(f["일시"]).slice(0,10) : ""; };
+  const rows = show.books.map((b,i) => { const rd = !b.done && readSet.has(norm(b.t)) ? doneOf(b.t) : "";
+    return `<tr><td class="num">${i+1}</td><td>${esc(b.t)}${rd?` <span class="chip" title="리드인 진단 기록이 있어요">리드인 진단 ${esc(rd.slice(5))}</span>`:""}</td><td>${b.done?`<b style="color:#1f5a36">완독 ${esc(b.done.slice(5).replace("-","/"))}</b>`:b.reading?"읽는 중":"<span class='muted'>아직</span>"}</td>
+    <td class="row small" style="gap:4px">${old?"":`${b.done?`<button class="btn small" data-bd="undone" data-i="${i}">완독 취소</button>`:`<button class="btn small" data-bd="done" data-i="${i}">완독 표시</button>${b.reading?"":`<button class="btn small" data-bd="reading" data-i="${i}">읽는 중</button>`}`}${b.done?"":`<button class="btn small" data-bd="swap" data-i="${i}">바꾸기</button>`}`}</td></tr>
+    ${view.swapI===i && !old ? `<tr><td></td><td colspan="3"><div class="row small" style="gap:6px;flex-wrap:wrap"><select id="swapTo"><option value="">바꿔 넣을 책 고르기 (추천 순서)</option>${cand.map(c=>`<option value="${esc(c["도서명"])}">${esc(c["도서명"])} · ${esc(c["장르"])} · ${esc(c["평균 이해도"]||"지표 없음")}</option>`).join("")}</select>
+      <input type="text" id="swapWhy" placeholder="바꾸는 이유 (예: 학원 미소장)" style="min-width:200px"><button class="btn small primary" data-bd="swapGo" data-i="${i}">바꾸기 저장</button><button class="btn small" data-bd="swapNo">취소</button></div></td></tr>` : ""}`; }).join("");
+  const hist = [...h].reverse().map(x => `<li${x.ver===show.ver?' style="font-weight:700"':""}>${x.ver}판 · ${esc(x.time)} · ${esc(x.kind)}${x.change?` — ${esc(x.change)}`:""}${x.who?` <span class="muted">(${esc(x.who)})</span>`:""}
+    ${x.ver===show.ver?"":`<button class="btn small" data-bd="view" data-v="${x.ver}">보기</button>`}${x!==last&&x.ver===show.ver?` <button class="btn small" data-bd="revert" data-v="${x.ver}">이 판으로 되돌리기</button>`:""}</li>`).join("");
+  return `<div class="stack">${boardBanner(s)}
+  <div class="panel">
+    <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b>📌 저장된 독서판 ${show.ver}판</b> <span class="small muted">${esc(show.time)} · ${esc(show.kind)}${old?" · 지난 판을 보고 있어요":""}</span></div>
+      <div class="row small" style="gap:6px">${old?`<button class="btn small" data-bd="view" data-v="0">지금 판으로</button>`:""}<button class="btn primary" data-bd="print">인쇄 / PDF로 저장</button><button class="btn" data-bd="new">새 독서판 만들기</button></div></div>
+    <p class="note" style="margin:6px 0 0">추천 목록이 바뀌어도 이 독서판은 그대로예요. 책을 바꾸거나 완독 표시를 하면 새 판으로 기록되고, 지난 판은 지우지 않아요.</p>
+    <div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>#</th><th>도서명</th><th>상태</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${old?"":`<div class="boardctl" style="margin-top:8px"><div><label for="sgoal">독서 목표</label><input type="text" id="sgoal" value="${esc(show.goal)}"></div>
+    <div style="grid-column:1/-1"><label for="scheer">응원 문구</label><textarea id="scheer">${esc(show.cheer)}</textarea><button class="btn small" data-bd="text" style="margin-top:6px">목표·응원 문구 고친 것 저장</button></div></div>`}
+    <details style="margin-top:8px" ${view.histOpen?"open":""}><summary class="small">독서판 기록 ${h.length}개 (만든 날·바꾼 책·완독 표시)</summary><ul class="small" style="margin:6px 0 0;padding-left:18px">${hist}</ul></details>
+  </div>
+  ${boardPaper(s, show.goal, show.cheer, show.books)}
+  </div>`;
+}
+async function boardAct(t){
+  const id = view.sid, s = students.find(x => x["리드인 학생번호"] === id), h = HIST[id], last = histLast(id), act = t.dataset.bd, i = +t.dataset.i;
+  const save = (kind, change, books, goal, cheer) => { t.disabled = true; return histSave(s, { kind, change, books, goal: goal ?? last.goal, cheer: cheer ?? last.cheer }).then(() => { view.swapI = null; view.boardVer = null; render(); }).catch(e => { alert("저장하지 못했어요: " + (e.message || e)); t.disabled = false; }); };
+  const B = () => last.books.map(b => ({ ...b })), nm = k => `${k+1}번 ${last.books[k].t}`;
+  if (act === "new") { if (confirm("새 독서판을 만들까요?\n지금 독서판은 기록에 그대로 남아요. 새 독서판은 인쇄할 때 저장돼요.")) { view.boardNew = id; render(); } return; }
+  if (act === "view") { view.boardVer = +t.dataset.v || null; view.histOpen = true; render(); return; }
+  if (act === "print") { const shown = (view.boardVer && h.find(x => x.ver === view.boardVer)) || last; histSave(s, { kind: "재출력", change: `${shown.ver}판 인쇄`, books: shown.books, goal: shown.goal, cheer: shown.cheer }).catch(()=>{}); window.print(); return; }
+  if (act === "swap") { view.swapI = i; render(); return; }
+  if (act === "swapNo") { view.swapI = null; render(); return; }
+  if (act === "swapGo") { const to = document.getElementById("swapTo").value, why = document.getElementById("swapWhy").value.trim(); if (!to) { alert("바꿔 넣을 책을 골라 주세요."); return; }
+    const b = B(); const from = b[i].t; b[i] = { t: to, done: "", reading: false }; return save("책 바꿈", `${i+1}번 ${from} → ${to}${why?` (${why})`:""}`, b); }
+  if (act === "done") { const d = prompt(`${nm(i)} 완독 날짜`, today()); if (!d) return; const b = B(); b[i].done = d; b[i].reading = false; return save("완독 표시", `${nm(i)} 완독 ${d}`, b); }
+  if (act === "undone") { const b = B(); b[i].done = ""; return save("완독 취소", `${nm(i)} 완독 표시 취소`, b); }
+  if (act === "reading") { const b = B(); b[i].reading = true; return save("읽는 중", `${nm(i)} 읽기 시작`, b); }
+  if (act === "text") return save("문구 수정", "독서 목표·응원 문구 수정", B(), document.getElementById("sgoal").value, document.getElementById("scheer").value);
+  if (act === "revert") { const v = +t.dataset.v, x = h.find(y => y.ver === v); if (!confirm(`${v}판으로 되돌릴까요? (새 판으로 기록돼요)`)) return; t.disabled = true;
+    return histSave(s, { kind: "되돌림", change: `${v}판으로 되돌림`, books: x.books, goal: x.goal, cheer: x.cheer }).then(() => { view.boardVer = null; render(); }).catch(e => alert("저장하지 못했어요: " + (e.message || e))); }
+}
 function boardView(s){
   const id = s["리드인 학생번호"], lv = num(s["레벨"]), name = s["이름"];
+  histLoad(String(id));
+  if (HIST[id] === null) return `<div class="stack">${boardBanner(s)}<div class="panel muted">독서판 기록을 불러오는 중…</div></div>`;
   const R = recommend(s);
+  if (histErr[id]) return `<div class="stack">${boardBanner(s)}<div class="panel" style="color:#b33">${esc(histErr[id])}<br>저장된 독서판을 확인할 수 없어서 새 독서판을 만들지 않아요. 잠시 뒤 다시 열어 주세요.</div></div>`;
+  if (histLast(id) && view.boardNew !== id) return savedBoardView(s, R);
   const { picked, pool } = boardPool(s, R), c12 = pool.length > picked.length;
   const cnt = Math.min(store.get("cnt:" + id, picked.length), pool.length);
   const goal = store.get("goal:" + id, `${LV(lv)} 책 ${cnt}권 완독하기!`);
@@ -621,13 +703,9 @@ function boardView(s){
     <div><label>권수 <span class="muted">(1~2레벨 기본 12권 · 3레벨 이상 9권 · 1·2코스는 20권까지 늘릴 수 있어요)</span></label><div class="row"><button class="btn" data-cnt="-1">−</button><span class="big num" style="font-size:22px">${cnt}</span><button class="btn" data-cnt="1">+</button><span class="small muted">${c12 ? `체크한 책 ${picked.length}권${cnt > picked.length ? ` + 추천 순서대로 ${cnt - picked.length}권 더` : ""} · 1·2코스는 ${pool.length}권까지` : `체크한 책 ${picked.length}권 중`}</span></div></div>
     <div><label for="goal">독서 목표</label><input type="text" id="goal" value="${esc(goal)}"></div>
     <div style="grid-column:1/-1"><label for="cheer">응원 문구 <span class="muted small">(코스와 아이 상황에 맞춰 자동으로 써 둠 · 고쳐 쓸 수 있어요)</span></label><textarea id="cheer">${esc(cheer)}</textarea>${cheer!==autoCheer?`<button class="btn small" id="cheerReset" style="margin-top:6px">자동 문구로 되돌리기</button>`:""}</div>
-    <div style="grid-column:1/-1" class="row"><button class="btn primary" id="print">인쇄 / PDF로 저장</button><span class="note">인쇄 창에서 ‘PDF로 저장’을 고르면 PDF 파일이 됩니다. 카톡용 이미지 만들기는 다음 단계에서 추가합니다.</span></div>
+    <div style="grid-column:1/-1" class="row"><button class="btn primary" id="print">인쇄 / PDF로 저장</button>${histLast(id)?`<button class="btn" data-bd="view" data-v="0">저장된 독서판으로 돌아가기</button>`:""}<span class="note">인쇄하면 이 독서판이 기록으로 저장돼요(${histLast(id)?`${histLast(id).ver+1}판`:"1판"}). 그다음부터는 추천이 바뀌어도 독서판은 그대로예요.</span></div>
   </div>
-  <div id="printArea"><div class="paper"><div class="ph"><span class="tag">${esc(name)} · ${esc(LV(s["레벨"]))} · ${esc(s["코스"])}코스</span><h3>${esc(goal)}</h3><div style="font-size:12px;opacity:.85">리드인 독서중심논술학원 장검점</div></div>
-    <div class="cheer">${esc(cheer)}</div>
-    <div class="pgrid">${list.map((b,i)=>{ const cv = (window.BOOK_COVERS||{})[b["도서명"]]; return `<div class="pcard">${cv?`<img class="cv" src="https://www.readin.co.kr/${esc(cv)}" alt="">`:""}<div class="tx"><div><div class="g">${String(i+1).padStart(2,"0")} ${b["구분"]==="진로"&&b["진로영역"]?"진로 · "+esc(b["진로영역"]):esc(b["장르"])}</div><div>${esc(b["도서명"].replace(/^\[(구판|개정)\]\s*/,"").replace(/\s*\(.*?\)\s*$/,""))}</div></div><div class="ft"><span>읽은 날 &nbsp; 월 &nbsp; 일</span><span class="ring"></span></div></div></div>`; }).join("")}</div>
-    <div class="foot">끝까지 읽은 책에는 동그라미에 완독 표시를 해 주세요!</div>
-    <div class="coupon"><div class="amt"><span>분식 쿠폰</span><b>2,000원</b></div><div class="msg"><strong>독서판을 끝까지 다 채우면</strong><br>분식 쿠폰 2,000원을 받을 수 있어요!</div><div class="sign"><i></i>선생님 확인</div></div></div></div>
+  ${boardPaper(s, goal, cheer, list.map(b => ({ t: b["도서명"], done: "" })))}
   </div>`;
 }
 
@@ -863,7 +941,7 @@ function homeTabs(){
 }
 function openStudent(id, from){
   const r = [String(id), ...recentIds().filter(x => x !== String(id))].slice(0, 6); store.set("recent", r);
-  go({ name:"student", sid:String(id), tab: from==="groups" ? "info" : "rec" });
+  go({ name:"student", sid:String(id), tab: from==="groups" ? "info" : "rec", boardNew:null, boardVer:null, swapI:null, histOpen:false });
 }
 document.addEventListener("input", e => {
   if (e.target.id === "q") { q = e.target.value; const n = document.getElementById("nlist"); if (n) n.innerHTML = nameList(); }
@@ -887,8 +965,9 @@ function render(){
   if (view.name !== "student" && (view.home||"books")==="books") { const i = document.getElementById("q"); if (i && !("ontouchstart" in window)) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-sid],[data-home],[data-tab],[data-cnt],[data-board],[data-filter],[data-refresh],#print,#cheerReset,#repCopy,#repReset");
+  const t = e.target.closest("[data-sid],[data-home],[data-tab],[data-cnt],[data-board],[data-filter],[data-refresh],[data-bd],#print,#cheerReset,#repCopy,#repReset");
   if (!t) return;
+  if (t.dataset.bd) { if (t.dataset.bd === "view") view.boardNew = null; boardAct(t); return; }
   if (t.id === "cheerReset") { try { localStorage.removeItem("bookapp:cheer:" + view.sid); } catch {} render(); return; }
   if (t.id === "repReset") { const ym = document.getElementById("repText").dataset.ym; try { localStorage.removeItem(`bookapp:report:${view.sid}:${ym}`); } catch {} render(); return; }
   if (t.id === "repCopy") { const ta = document.getElementById("repText"), msg = document.getElementById("repMsg"); const done = () => { msg.textContent = "복사했어요. 카톡에 붙여 넣으세요."; }; (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(done).catch(() => { ta.select(); document.execCommand("copy"); done(); }); return; }
@@ -899,7 +978,14 @@ document.addEventListener("click", e => {
   else if (t.hasAttribute("data-home")) go({ name:"home", sid:null });
   else if (t.dataset.tab) go({ tab:t.dataset.tab });
   else if (t.dataset.cnt) { const id = view.sid; const s = students.find(x=>x["리드인 학생번호"]===id); const R = recommend(s); const { picked, pool } = boardPool(s, R); const n = pool.length; const c = Math.max(1, Math.min(n, Math.min(n, store.get("cnt:"+id,picked.length)) + (+t.dataset.cnt))); store.set("cnt:"+id, c); render(); }
-  else if (t.id === "print") window.print();
+  else if (t.id === "print") { // 새 독서판: 인쇄하면서 기록으로 저장 (2026-12-07)
+    const id = view.sid, s = students.find(x=>x["리드인 학생번호"]===id), R = recommend(s), { picked, pool } = boardPool(s, R);
+    const cnt = Math.min(store.get("cnt:" + id, picked.length), pool.length), list = pool.slice(0, cnt);
+    const goal = document.getElementById("goal").value, cheer = document.getElementById("cheer").value, first = !histLast(id);
+    histSave(s, { kind: first ? "새로 만듦" : "새 독서판", change: first ? "" : `이전 ${histLast(id).ver}판 대신 새 독서판`, books: list.map(b => ({ t: b["도서명"], done: "", reading: false })), goal, cheer })
+      .then(() => { view.boardNew = null; render(); }).catch(e => alert("독서판 기록을 저장하지 못했어요: " + (e.message || e) + "\n인쇄는 그대로 할 수 있어요."));
+    window.print();
+  }
 });
 document.addEventListener("change", e => {
   const id = view.sid;
