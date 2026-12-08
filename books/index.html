@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 판: 2026-12-08 트레이닝 현황 인쇄 -->
+<!-- 판: 2026-12-09 지난 판 인쇄해도 지금 독서판 유지 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -725,7 +725,8 @@ async function boardAct(t){
   const B = () => last.books.map(b => ({ ...b })), nm = k => `${k+1}번 ${last.books[k].t}`;
   if (act === "new") { if (confirm("새 독서판을 만들까요?\n지금 독서판은 기록에 그대로 남아요. 새 독서판은 인쇄할 때 저장돼요.")) { view.boardNew = id; render(); } return; }
   if (act === "view") { view.boardVer = +t.dataset.v || null; view.histOpen = true; render(); return; }
-  if (act === "print") { const shown = (view.boardVer && h.find(x => x.ver === view.boardVer)) || last; histSave(s, { kind: "재출력", change: `${shown.ver}판 인쇄`, books: shown.books, goal: shown.goal, cheer: shown.cheer }).catch(()=>{}); window.print(); return; }
+  // 지난 판을 인쇄해도 지금 독서판은 그대로 (2026-12-09: 지난 판 책 목록을 새 판으로 저장하면 지금 판이 지난 판으로 바뀌어 버림)
+  if (act === "print") { const shown = (view.boardVer && h.find(x => x.ver === view.boardVer)) || last; histSave(s, { kind: "재출력", change: shown === last ? `${shown.ver}판 인쇄` : `지난 ${shown.ver}판 인쇄 (지금 판은 그대로)`, books: last.books, goal: last.goal, cheer: last.cheer }).catch(()=>{}); window.print(); return; }
   if (act === "swap") { view.swapI = i; render(); return; }
   if (act === "swapNo") { view.swapI = null; render(); return; }
   if (act === "swapGo") { const to = document.getElementById("swapTo").value, why = document.getElementById("swapWhy").value.trim(); if (!to) { alert("바꿔 넣을 책을 골라 주세요."); return; }
