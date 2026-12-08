@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 판: 2026-12-07 앱 설정 공용 저장 -->
+<!-- 판: 2026-12-08 트레이닝 현황 인쇄 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -127,6 +127,22 @@ label{font-size:13px;font-weight:500;color:var(--ink-2);display:block;margin-bot
   #printArea,#printArea *{visibility:visible}
   #printArea{position:absolute;left:0;top:0;width:100%}
   .paper{border:0}
+}
+#printArea.ptrain{display:none}
+@media print{
+  #printArea.ptrain{display:block;font-family:inherit;color:#111}
+  .ptrain h2{margin:0 0 2px;font-size:17px}
+  .ptrain .pmeta{font-size:10px;color:#555;margin:2px 0 6px}
+  .ptrain table{width:100%;border-collapse:collapse;font-size:10.5px}
+  .ptrain th{background:#eef3f2;text-align:left;font-weight:700;border:1px solid #bbb;padding:3px 5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ptrain td{border:1px solid #ccc;padding:3px 5px;vertical-align:top}
+  .ptrain td.nm{font-weight:700;white-space:nowrap}
+  .ptrain td.warn{color:#a8323a;font-weight:700}
+  .ptrain .sm{display:block;font-size:9px;color:#777}
+  .ptrain tr{break-inside:avoid}
+  .ptrain thead{display:table-header-group}
+  body.ptr #app{display:none}
+  body.ptr #printArea{position:static}
 }
 </style>
 </head>
@@ -944,9 +960,29 @@ function trainLine(id){ // 학생 화면 맨 위 한 줄
     r["듣기트레이닝"] && "듣기 " + r["듣기트레이닝"], r["비문학트레이닝"] && "비문학 " + r["비문학트레이닝"]].filter(Boolean);
   return `<div class="row small" style="gap:6px;margin-top:8px"><span class="chip c-info">🗺 ${esc(r["리드인 시작일"])} 시작 · ${esc(since(r["리드인 시작일"]))}</span>${parts.map(p=>`<span class="chip c-plain">${esc(p)}</span>`).join("")}${r["확인할 것"]?`<span class="chip c-tbd">${esc(r["확인할 것"])}</span>`:""}</div>`;
 }
-function trainRows(){
-  const list = students.map(s => ({ s, r: TRN.get(String(s["리드인 학생번호"])) || {} }))
+const trainList = () => students.map(s => ({ s, r: TRN.get(String(s["리드인 학생번호"])) || {} }))
     .filter(({ s, r }) => nameMatch(s["이름"], tq) && (!tOnly || r["확인할 것"])).sort((a, b) => a.s["이름"].localeCompare(b.s["이름"], "ko"));
+// 🖨 인쇄 (원장님 2026-12-08): 지금 화면에 보이는 목록(검색·확인할 것만 그대로)을 A4 가로 표로
+function printTrain(){
+  const list = trainList(), anyR = TRN.values().next().value || {};
+  const lc = s => `${LV(s["레벨"])}${String(s["코스"])>"0"?" "+s["코스"]+"코스":""}${BELL.has(String(s["리드인 학생번호"]))?" 🔔":""}`;
+  const old = document.getElementById("printArea"); if (old) old.remove();
+  const box = document.createElement("div"); box.id = "printArea"; box.className = "ptrain";
+  box.innerHTML = `<h2>리드인·트레이닝 현황</h2><div class="pmeta">${esc(anyR["수집일"]||"")} 기준 · ${list.length}명${tOnly?" · 확인할 것만":""}${tq?" · 검색: "+esc(tq):""} · 리드인 장검점</div>
+  <table><thead><tr><th>이름</th><th>학년</th><th>리드인 시작</th><th>레벨·코스</th><th>재미있는 책읽기</th><th>읽기트레이닝</th><th>독해트레이닝</th><th>듣기</th><th>비문학</th><th>확인할 것</th></tr></thead><tbody>
+  ${list.map(({ s, r }) => `<tr><td class="nm">${esc(s["이름"])}</td><td>${esc(r["학년"]||"")}</td><td>${esc(r["리드인 시작일"]||"")}<span class="sm">${esc(since(r["리드인 시작일"]))}</span></td><td>${esc(lc(s))}</td>
+    <td>${esc(r["재미있는 책읽기"]||"")}</td><td>${esc(r["읽기트레이닝"]||"")}</td><td>${esc(r["독해트레이닝"]||"")}</td><td>${esc(r["듣기트레이닝"]||"")}</td><td>${esc(r["비문학트레이닝"]||"")}</td><td class="warn">${esc(r["확인할 것"]||"")}</td></tr>`).join("")}
+  </tbody></table><div class="pmeta">읽트·독트: 지금 하는 권 (대기 = 미리 넣은 라이선스) · 듣기는 단계만 · 신규 무료 오픈은 하는 것으로 치지 않아요</div>`;
+  document.body.appendChild(box);
+  const pg = document.createElement("style"); pg.id = "pgTrain"; pg.textContent = "@page{size:A4 landscape;margin:9mm}"; document.head.appendChild(pg);
+  document.body.classList.add("ptr");
+  const done = () => { box.remove(); pg.remove(); document.body.classList.remove("ptr"); window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  window.print();
+}
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#tPrint")) printTrain(); });
+function trainRows(){
+  const list = trainList();
   return `<p class="small muted" style="margin:0 0 8px">${list.length}명 · 이름을 누르면 학생 화면으로 가요</p>
   <div class="tablewrap" style="overflow-x:auto"><table class="trn"><thead><tr><th>이름</th><th>학년</th><th>리드인 시작</th><th>레벨·코스</th><th>재미있는 책읽기</th><th>읽기트레이닝</th><th>독해트레이닝</th><th>듣기</th><th>비문학</th><th>확인할 것</th></tr></thead><tbody>
   ${list.map(({ s, r }) => `<tr><td><button class="linkbtn" data-open="${esc(s["리드인 학생번호"])}">${esc(s["이름"])}</button></td><td>${esc(r["학년"]||"")}</td>
@@ -963,7 +999,8 @@ function homeTrain(){
     <div class="row between"><h3 style="margin:0">🗺 리드인·트레이닝 현황</h3><span class="small muted">${esc(anyR["수집일"]||"")} 기준 · 리드인 + 읽쓰플러스</span></div>
     <div class="row small" style="gap:8px;margin:10px 0">
       <input type="text" id="tq" value="${esc(tq)}" placeholder="이름 또는 초성" autocomplete="off" style="max-width:200px">
-      <label class="row" style="gap:4px"><input type="checkbox" id="tOnly" ${tOnly?"checked":""}> 확인할 것만 (${nChk}명)</label></div>
+      <label class="row" style="gap:4px"><input type="checkbox" id="tOnly" ${tOnly?"checked":""}> 확인할 것만 (${nChk}명)</label>
+      <button type="button" class="btn" id="tPrint" style="margin-left:auto">🖨 인쇄</button></div>
     <div id="tlist">${trainRows()}</div>
     <p class="note" style="margin-top:10px">읽트·독트: 지금 하는 권 (대기 = 미리 넣은 라이선스) · 듣기는 단계만 · 신규 무료 오픈은 하는 것으로 치지 않아요 · 한국사는 넣지 않아요</p>
   </div></div>`;
