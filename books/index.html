@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 판: 2026-12-10 원장님이 넣은 책(이선유 소년을 사랑한 늑대) -->
+<!-- 판: 2026-12-10b 구글 응답 없을 때 다시 시도(멈춤 방지) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -159,8 +159,13 @@ label{font-size:13px;font-weight:500;color:var(--ink-2);display:block;margin-bot
   const note = (m) => { let p = document.getElementById("loadmsg"); if (!p) { p = document.createElement("p"); p.id = "loadmsg"; p.style.cssText = "padding:24px 16px;font:16px/1.6 sans-serif;color:#555"; document.body.prepend(p); } p.textContent = m; };
   if (!k) return note("열람 주소가 필요해요. 원장님께 받은 전체 주소(#k=… 포함)로 한 번 열어 주세요.");
   note("학생 자료를 불러오는 중…");
-  fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn: "getBookData", args: [k] }) })
-    .then((r) => r.json())
+  // 2026-12-10: 구글이 응답을 안 주면 끝없이 멈춰 있던 문제 → 25초 기다리고 다시 요청(최대 4번), 그래도 안 되면 '다시 불러오기' 단추.
+  const load = (n) => { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 25000);
+    if (n > 1) note("학생 자료를 다시 불러오는 중… (" + n + "번째)");
+    return fetch(API, { method: "POST", signal: ac.signal, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn: "getBookData", args: [k] }) })
+      .then((r) => r.json()).finally(() => clearTimeout(tm))
+      .catch((e) => { if (n >= 4) throw new Error("구글 시트가 응답하지 않아요. 아래 단추로 다시 불러와 주세요."); return new Promise((r) => setTimeout(r, 2000)).then(() => load(n + 1)); }); };
+  load(1)
     .then((d) => {
       if (d && d.ok === false) { if (/열람 주소/.test(d.error)) try { localStorage.removeItem("bookapp:key"); } catch (e) {} throw new Error(d.error); }
       window.APP_DATA = d;
@@ -169,7 +174,10 @@ label{font-size:13px;font-weight:500;color:var(--ink-2);display:block;margin-bot
       s.textContent = document.getElementById("app-main").textContent;
       document.body.appendChild(s);
     })
-    .catch((e) => note("자료를 불러오지 못했어요: " + (e.message || e)));
+    .catch((e) => { note("자료를 불러오지 못했어요: " + (e.message || e));
+      const b = document.createElement("button"); b.textContent = "다시 불러오기";
+      b.style.cssText = "display:block;margin:12px 0 0;padding:12px 20px;border:0;border-radius:10px;background:#2f6f4f;color:#fff;font:600 16px sans-serif";
+      b.onclick = () => location.reload(); document.getElementById("loadmsg").appendChild(b); });
 })();
 // 새 버전 자동 새로고침: 앱을 열 때, 다른 앱에 갔다 돌아올 때, 10분마다 서버의 최신 앱과 비교합니다.
 // 다르면 바로 새로고침하고, 글을 입력하는 중이면 위에 '새 버전' 띠만 보여 줍니다.
@@ -337,8 +345,17 @@ const BOARD_API = "https://script.google.com/macros/s/AKfycbw0TdOsWJ5m_lrOkm7-9t
 // 노트북 파일 앱은 비공개 폴더의 열람 열쇠(도서추천앱-열람열쇠.js)로 같은 독서판 명단·기록을 씀 (2026-12-07)
 const BOARD_KEY = (() => { try { return localStorage.getItem("bookapp:key") || window.BOOKAPP_VIEW_KEY || null; } catch { return window.BOOKAPP_VIEW_KEY || null; } })();
 let BOARD = BOARD_KEY ? null : (store.get("boardLocal", null) || Object.fromEntries((D["독서판"] || []).map(id => [String(id), { since: "" }]))), boardErr = "";
-const boardCall = (fn, args) => fetch(BOARD_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn, args: [BOARD_KEY, ...args] }) })
-  .then(r => r.json()).then(d => { if (!d.ok) throw new Error(d.error); return d.data; });
+// 2026-12-10: 구글 쪽이 가끔 응답을 안 줘서 '불러오는 중'에서 멈춤 → 읽기 요청은 20초 기다리고 안 오면 다시 요청(최대 4번).
+// 저장 요청(…Set, boardSave)은 두 번 저장될 수 있어 다시 보내지 않고 60초만 기다림.
+const BOARD_READ = { boardGet: 1, settingsGet: 1, boardHist: 1 };
+const boardFetch = (fn, args, ms) => { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), ms);
+  return fetch(BOARD_API, { method: "POST", signal: ac.signal, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn, args: [BOARD_KEY, ...args] }) })
+    .then(r => r.json()).finally(() => clearTimeout(tm))
+    .catch(e => { throw (e && e.name === "AbortError") ? new Error("구글 시트가 응답하지 않아요") : e; }); };
+const boardCall = (fn, args) => { const read = !!BOARD_READ[fn];
+  const go = n => boardFetch(fn, args, read ? 20000 : 60000).then(d => { if (!d.ok) throw Object.assign(new Error(d.error), { final: true }); return d.data; })
+    .catch(e => { if (!read || e.final || n >= 4) throw e; return new Promise(r => setTimeout(r, 1500 * n)).then(() => go(n + 1)); });
+  return go(1); };
 if (BOARD_KEY) { sharedOn = true;
   boardCall("settingsGet", []).then(o => {
     SHARED = o || {};
@@ -350,7 +367,8 @@ if (BOARD_KEY) { sharedOn = true;
       if (up.length) { for (let j = 0; j < up.length; j += 150) boardCall("settingsSet", [up.slice(j, j + 150), (store.get("who", "") || "") + " (이 기기 값 옮김)"]).then(done).catch(() => {}); } else done(); } } catch {}
     render(); })
   .catch(e => { sharedErr = "공용 설정을 불러오지 못했어요 (이 기기 값으로 보여요): " + (e.message || e); sharedOn = false; render(); }); }
-if (BOARD_KEY) boardCall("boardGet", []).then(o => { BOARD = o; render(); }).catch(e => { boardErr = "독서판 명단을 불러오지 못했어요: " + (e.message || e); BOARD = {}; render(); });
+if (BOARD_KEY) boardCall("boardGet", []).then(o => { BOARD = o; render(); }).catch(e => { boardErr = "독서판 명단을 불러오지 못했어요: " + (e.message || e) + " (잠시 뒤 다시 불러와요)"; BOARD = {}; render();
+  const again = () => boardCall("boardGet", []).then(o => { BOARD = o; boardErr = ""; render(); }).catch(() => setTimeout(again, 60000)); setTimeout(again, 20000); });
 const onBoard = id => !!(BOARD && BOARD[String(id)]);
 function setBoard(id, on){
   const s = students.find(x => String(x["리드인 학생번호"]) === String(id));
