@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 판: 2026-12-09 지난 판 인쇄해도 지금 독서판 유지 -->
+<!-- 판: 2026-12-10 원장님이 넣은 책(이선유 소년을 사랑한 늑대) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -591,9 +591,12 @@ function recommend(s){
     ordered = [...mixed, ...ordered.filter(b=>!seen.has(b))];
     mixInfo = bks.map(bk=>`${bk.name} ${bk.list.length}권`).join(" · ");
   }
-  const list = ordered.slice(0, 15);
-  const more = ordered.slice(0, BOARD_MAX12); // 1·2코스 독서판을 더 늘릴 때 이어서 넣을 책 (같은 순서)
-  return { list, more, excluded, cand: cand.length, g, stable, course, lv, weak, weakG, base, lvAvg, exp, path, prevG, mixInfo };
+  // 원장님이 직접 넣은 책 (2026-12-10 원장님: "추천도서목록에만 넣어주면 독서판 할게"): 추천 15권 끝에 붙임. 이미 읽은 책은 저절로 빠짐
+  const pinned = (PINS[id] || []).map(t => books.find(b => norm(b["도서명"]) === norm(t))).filter(b => b && ![norm(b["도서명"]), norm(b["같은 책 묶음(구판·개정판)"])].filter(Boolean).some(k => read.has(k)));
+  const top = ordered.filter(b => !pinned.includes(b));
+  const list = [...top.slice(0, 15), ...pinned];
+  const more = top.slice(0, BOARD_MAX12); // 1·2코스 독서판을 더 늘릴 때 이어서 넣을 책 (같은 순서)
+  return { list, more, pinned, excluded, cand: cand.length, g, stable, course, lv, weak, weakG, base, lvAvg, exp, path, prevG, mixInfo };
 }
 function recView(s){
   const id = s["리드인 학생번호"], R = recommend(s);
@@ -616,7 +619,7 @@ function recView(s){
     <li>재독 점수만으로 난이도를 올리지 않습니다.</li></ul>
     <label class="row small" style="margin-top:8px;gap:6px;display:flex"><input type="checkbox" id="stable" ${R.stable?"checked":""}> 이 학생은 이해도가 안정적임 (1~4레벨 지표 없는 책 포함 · 기준 수치 미정이라 직접 표시)</label></div>
   <div class="tablewrap"><table><thead><tr><th style="width:34px"></th><th>도서명</th><th>장르</th><th>테라피</th><th>구분</th><th class="r">평균 이해도</th>${R.exp?`<th class="r">이 학생 예상</th>`:""}<th class="r">쪽수</th><th>비고</th></tr></thead><tbody>
-  ${R.list.map((b,i)=>{ const on = sel ? sel.includes(b["도서명"]) : i < (num(R.lv)<=2?12:9); return `<tr><td><input type="checkbox" class="pick" data-t="${esc(b["도서명"])}" ${on?"checked":""}></td><td>${esc(b["도서명"])}</td><td>${R.weakG&&R.weakG.includes(b["장르"])?`<span class="chip c-warn">${esc(b["장르"])}</span>`:esc(b["장르"])}</td><td>${R.weak&&R.weak.includes(b["테라피 영역"])?`<span class="chip c-warn">${esc(b["테라피 영역"])}</span>`:esc(b["테라피 영역"])}</td><td>${esc(b["구분"])}${b["진로영역"]?" · "+esc(b["진로영역"]):""}</td><td class="r num">${num(b["평균 이해도"])?esc(b["평균 이해도"]):"<span class='chip c-tbd'>지표 없음</span>"}</td>${R.exp?`<td class="r num">${R.exp(b)??"—"}</td>`:""}<td class="r num">${b["쪽수(서점·1~3레벨)"]?esc(b["쪽수(서점·1~3레벨)"])+"쪽":"—"}</td><td class="small muted">${esc(b["비고"])}</td></tr>`; }).join("") || `<tr><td colspan="9" class="muted">조건에 맞는 책이 없습니다.</td></tr>`}
+  ${R.list.map((b,i)=>{ const on = sel ? sel.includes(b["도서명"]) : i < (num(R.lv)<=2?12:9); return `<tr><td><input type="checkbox" class="pick" data-t="${esc(b["도서명"])}" ${on?"checked":""}></td><td>${esc(b["도서명"])}${R.pinned&&R.pinned.includes(b)?` <span class="chip c-tbd">원장님이 넣은 책</span>`:""}</td><td>${R.weakG&&R.weakG.includes(b["장르"])?`<span class="chip c-warn">${esc(b["장르"])}</span>`:esc(b["장르"])}</td><td>${R.weak&&R.weak.includes(b["테라피 영역"])?`<span class="chip c-warn">${esc(b["테라피 영역"])}</span>`:esc(b["테라피 영역"])}</td><td>${esc(b["구분"])}${b["진로영역"]?" · "+esc(b["진로영역"]):""}</td><td class="r num">${num(b["평균 이해도"])?esc(b["평균 이해도"]):"<span class='chip c-tbd'>지표 없음</span>"}</td>${R.exp?`<td class="r num">${R.exp(b)??"—"}</td>`:""}<td class="r num">${b["쪽수(서점·1~3레벨)"]?esc(b["쪽수(서점·1~3레벨)"])+"쪽":"—"}</td><td class="small muted">${esc(b["비고"])}</td></tr>`; }).join("") || `<tr><td colspan="9" class="muted">조건에 맞는 책이 없습니다.</td></tr>`}
   </tbody></table></div>
   <p class="note">후보 ${R.cand}권 중 ${R.list.length}권. 체크한 책으로 ‘독서판 만들기’ 탭에서 독서판을 만듭니다. 15권이 안 될 때의 처리 방식은 아직 정하지 않았습니다.</p>
   <div><button class="btn primary" data-tab="board">체크한 책으로 독서판 만들기</button></div></div>`;
@@ -648,6 +651,7 @@ function boardCheer(s, cnt){
 // 독서판 책 목록 (원장님 2026-12-07: 1·2코스는 코스 넘어가는 기준에 비해 적어서 9권 넘게, 20권까지 넣을 수 있게)
 // 체크한 책(없으면 기본 12권/9권)이 먼저, 권수를 더 늘리면 추천 순서대로 이어서 채움
 const BOARD_MAX12 = 20;
+const PINS = { "1000192803": ["소년을 사랑한 늑대"] }; // 원장님이 학생 추천 목록에 직접 넣은 책 { 학생번호: [도서명] } (2026-12-10 이선유)
 function boardPool(s, R){
   const id = s["리드인 학생번호"], lv = num(s["레벨"]), sel = store.get("sel:" + id, null);
   const picked = sel ? R.list.filter(b => sel.includes(b["도서명"])) : R.list.slice(0, lv<=2?12:9);
