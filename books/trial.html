@@ -116,6 +116,91 @@ details.dirmore{border:1px solid var(--line);border-radius:12px;background:var(-
 .lowp{border-left:5px solid #d9534f}
 .hometabs button{font-size:16px;padding:10px 18px}
 .trialbar{background:#fff4d6;border:1px solid #f0d58a;color:#7a5a00;border-radius:8px;padding:6px 12px;font-size:13px;margin-top:10px}
+/* ===== 2026-12-14 디자인 (원장님 고름: B 할 일 목록 + C 색 구역) — 색 = 읽는 방식 ===== */
+:root{--ink-2:#34424f;--ink-3:#52616f;--line:#c6cfd8;
+  --bd:#1d6b3c;--bd-z:#e2f2e6;--bd-l:#a6d3b2;
+  --sl:#1f4fa8;--sl-z:#e3ebfb;--sl-l:#aec3ee;
+  --fr:#4b5563;--fr-z:#eceff2;--fr-l:#c9cfd6;
+  --low:#c0362c;--low-z:#fde7e3}
+body{font-size:16px}
+.small{font-size:14.5px}.tiny{font-size:13px}.note{font-size:14px;color:var(--ink-3)}.muted{color:var(--ink-2)}
+h1{font-size:24px}h2{font-size:22px}h3{font-size:18px}
+.top .meta{font-size:14px;color:var(--ink-2)}
+.panel{border-radius:14px;padding:18px}
+.btn{font-size:15.5px;min-height:44px;padding:8px 15px;border-radius:10px}.btn.small{font-size:14.5px;min-height:40px;padding:6px 12px}
+.btn.primary{font-weight:700}
+.chip{font-size:13px;padding:3px 9px}
+.tabs{gap:2px;border-bottom:2px solid var(--line);overflow-y:hidden}
+.tabs button{font-size:17px;min-height:50px;padding:10px 16px;color:var(--ink-2);border-bottom-width:4px}
+.hometabs button{font-size:18px}
+.tabs button.on{color:var(--accent)}
+.kicker{font-size:13.5px;color:var(--ink-2)}
+/* 첫 화면: 지금 준비해야 할 아이 (할 일 목록) */
+.need{border:2px solid var(--low);background:#fff}
+.need>h3{font-size:22px;margin:0 0 2px}
+.need .sub2{font-size:16px;font-weight:800;color:var(--ink-2);margin:14px 0 2px}
+.todo{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;width:100%;font:inherit;color:var(--ink);text-align:left;border:0;border-left:8px solid;border-radius:12px;padding:12px 14px;margin-top:8px;cursor:pointer;min-height:64px}
+.todo.t-sel{background:var(--sl-z);border-left-color:var(--sl)}.todo.t-board{background:var(--bd-z);border-left-color:var(--bd)}
+.todo b{font-family:var(--head);font-size:22px;min-width:4.4em}
+.todo .lv{font-size:15px;color:var(--ink-2);min-width:7.5em}
+.todo .st{flex:1;font-size:17px;min-width:9em}.todo .st em{font-style:normal;font-weight:800;color:var(--low)}
+.todo .fc{font-size:14px;color:#7a4d00}
+.todo .go{flex:none;font-weight:800;font-size:16px;color:#fff;border-radius:10px;padding:10px 16px;white-space:nowrap}
+.t-sel .go{background:var(--sl)}.t-board .go{background:var(--bd)}
+.todo:hover{filter:brightness(.97)}.todo:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* 전체 학생 */
+#q{border:2px solid var(--line);border-radius:12px;font-size:19px!important;padding:13px 16px!important}#q:focus{border-color:var(--accent);outline:0}
+.flab{font-size:15px;min-width:44px;color:var(--ink-2)}
+.pill{font-size:16px;min-height:44px;padding:8px 16px;border-width:2px;border-radius:22px}
+.fm{gap:8px;margin:12px 0 4px}
+.fm button{font-size:16px!important;min-height:46px;padding:8px 15px!important;border-width:2px!important;border-radius:23px!important;font-weight:600}
+.fm button.on{color:#fff;font-weight:800;border-color:var(--accent);background:var(--accent)}
+.fm button.k-board{border-color:var(--bd-l)}.fm button.k-board.on{background:var(--bd);border-color:var(--bd)}
+.fm button.k-sel{border-color:var(--sl-l)}.fm button.k-sel.on{background:var(--sl);border-color:var(--sl)}
+.fm button.k-free{border-color:var(--fr-l)}.fm button.k-free.on{background:var(--fr);border-color:var(--fr)}
+.fm button.k-low{border-color:#f0b7ad;color:var(--low)}.fm button.k-low.on{background:var(--low);border-color:var(--low);color:#fff}
+.zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.zones.one{grid-template-columns:minmax(0,1fr)}
+@media(max-width:640px){.zones{grid-template-columns:minmax(0,1fr)}}
+.zone{border-radius:14px;overflow:hidden}
+.zone h4{margin:0;padding:11px 14px;font-family:var(--head);font-size:19px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.zone h4 span{font-size:16px;font-weight:700;opacity:.95}
+.zbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:7px;padding:9px}
+.z-board{background:var(--bd-z)}.z-board h4{background:var(--bd)}
+.z-sel{background:var(--sl-z)}.z-sel h4{background:var(--sl)}
+.z-free{background:var(--fr-z)}.z-free h4{background:var(--fr)}
+.z-low{background:var(--low-z)}.z-low h4{background:var(--low)}
+.zrow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;font:inherit;color:var(--ink);text-align:left;background:#fff;border:1px solid transparent;border-radius:10px;padding:8px 12px;min-height:58px;cursor:pointer}
+.zrow b{display:block;font-family:var(--head);font-size:19px;line-height:1.25}
+.zrow .lv{display:block;font-size:14px;color:var(--ink-2)}
+.zrow .zs{flex:none;font-style:normal;font-size:14.5px;font-weight:700;color:var(--sl);text-align:right;line-height:1.3}
+.zrow .zs.warn{color:var(--low);font-weight:800}
+.zrow .fc{display:block;font-size:13px;color:#7a4d00;font-weight:600}
+.zrow:hover{border-color:var(--accent)}.zrow:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.zempty{padding:6px 4px;font-size:14.5px;color:var(--ink-2)}
+/* 학생 화면 */
+.topcard{padding:20px}
+.topcard h2{font-size:36px}.topcard .sub{font-size:17px;color:var(--ink-2)}
+.modebox{border-left:10px solid;border-radius:14px;padding:16px 18px}
+.modebox.m-board{background:var(--bd-z);border-left-color:var(--bd);color:var(--bd)!important}
+.modebox.m-sel{background:var(--sl-z);border-left-color:var(--sl);color:var(--sl)!important}
+.modebox.m-low{background:var(--low-z);border-left-color:var(--low);color:var(--low)!important}
+.modebox.m-free{background:var(--fr-z);border-left-color:var(--fr);color:var(--fr)!important}
+.modebox .mt{font-size:26px;font-weight:800}
+.modebox .ms{font-size:17px;color:var(--ink)}.modebox .ms.warn{color:var(--low);font-weight:800}
+.modebox .ma{font-size:14px;color:var(--ink-2)}.modebox .linkbtn{font-size:15px;min-height:40px;color:var(--ink-2)}
+.mchips{gap:6px}.mchips span{font-size:15px;padding:4px 10px;color:var(--ink);border-color:var(--sl-l)}
+details.more>summary,details.dirmore>summary{font-size:16px;font-weight:600;color:var(--ink-2);min-height:50px;display:flex;align-items:center;gap:6px;padding:10px 16px}
+details.more>summary::before,details.dirmore>summary::before{content:"▸";font-size:18px;color:var(--accent)}
+details[open].more>summary::before,details[open].dirmore>summary::before{content:"▾"}
+details.more>summary::-webkit-details-marker,details.dirmore>summary::-webkit-details-marker{display:none}
+.fpanel{border:2px solid var(--sl);background:var(--sl-z)}.fpanel h3{font-size:20px;margin:0 0 8px}
+.frow{font-size:17px;padding:10px 0;border-top-color:var(--sl-l)}.frow .meta{font-size:13.5px;color:var(--ink-2)}
+.fbtn{font-size:15px;font-weight:700;min-height:40px;padding:6px 12px;border-radius:10px;border-width:2px;margin:3px 0 3px 8px}
+.ftag{font-size:13.5px;padding:3px 9px;color:#7a4d00;margin:3px 0 3px 8px}
+table{font-size:15px}th{font-size:13.5px;color:var(--ink-2)}th,td{padding:9px 10px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);vertical-align:middle}input.pick{width:28px;height:28px}
+.rect th,.rect td{white-space:nowrap}.rect td:nth-child(2){white-space:normal;min-width:15em}.rect td:last-child{white-space:normal;min-width:5em}
 /* board */
 .boardctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:700px){.boardctl{grid-template-columns:minmax(0,1fr)}}
@@ -294,6 +379,9 @@ const diag = tbl(D["진단기록"]);
 const recent = tbl(D["최근10권"]);
 const books = tbl(D["전체도서목록"]);
 const norm = s => String(s || "").replace(/^\[(구판|개정)\]/, "").replace(/\(.*?\)/g, "").replace(/\[.*?\]/g, "").replace(/[\s·,.!?~'"\-:_]/g, "").toLowerCase();
+// 속도(2026-12-14): 책 이름으로 찾기 — 전체 도서를 매번 훑지 않고 처음 한 번 만든 목록에서 찾음 (같은 이름이면 앞의 책, 전과 같음)
+const BOOKN = new Map(); for (const b of books) { const k = norm(b["도서명"]); if (!BOOKN.has(k)) BOOKN.set(k, b); }
+const bookOf = t => BOOKN.get(norm(t));
 
 const byStu = {}; for (const d of diag) (byStu[d["리드인 학생번호"]] ||= []).push(d);
 const recByStu = {}; for (const r of recent) (recByStu[r["리드인 학생번호"]] ||= []).push(r);
@@ -445,7 +533,7 @@ window.addEventListener("message", e => {
 });
 // 체험(2026-12-14): 책장 학생 파일에 넣은 책 — 체험판은 이 기기에만 저장
 const FILES = () => store.get("trialFile", {}) || {};
-const fileOf = id => { id = String(id); const read = readSet(id); return (FILES()[id] || []).filter(x => { const b = books.find(y => norm(y["도서명"]) === norm(x.t)); return !(b ? readOf(b, read) : read.has(norm(x.t))); }); };
+const fileOf = id => { id = String(id); const read = readSet(id); return (FILES()[id] || []).filter(x => { const b = bookOf(x.t); return !(b ? readOf(b, read) : read.has(norm(x.t))); }); };
 const fileOthers = (t, id) => students.filter(s => String(s["리드인 학생번호"]) !== String(id) && fileOf(s["리드인 학생번호"]).some(x => norm(x.t) === norm(t))).map(s => s["이름"]);
 const todayMD = () => { const d = new Date(); return (d.getMonth() + 1) + "/" + d.getDate(); };
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-fin],[data-fout]"); if (!a) return; e.preventDefault();
@@ -460,7 +548,7 @@ function topCard(s){
   if (m.k === "board") { histLoad(id); const h = HIST[id], last = h && h.length ? h[h.length - 1] : null;
     const prog = h == null ? "독서판 기록 불러오는 중…" : last ? `${last.ver}판 · ${last.books.length}권 중 <b>${last.books.filter(b => b.done).length}권</b> 완독` : "아직 인쇄한 독서판이 없어요";
     body = `<div class="mt">📚 독서판</div><div class="ms">${prog}</div><div class="ma">${BOARD && BOARD[id] && BOARD[id].since ? esc(String(BOARD[id].since).slice(0, 10)) + "부터 · " : ""}<button class="linkbtn" data-board="off">독서판 끝내기</button></div>`; }
-  else if (m.k === "sel") { const read = readSet(id); const left = pinTitles(id).filter(t => { const b = books.find(x => norm(x["도서명"]) === norm(t)); return b && !readOf(b, read); });
+  else if (m.k === "sel") { const read = readSet(id); const left = pinTitles(id).filter(t => { const b = bookOf(t); return b && !readOf(b, read); });
     body = `<div class="mt">📌 선택 도서 · ${m.left}권 남음</div>${m.left <= 3 ? '<div class="ms warn">곧 떨어져요 — 책을 더 넣어 주세요</div>' : ""}<div class="mchips">${left.map(t => `<span>${esc(t)}</span>`).join("")}</div><div class="ma"><button class="linkbtn" data-board="on">독서판으로 바꾸기</button></div>`; }
   else body = `<div class="mt">🙂 자율</div><div class="ms">추천 15권에서 골라 주세요</div><div class="ma"><button class="linkbtn" data-board="on">독서판 시작하기</button></div>`;
   return `<div class="panel topcard"><div><h2>${esc(s["이름"])}</h2><div class="sub">초${esc(s["학년"])} · ${esc(LV(lv))} · ${esc(COURSE[course] || course + "코스")}</div></div><div class="modebox ${m.cls}">${body}</div></div>`;
@@ -683,7 +771,7 @@ function recommend(s){
   }
   // 원장님이 직접 넣은 책 (2026-12-10 이선유 → 2026-12-14 원장님: "독서판까진 아니어도 내가 고른 책을 넣고 싶어"):
   // 학생 화면 '원장님이 고른 책 넣기' 칸에서 넣고 뺌(공용 저장 pin:학생번호). 추천 목록 맨 위에 붙임. 이미 읽은 책은 저절로 빠짐
-  const pinned = pinTitles(id).map(t => books.find(b => norm(b["도서명"]) === norm(t))).filter(b => b && !readOf(b, read));
+  const pinned = pinTitles(id).map(t => bookOf(t)).filter(b => b && !readOf(b, read));
   const top = ordered.filter(b => !pinned.includes(b));
   const list = [...pinned, ...top.slice(0, 15)];
   const more = top.slice(0, BOARD_MAX12); // 1·2코스 독서판을 더 늘릴 때 이어서 넣을 책 (같은 순서)
@@ -709,7 +797,7 @@ function recView(s){
     <li>재독 점수만으로 난이도를 올리지 않습니다.</li></ul>
     <label class="row small" style="margin-top:8px;gap:6px;display:flex"><input type="checkbox" id="stable" ${R.stable?"checked":""}> 이 학생은 이해도가 안정적임 (1~4레벨 지표 없는 책 포함 · 기준 수치 미정이라 직접 표시)</label></div>`;
   return `<div class="stack">${boardBanner(s)}${filePanel(s)}
-  <div class="tablewrap"><table><thead><tr><th style="width:34px"></th><th>도서명</th><th>장르</th><th>테라피</th><th>구분</th><th class="r">평균 이해도</th>${R.exp?`<th class="r">이 학생 예상</th>`:""}<th class="r">쪽수</th><th>비고</th></tr></thead><tbody>
+  <div class="tablewrap"><table class="rect"><thead><tr><th style="width:34px"></th><th>도서명</th><th>장르</th><th>테라피</th><th>구분</th><th class="r">평균 이해도</th>${R.exp?`<th class="r">이 학생 예상</th>`:""}<th class="r">쪽수</th><th>비고</th></tr></thead><tbody>
   ${R.list.map((b,i)=>{ const on = sel ? sel.includes(b["도서명"]) : i < (num(R.lv)<=2?12:9); return `<tr><td><input type="checkbox" class="pick" data-t="${esc(b["도서명"])}" ${on?"checked":""}></td><td>${esc(b["도서명"])}${R.pinned&&R.pinned.includes(b)?` <span class="chip c-tbd">원장님이 넣은 책</span>`:""}${(o=>o.length?`<span class="ftag">📁 ${esc(o.join(", "))} 파일에 있음</span>`:"")(fileOthers(b["도서명"], id))}${fileOf(id).some(x=>norm(x.t)===norm(b["도서명"]))?`<span class="ftag" style="background:#e3f1e6;color:#23683a">📁 이 아이 파일에 있음</span>`:`<button class="fbtn" data-fin="${esc(b["도서명"])}">📁 넣었어요</button>`}</td><td>${R.weakG&&R.weakG.includes(b["장르"])?`<span class="chip c-warn">${esc(b["장르"])}</span>`:esc(b["장르"])}</td><td>${R.weak&&R.weak.includes(b["테라피 영역"])?`<span class="chip c-warn">${esc(b["테라피 영역"])}</span>`:esc(b["테라피 영역"])}</td><td>${esc(b["구분"])}${b["진로영역"]?" · "+esc(b["진로영역"]):""}</td><td class="r num">${num(b["평균 이해도"])?esc(b["평균 이해도"]):"<span class='chip c-tbd'>지표 없음</span>"}</td>${R.exp?`<td class="r num">${R.exp(b)??"—"}</td>`:""}<td class="r num">${b["쪽수(서점·1~3레벨)"]?esc(b["쪽수(서점·1~3레벨)"])+"쪽":"—"}</td><td class="small muted">${esc(b["비고"])}</td></tr>`; }).join("") || `<tr><td colspan="9" class="muted">조건에 맞는 책이 없습니다.</td></tr>`}
   </tbody></table></div>
   <p class="note">후보 ${R.cand}권 중 ${R.list.length}권. 체크한 책으로 ‘독서판 만들기’ 탭에서 독서판을 만듭니다. 15권이 안 될 때의 처리 방식은 아직 정하지 않았습니다.</p>
@@ -747,10 +835,12 @@ const BOARD_MAX12 = 20;
 // 원장님이 고른 책 (2026-12-14): 앱에서 직접 넣고 빼며 공용 저장(pin:학생번호)에 둠. 12/10 이선유 책도 그쪽으로 옮김
 const pinTitles = id => store.get("pin:" + id, []) || [];
 // 체험(2026-12-14): 학생마다 읽는 방식 — 독서판 명단 → 📚, 원장님이 넣은 책이 있으면 📌(안 읽은 권수), 둘 다 아니면 🙂 자율
-const modeOf = id => { id = String(id);
+let MODE = new Map(); // 그리기마다 새로 계산 (render 처음에 비움)
+const modeOf = id => { id = String(id); if (MODE.has(id)) return MODE.get(id); const m = modeOf0(id); MODE.set(id, m); return m; };
+const modeOf0 = id => {
   if (onBoard(id)) return { k: "board", t: "📚 독서판", cls: "m-board" };
   const p = pinTitles(id);
-  if (p.length) { const read = readSet(id); const left = p.map(t => books.find(b => norm(b["도서명"]) === norm(t))).filter(b => b && !readOf(b, read)).length;
+  if (p.length) { const read = readSet(id); const left = p.map(t => bookOf(t)).filter(b => b && !readOf(b, read)).length;
     return { k: "sel", left, t: left ? "📌 선택 " + left + "권 남음" : "📌 선택 다 읽음", cls: left <= 3 ? "m-low" : "m-sel" }; }
   return { k: "free", t: "🙂 자율", cls: "m-free" }; };
 const readOf = (b, read) => [norm(b["도서명"]), norm(b["같은 책 묶음(구판·개정판)"])].filter(Boolean).some(k => read.has(k));
@@ -768,7 +858,7 @@ function pinBox(s){
   const id = s["리드인 학생번호"], mine = pinTitles(id), read = readSet(id);
   return `<div class="panel"><h3 style="margin:0 0 4px">📌 원장님이 고른 책 넣기</h3>
     <p class="small muted" style="margin:0 0 8px">넣은 책은 아래 추천 목록 맨 위에 붙어요. 노트북·패드 어디서 봐도 같아요. 이미 읽은 책은 넣을 수 없고, 넣은 뒤에 읽으면 목록에서 저절로 빠져요.</p>
-    ${mine.length ? `<div class="row small" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${mine.map(t => { const b = books.find(x => norm(x["도서명"]) === norm(t)), r = b && readOf(b, read);
+    ${mine.length ? `<div class="row small" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${mine.map(t => { const b = bookOf(t), r = b && readOf(b, read);
       return `<span class="chip c-tbd" style="display:inline-flex;align-items:center;gap:4px">${esc(t)}${r ? " (읽음)" : !b ? " (목록에 없음)" : ""}<button class="btn small" data-pindel="${esc(t)}" aria-label="${esc(t)} 빼기" style="padding:0 6px;min-height:0">✕</button></span>`; }).join("")}</div>` : ""}
     <input type="text" id="pinq" value="${esc(pinQ)}" placeholder="넣을 책 이름 (두 글자 이상)" autocomplete="off" style="font-size:16px;padding:8px 10px;width:100%;max-width:440px">
     <div id="pinhits">${pinHits(id)}</div></div>`;
@@ -798,7 +888,7 @@ function histLoad(id){
   if (HIST[id] !== undefined) return;
   if (!BOARD_KEY) { HIST[id] = store.get("boardHist:" + id, []); return; }
   HIST[id] = null;
-  boardCall("boardHist", [String(id)]).then(h => { HIST[id] = h || []; render(); }).catch(e => { histErr[id] = e.message || String(e); HIST[id] = []; render(); });
+  boardCall("boardHist", [String(id)]).then(h => { HIST[id] = h || []; renderSoon(); }).catch(e => { histErr[id] = e.message || String(e); HIST[id] = []; renderSoon(); });
 }
 function histSave(s, rec){
   const id = String(s["리드인 학생번호"]), who = store.get("who", "") || "";
@@ -1062,7 +1152,7 @@ const SELC = D["선택도서남은"] || null; // 리드인 선택 도서 남은 
 let q = "", fLv = "", fC = "", fM = "";
 const fmOk = s => { if (!fM) return true; const m = modeOf(s["리드인 학생번호"]); return fM === "low" ? m.k === "sel" && m.left <= 3 : m.k === fM; };
 const fmBar = () => { const all = students.map(s => modeOf(s["리드인 학생번호"])); const n = k => k === "low" ? all.filter(m => m.k === "sel" && m.left <= 3).length : k ? all.filter(m => m.k === k).length : all.length;
-  return `<div class="fm">${[["","전체"],["board","📚 독서판"],["sel","📌 선택 도서"],["free","🙂 자율"],["low","🔴 선택 도서 곧 떨어짐"]].map(([k,l])=>`<button class="${fM===k?"on":""}" data-fm="${k}">${l} ${n(k)}</button>`).join("")}</div>`; };
+  return `<div class="fm">${[["","전체"],["board","📚 독서판"],["sel","📌 선택 도서"],["free","🙂 자율"],["low","🔴 선택 도서 곧 떨어짐"]].map(([k,l])=>`<button class="k-${k||"all"} ${fM===k?"on":""}" data-fm="${k}">${l} ${n(k)}</button>`).join("")}</div>`; };
 document.addEventListener("click", e => { const p = e.target.closest && e.target.closest("[data-flv],[data-fcs]"); if (!p) return; if (p.dataset.flv !== undefined) fLv = p.dataset.flv; else fC = p.dataset.fcs; render(); });
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-fm]"); if (!b) return; fM = b.dataset.fm; const n = document.getElementById("nlist"); if (n) n.innerHTML = nameList(); });
 const recentIds = () => store.get("recent", []);
@@ -1070,10 +1160,23 @@ function card(s, extra){
   const id = String(s["리드인 학생번호"]);
   return `<button class="ncard" data-open="${esc(id)}"><b>${esc(s["이름"])}</b><span>${esc(LV(s["레벨"]))}·${esc(s["코스"])}코스</span>${(m=>`<i class="m ${m.cls}">${m.t}</i>`)(modeOf(id))}${(n=>n?`<span class="fc">📁 파일 ${n}권</span>`:"")(fileOf(id).length)}${extra||""}</button>`;
 }
+// 디자인 B+C (2026-12-14): 전체 학생은 읽는 방식별 색 구역(독서판 초록 · 선택 도서 파랑 · 자율 회색)
+function zrow(s){
+  const id = String(s["리드인 학생번호"]), m = modeOf(id), nf = fileOf(id).length;
+  const right = m.k === "sel" ? `<i class="zs ${m.left <= 3 ? "warn" : ""}">${m.left ? m.left + "권 남음" : "다 읽음"}</i>` : "";
+  return `<button class="zrow" data-open="${esc(id)}"><span><b>${esc(s["이름"])}</b><span class="lv">${esc(LV(s["레벨"]))} · ${esc(s["코스"])}코스</span>${nf ? `<span class="fc">📁 파일 ${nf}권</span>` : ""}</span>${right}</button>`;
+}
+const ZONES = [["board", "📚 독서판", "z-board"], ["sel", "📌 선택 도서", "z-sel"], ["free", "🙂 자율", "z-free"]];
+function zones(list){
+  const z = (lab, cls, L) => `<div class="zone ${cls}"><h4>${lab}<span>${L.length}명</span></h4><div class="zbody">${L.map(zrow).join("") || '<div class="zempty">없어요</div>'}</div></div>`;
+  if (fM === "low") return `<div class="zones one">${z("🔴 선택 도서 곧 떨어짐", "z-low", list)}</div>`;
+  if (fM) { const Z = ZONES.find(x => x[0] === fM); return `<div class="zones one">${z(Z[1], Z[2], list)}</div>`; }
+  return `<div class="zones">${ZONES.map(([k, lab, cls]) => z(lab, cls, list.filter(s => modeOf(s["리드인 학생번호"]).k === k))).join("")}</div>`;
+}
 function nameList(){
   const list = students.filter(s => fmOk(s) && nameMatch(s["이름"], q) && (!fLv || String(s["레벨"])===fLv) && (!fC || String(s["코스"])===fC)).sort((a,b)=>a["이름"].localeCompare(b["이름"],"ko"));
   return `${fmBar()}<div class="row between small muted" style="margin:4px 0 8px"><span>${q||fLv||fC||fM?`찾은 학생 ${list.length}명`:`전체 ${list.length}명 · 가나다순`}</span></div>
-    <div class="ngrid">${list.map(s=>card(s)).join("") || `<p class="muted">‘${esc(q)}’에 맞는 학생이 없어요.</p>`}</div>`;
+    ${list.length ? zones(list) : `<p class="muted">‘${esc(q)}’에 맞는 학생이 없어요.</p>`}`;
 }
 function boardLeft(id){ histLoad(String(id)); const h = HIST[String(id)]; if (h == null) return { wait: true }; const last = h.length ? h[h.length - 1] : null; if (!last) return { none: true };
   const read = readSet(id); return { left: last.books.filter(b => !b.done && !read.has(norm(b.t))).length, ver: last.ver }; }
@@ -1084,9 +1187,12 @@ function needBox(){
   const sNeed = students.map(s => ({ s, m: modeOf(s["리드인 학생번호"]) })).filter(x => x.m.k === "sel" && x.m.left <= 3).sort((a, b) => a.m.left - b.m.left);
   const tag = (t, c) => `<em style="color:${c}">${t}</em>`;
   if (!bNeed.length && !sNeed.length) return "";
+  // 디자인 B (2026-12-14): 한 줄에 한 아이 + 해야 할 단추 하나. 누르면 그 아이 화면(독서판 탭 / 넣은 책·추천 탭)으로 감
+  const todo = (s, kind, st, go) => { const id = String(s["리드인 학생번호"]), nf = fileOf(id).length;
+    return `<button class="todo t-${kind}" data-open="${esc(id)}"><b>${esc(s["이름"])}</b><span class="lv">${esc(LV(s["레벨"]))} · ${esc(s["코스"])}코스</span><span class="st">${st}${nf ? ` <span class="fc">· 📁 파일 ${nf}권</span>` : ""}</span><span class="go">${go}</span></button>`; };
   return `<div class="panel need"><h3>📋 지금 준비해야 할 아이</h3>
-    ${bNeed.length ? `<div class="kicker" style="margin-top:10px">📚 새 독서판 만들 아이 (남은 책 3권 이하)</div><div class="ngrid">${bNeed.map(x => card(x.s, tag(x.r.left ? "남은 책 " + x.r.left + "권" : "다 읽음", "#b4361f"))).join("")}</div>` : ""}
-    ${sNeed.length ? `<div class="kicker" style="margin-top:10px">📌 책 넣어 줄 아이 (선택 도서 3권 이하)</div><div class="ngrid">${sNeed.map(x => card(x.s)).join("")}</div>` : ""}</div>`;
+    ${bNeed.length ? `<div class="sub2">📚 새 독서판 만들 아이</div>${bNeed.map(x => todo(x.s, "board", x.r.left ? `독서판 <em>${x.r.left}권 남음</em>` : "독서판 <em>다 읽음</em>", "📚 새 판 만들기")).join("")}` : ""}
+    ${sNeed.length ? `<div class="sub2">📌 책 넣어 줄 아이</div>${sNeed.map(x => todo(x.s, "sel", x.m.left ? `선택 도서 <em>${x.m.left}권 남음</em>` : "선택 도서 <em>다 읽음</em>", "📌 책 넣기")).join("")}` : ""}</div>`;
 }
 function homeBooks(){
   const rec = recentIds().map(id => students.find(s => String(s["리드인 학생번호"])===id)).filter(Boolean);
@@ -1186,7 +1292,9 @@ document.addEventListener("click", e => {
   else { view.home = t.dataset.hometab; render(); }
 }, true);
 
+let rsT = null; function renderSoon(){ if (rsT) return; rsT = setTimeout(() => { rsT = null; render(); }, 80); }
 function render(){
+  MODE = new Map(); if (rsT) { clearTimeout(rsT); rsT = null; }
   const s = view.sid ? students.find(x => x["리드인 학생번호"] === view.sid) : null;
   $("#app").innerHTML = header() + (sharedErr ? `<div class="panel" style="background:#fdecea;color:#b33;margin-bottom:10px">${esc(sharedErr)}</div>` : "") + (view.name==="student" && s ? studentView(s) : homeTabs());
   if (view.name !== "student" && (view.home||"books")==="books") { const i = document.getElementById("q"); if (i && !("ontouchstart" in window)) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
