@@ -201,6 +201,74 @@ details.more>summary::-webkit-details-marker,details.dirmore>summary::-webkit-de
 table{font-size:15px}th{font-size:13.5px;color:var(--ink-2)}th,td{padding:9px 10px}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);vertical-align:middle}input.pick{width:28px;height:28px}
 .rect th,.rect td{white-space:nowrap}.rect td:nth-child(2){white-space:normal;min-width:15em}.rect td:last-child{white-space:normal;min-width:5em}
+/* ===== 2026-12-14 진하게 (원장님: "b기능인데, 색상이나 디자인이 눈에 잘 안들어오는 느낌이 있어") — 흰 바탕 + 굵은 검정 이름 + 진한 상태 색 ===== */
+:root{--ink:#0f172a;--ink-2:#1f2937;--ink-3:#374151;--bg:#e9edf1;
+  --bd:#15803d;--sl:#1d4ed8;--fr:#374151;--low:#c62828}
+body{background:var(--bg);color:var(--ink)}
+h1{font-size:26px;font-weight:900}
+.top .meta{color:var(--ink-2);font-weight:600}
+.panel{border:1px solid #c3cad3}
+.tabs{border-bottom:2px solid #9aa3ad}
+.tabs button{font-weight:700;color:var(--ink-3)}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:900}
+/* 구역 띠: 준비해야 할 아이 = 빨강, 전체 학생 = 검정 */
+.need{border:0;padding:0 14px 14px;overflow:hidden;background:#fff}
+.need>h3{background:var(--low);color:#fff;font-size:23px;font-weight:900;padding:14px 18px;margin:0 -14px 4px}
+.need .sub2{font-size:17px;font-weight:900;color:var(--ink);margin:14px 0 2px}
+.allp{padding:0 16px 16px;overflow:hidden}
+.allp>h3{background:var(--ink-2);color:#fff;font-size:23px;font-weight:900;padding:14px 18px;margin:0 -16px 14px}
+/* 할 일 한 줄 */
+.todo{background:#fff!important;border:2px solid #cfd5dc;border-left:12px solid;min-height:74px;padding:12px 14px;margin-top:10px}
+.todo.t-sel{border-left-color:var(--sl)}.todo.t-board{border-left-color:var(--bd)}
+.todo b{font-size:25px;font-weight:900;color:var(--ink)}
+.todo .lv{font-size:16px;font-weight:600;color:var(--ink-2)}
+.todo .st{font-size:17px;font-weight:700;color:var(--ink-2)}
+.todo .st em{display:inline-block;background:var(--low);color:#fff!important;border-radius:8px;padding:2px 10px;margin-left:4px;font-weight:900}
+.todo .go{font-size:18px;font-weight:900;padding:13px 18px;border-radius:12px;box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.todo:hover{filter:none;border-color:#9aa3ad}
+/* 찾기·거르기 */
+#q{border:2px solid #6b7280}
+.flab{font-weight:900;color:var(--ink)}
+.pill{border:2px solid #9aa3ad;font-weight:700;color:var(--ink)}
+.pill.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:900}
+.fm button{font-weight:800;color:var(--ink)}
+.fm button.k-all.on{background:var(--ink);border-color:var(--ink)!important;color:#fff}
+.fm button.k-board{border-color:var(--bd)!important;color:var(--bd)}.fm button.k-board.on{background:var(--bd);color:#fff}
+.fm button.k-sel{border-color:var(--sl)!important;color:var(--sl)}.fm button.k-sel.on{background:var(--sl);color:#fff}
+.fm button.k-free{border-color:var(--fr)!important;color:var(--fr)}.fm button.k-free.on{background:var(--fr);color:#fff}
+.fm button.k-low{border-color:var(--low)!important;color:var(--low)}.fm button.k-low.on{background:var(--low);color:#fff}
+/* 색 구역: 흰 바탕 + 진한 테두리·머리띠 */
+.zone{background:#fff!important;border:3px solid}
+.z-board{border-color:var(--bd)}.z-sel{border-color:var(--sl)}.z-free{border-color:var(--fr)}.z-low{border-color:var(--low)}
+.z-board h4{background:var(--bd)}.z-sel h4{background:var(--sl)}.z-free h4{background:var(--fr)}.z-low h4{background:var(--low)}
+.zone h4{font-size:21px;font-weight:900;padding:12px 14px}
+.zone h4 span{background:#fff;color:var(--ink);border-radius:20px;padding:1px 11px;font-weight:900;opacity:1}
+.zbody{gap:0 8px;padding:2px 6px 6px}
+.zrow{border:0;border-bottom:1px solid #e3e7ec;border-radius:0;min-height:62px;padding:8px 8px}
+.zrow b{font-size:21px;font-weight:900;color:var(--ink)}
+.zrow .lv{font-size:15px;font-weight:600;color:var(--ink-2)}
+.zrow .zs{background:var(--sl);color:#fff;border-radius:8px;padding:3px 9px;font-weight:900;font-size:15px}
+.zrow .zs.warn{background:var(--low);color:#fff}
+.zrow:hover{background:#f3f5f7;border-color:#e3e7ec}
+/* 학생 화면 */
+.topcard h2{font-size:40px;font-weight:900;color:var(--ink)}
+.topcard .sub{font-size:18px;font-weight:600;color:var(--ink-2)}
+.modebox{background:#fff!important;border:3px solid;padding:0 0 14px;overflow:hidden;gap:0;justify-content:flex-start}
+.modebox.m-board{border-color:var(--bd)}.modebox.m-sel{border-color:var(--sl)}.modebox.m-low{border-color:var(--low)}.modebox.m-free{border-color:var(--fr)}
+.modebox .mt{color:#fff;padding:12px 16px;font-size:25px;font-weight:900}
+.m-board .mt{background:var(--bd)}.m-sel .mt{background:var(--sl)}.m-low .mt{background:var(--low)}.m-free .mt{background:var(--fr)}
+.modebox .ms,.modebox .mchips,.modebox .ma{margin:12px 16px 0}
+.modebox .ms{font-weight:700;color:var(--ink)}.modebox .ms.warn{color:var(--low);font-weight:900}
+.mchips span{border:2px solid #c3cad3;font-weight:600;color:var(--ink)}
+.modebox .linkbtn{color:var(--ink-2)}
+details.more>summary,details.dirmore>summary{color:var(--ink);font-weight:800}
+.fpanel{border:3px solid var(--sl);background:#fff;padding:0 16px 12px;overflow:hidden}
+.fpanel h3{background:var(--sl);color:#fff;margin:0 -16px 10px;padding:12px 16px;font-size:21px;font-weight:900}
+.frow b{font-weight:900}
+.fbtn{background:#fff;border:2px solid var(--sl);color:var(--sl);font-weight:800}
+.fbtn.out{border-color:var(--low);color:var(--low)}
+th{background:#e3e7ec;color:var(--ink);font-weight:800}
+.rect td:nth-child(2){font-size:16.5px;font-weight:700;color:var(--ink)}
 /* board */
 .boardctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:700px){.boardctl{grid-template-columns:minmax(0,1fr)}}
@@ -1200,7 +1268,7 @@ function homeBooks(){
   const pills = (lab, key, cur, opts) => `<div class="frow2"><span class="flab">${lab}</span>${[["","전체"], ...opts].map(([v,l]) => `<button class="pill ${cur===v?"on":""}" data-${key}="${v}">${l}</button>`).join("")}</div>`;
   return `<div class="stack">
   ${needBox()}
-  <div class="panel"><h3 style="margin:0 0 10px">전체 학생</h3>
+  <div class="panel allp"><h3>전체 학생</h3>
     <input type="text" id="q" value="${esc(q)}" placeholder="🔍 학생 이름 검색 (초성도 돼요: ㅈㅇㅊ)" autocomplete="off" style="font-size:18px;padding:12px 14px;width:100%">
     ${rec.length?`<div class="row small" style="gap:6px;margin-top:8px"><span class="muted">⏱ 최근 본 학생</span>${rec.map(s=>`<button class="btn small" data-open="${esc(s["리드인 학생번호"])}">${esc(s["이름"])}</button>`).join("")}</div>`:""}
     <div style="margin-top:12px">${pills("레벨", "flv", fLv, lvs.map(v => [v, LV(v)]))}${pills("코스", "fcs", fC, cs.map(v => [v, v + "코스"]))}</div>
