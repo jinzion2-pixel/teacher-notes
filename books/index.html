@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 판: 2026-12-14 독서판 안내 문구(선택 도서 안 넣음) -->
+<!-- 판: 2026-12-14 한눈에 보이는 디자인 · 읽는 방식 · 준비해야 할 아이 · 파일에 넣은 책 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -90,10 +90,206 @@ td.r,th.r{text-align:right}
 .ncard{font:inherit;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:62px}
 .ncard:hover{border-color:var(--accent);background:var(--accent-soft)}
 .ncard b{font-family:var(--head);font-size:16px}.ncard span{font-size:12px;color:var(--ink-3)}
-.ncard i{font-style:normal;font-size:11.5px;color:var(--good)}.ncard em{font-style:normal;font-size:12px;color:#b4361f;font-weight:700}
+.ncard i{font-style:normal;font-size:11.5px;color:var(--good)}
+.ncard i.m{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:9px;font-size:12px;font-weight:600;width:max-content}
+.m-board{background:#e3f1e6;color:#23683a!important}.m-sel{background:#e6eefb;color:#2950a0!important}.m-low{background:#fde5e1;color:#b4361f!important}.m-free{background:#f1efe9;color:#6b665c!important}
+.fm{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.fm button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:4px 11px;cursor:pointer}.fm button.on{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.modeband{border-radius:10px;padding:10px 14px;font-size:15px;border:1px solid transparent}.modeband b{font-size:16px}
+.topcard{display:grid;grid-template-columns:minmax(160px,1fr) 2fr;gap:16px;align-items:stretch}
+.topcard h2{font-size:28px;margin:0}.topcard .sub{font-size:15px;color:var(--ink-3);margin-top:6px}
+.modebox{border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.modebox .mt{font-size:22px;font-weight:700}.modebox .ms{font-size:15px}.modebox .ms.warn{color:#b4361f;font-weight:700}
+.modebox .ma{font-size:13px;color:var(--ink-3)}.modebox .linkbtn{font-size:13px}
+.mchips{display:flex;flex-wrap:wrap;gap:5px}.mchips span{background:#fff;border:1px solid #c9d6ef;border-radius:8px;padding:2px 8px;font-size:13px}
+details.more{border:1px solid var(--line);border-radius:12px;background:var(--surface)}details.more>summary{cursor:pointer;padding:10px 14px;font-size:14px;color:var(--ink-3)}details.more>.panel{border:0;margin:0}
+@media (max-width:700px){.topcard{grid-template-columns:1fr}}
+.fbtn{font:inherit;font-size:12.5px;border:1px solid #9bb7e6;background:#eef3fc;color:#2950a0;border-radius:8px;padding:2px 8px;cursor:pointer;margin-left:6px;white-space:nowrap}
+.fbtn.out{border-color:#e0b4ab;background:#fff;color:#b4361f}.ftag{display:inline-block;margin-left:6px;font-size:12px;color:#8a5a00;background:#fff3d6;border-radius:8px;padding:1px 7px}
+.fpanel{border:2px solid #9bb7e6;background:#f5f8fe}.fpanel h3{margin:0 0 6px}.frow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #d5def0;font-size:15px}.frow:first-of-type{border-top:0}.frow .meta{font-size:12.5px;color:var(--ink-3)}
+details.dirmore{border:1px solid var(--line);border-radius:12px;background:var(--surface)}details.dirmore>summary{cursor:pointer;padding:10px 14px;font-size:14px;color:var(--ink-3)}details.dirmore .direction{margin:0 10px 10px}
+.need h3{margin:0 0 4px}.need .ngrid{margin-top:6px}.ncard .fc{font-size:11.5px;color:#8a5a00}
+.frow2{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}.flab{font-weight:700;font-size:14px;min-width:38px;color:var(--ink)}
+.pill{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:6px 13px;cursor:pointer;min-height:36px}.pill.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.fm button{font-size:15px!important;padding:6px 13px!important;min-height:36px}
+.trialbar{position:sticky;top:0;z-index:50;background:#fff4d6;border-bottom:1px solid #f0d58a;padding:6px 12px;font-size:13px;text-align:center}.ncard em{font-style:normal;font-size:12px;color:#b4361f;font-weight:700}
 .lowp{border-left:5px solid #d9534f}
 .hometabs button{font-size:16px;padding:10px 18px}
 .trialbar{background:#fff4d6;border:1px solid #f0d58a;color:#7a5a00;border-radius:8px;padding:6px 12px;font-size:13px;margin-top:10px}
+/* ===== 2026-12-14 디자인 (원장님 고름: B 할 일 목록 + C 색 구역) — 색 = 읽는 방식 ===== */
+:root{--ink-2:#34424f;--ink-3:#52616f;--line:#c6cfd8;
+  --bd:#1d6b3c;--bd-z:#e2f2e6;--bd-l:#a6d3b2;
+  --sl:#1f4fa8;--sl-z:#e3ebfb;--sl-l:#aec3ee;
+  --fr:#4b5563;--fr-z:#eceff2;--fr-l:#c9cfd6;
+  --low:#c0362c;--low-z:#fde7e3}
+body{font-size:16px}
+.small{font-size:14.5px}.tiny{font-size:13px}.note{font-size:14px;color:var(--ink-3)}.muted{color:var(--ink-2)}
+h1{font-size:24px}h2{font-size:22px}h3{font-size:18px}
+.top .meta{font-size:14px;color:var(--ink-2)}
+.panel{border-radius:14px;padding:18px}
+.btn{font-size:15.5px;min-height:44px;padding:8px 15px;border-radius:10px}.btn.small{font-size:14.5px;min-height:40px;padding:6px 12px}
+.btn.primary{font-weight:700}
+.chip{font-size:13px;padding:3px 9px}
+.tabs{gap:2px;border-bottom:2px solid var(--line);overflow-y:hidden}
+.tabs button{font-size:17px;min-height:50px;padding:10px 16px;color:var(--ink-2);border-bottom-width:4px}
+.hometabs button{font-size:18px}
+.tabs button.on{color:var(--accent)}
+.kicker{font-size:13.5px;color:var(--ink-2)}
+/* 첫 화면: 지금 준비해야 할 아이 (할 일 목록) */
+.need{border:2px solid var(--low);background:#fff}
+.need>h3{font-size:22px;margin:0 0 2px}
+.need .sub2{font-size:16px;font-weight:800;color:var(--ink-2);margin:14px 0 2px}
+.todo{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;width:100%;font:inherit;color:var(--ink);text-align:left;border:0;border-left:8px solid;border-radius:12px;padding:12px 14px;margin-top:8px;cursor:pointer;min-height:64px}
+.todo.t-sel{background:var(--sl-z);border-left-color:var(--sl)}.todo.t-board{background:var(--bd-z);border-left-color:var(--bd)}
+.todo b{font-family:var(--head);font-size:22px;min-width:4.4em}
+.todo .lv{font-size:15px;color:var(--ink-2);min-width:7.5em}
+.todo .st{flex:1;font-size:17px;min-width:9em}.todo .st em{font-style:normal;font-weight:800;color:var(--low)}
+.todo .fc{font-size:14px;color:#7a4d00}
+.todo .go{flex:none;font-weight:800;font-size:16px;color:#fff;border-radius:10px;padding:10px 16px;white-space:nowrap}
+.t-sel .go{background:var(--sl)}.t-board .go{background:var(--bd)}
+.todo:hover{filter:brightness(.97)}.todo:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* 전체 학생 */
+#q{border:2px solid var(--line);border-radius:12px;font-size:19px!important;padding:13px 16px!important}#q:focus{border-color:var(--accent);outline:0}
+.flab{font-size:15px;min-width:44px;color:var(--ink-2)}
+.pill{font-size:16px;min-height:44px;padding:8px 16px;border-width:2px;border-radius:22px}
+.fm{gap:8px;margin:12px 0 4px}
+.fm button{font-size:16px!important;min-height:46px;padding:8px 15px!important;border-width:2px!important;border-radius:23px!important;font-weight:600}
+.fm button.on{color:#fff;font-weight:800;border-color:var(--accent);background:var(--accent)}
+.fm button.k-board{border-color:var(--bd-l)}.fm button.k-board.on{background:var(--bd);border-color:var(--bd)}
+.fm button.k-sel{border-color:var(--sl-l)}.fm button.k-sel.on{background:var(--sl);border-color:var(--sl)}
+.fm button.k-free{border-color:var(--fr-l)}.fm button.k-free.on{background:var(--fr);border-color:var(--fr)}
+.fm button.k-low{border-color:#f0b7ad;color:var(--low)}.fm button.k-low.on{background:var(--low);border-color:var(--low);color:#fff}
+.zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.zones.one{grid-template-columns:minmax(0,1fr)}
+@media(max-width:640px){.zones{grid-template-columns:minmax(0,1fr)}}
+.zone{border-radius:14px;overflow:hidden}
+.zone h4{margin:0;padding:11px 14px;font-family:var(--head);font-size:19px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.zone h4 span{font-size:16px;font-weight:700;opacity:.95}
+.zbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:7px;padding:9px}
+.z-board{background:var(--bd-z)}.z-board h4{background:var(--bd)}
+.z-sel{background:var(--sl-z)}.z-sel h4{background:var(--sl)}
+.z-free{background:var(--fr-z)}.z-free h4{background:var(--fr)}
+.z-low{background:var(--low-z)}.z-low h4{background:var(--low)}
+.zrow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;font:inherit;color:var(--ink);text-align:left;background:#fff;border:1px solid transparent;border-radius:10px;padding:8px 12px;min-height:58px;cursor:pointer}
+.zrow b{display:block;font-family:var(--head);font-size:19px;line-height:1.25}
+.zrow .lv{display:block;font-size:14px;color:var(--ink-2)}
+.zrow .zs{flex:none;font-style:normal;font-size:14.5px;font-weight:700;color:var(--sl);text-align:right;line-height:1.3}
+.zrow .zs.warn{color:var(--low);font-weight:800}
+.zrow .fc{display:block;font-size:13px;color:#7a4d00;font-weight:600}
+.zrow:hover{border-color:var(--accent)}.zrow:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.zempty{padding:6px 4px;font-size:14.5px;color:var(--ink-2)}
+/* 학생 화면 */
+.topcard{padding:20px}
+.topcard h2{font-size:36px}.topcard .sub{font-size:17px;color:var(--ink-2)}
+.modebox{border-left:10px solid;border-radius:14px;padding:16px 18px}
+.modebox.m-board{background:var(--bd-z);border-left-color:var(--bd);color:var(--bd)!important}
+.modebox.m-sel{background:var(--sl-z);border-left-color:var(--sl);color:var(--sl)!important}
+.modebox.m-low{background:var(--low-z);border-left-color:var(--low);color:var(--low)!important}
+.modebox.m-free{background:var(--fr-z);border-left-color:var(--fr);color:var(--fr)!important}
+.modebox .mt{font-size:26px;font-weight:800}
+.modebox .ms{font-size:17px;color:var(--ink)}.modebox .ms.warn{color:var(--low);font-weight:800}
+.modebox .ma{font-size:14px;color:var(--ink-2)}.modebox .linkbtn{font-size:15px;min-height:40px;color:var(--ink-2)}
+.mchips{gap:6px}.mchips span{font-size:15px;padding:4px 10px;color:var(--ink);border-color:var(--sl-l)}
+details.more>summary,details.dirmore>summary{font-size:16px;font-weight:600;color:var(--ink-2);min-height:50px;display:flex;align-items:center;gap:6px;padding:10px 16px}
+details.more>summary::before,details.dirmore>summary::before{content:"▸";font-size:18px;color:var(--accent)}
+details[open].more>summary::before,details[open].dirmore>summary::before{content:"▾"}
+details.more>summary::-webkit-details-marker,details.dirmore>summary::-webkit-details-marker{display:none}
+.fpanel{border:2px solid var(--sl);background:var(--sl-z)}.fpanel h3{font-size:20px;margin:0 0 8px}
+.frow{font-size:17px;padding:10px 0;border-top-color:var(--sl-l)}.frow .meta{font-size:13.5px;color:var(--ink-2)}
+.fbtn{font-size:15px;font-weight:700;min-height:40px;padding:6px 12px;border-radius:10px;border-width:2px;margin:3px 0 3px 8px}
+.ftag{font-size:13.5px;padding:3px 9px;color:#7a4d00;margin:3px 0 3px 8px}
+table{font-size:15px}th{font-size:13.5px;color:var(--ink-2)}th,td{padding:9px 10px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);vertical-align:middle}input.pick{width:28px;height:28px}
+.rect th,.rect td{white-space:nowrap}.rect td:nth-child(2){white-space:normal;min-width:15em}.rect td:last-child{white-space:normal;min-width:5em}
+/* ===== 2026-12-14 진하게 (원장님: "b기능인데, 색상이나 디자인이 눈에 잘 안들어오는 느낌이 있어") — 흰 바탕 + 굵은 검정 이름 + 진한 상태 색 ===== */
+:root{--ink:#0f172a;--ink-2:#1f2937;--ink-3:#374151;--bg:#e9edf1;
+  --bd:#15803d;--sl:#1d4ed8;--fr:#374151;--low:#c62828}
+body{background:var(--bg);color:var(--ink)}
+h1{font-size:26px;font-weight:900}
+.top .meta{color:var(--ink-2);font-weight:600}
+.panel{border:1px solid #c3cad3}
+.tabs{border-bottom:2px solid #9aa3ad}
+.tabs button{font-weight:700;color:var(--ink-3)}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:900}
+/* 구역 띠: 준비해야 할 아이 = 빨강, 전체 학생 = 검정 */
+.need{border:0;padding:0 14px 14px;overflow:hidden;background:#fff}
+.need>h3{background:var(--low);color:#fff;font-size:23px;font-weight:900;padding:14px 18px;margin:0 -14px 4px}
+.need .sub2{font-size:17px;font-weight:900;color:var(--ink);margin:14px 0 2px}
+.allp{padding:0 16px 16px;overflow:hidden}
+.allp>h3{background:var(--ink-2);color:#fff;font-size:23px;font-weight:900;padding:14px 18px;margin:0 -16px 14px}
+/* 할 일 한 줄 */
+.todo{background:#fff!important;border:2px solid #cfd5dc;border-left:12px solid;min-height:74px;padding:12px 14px;margin-top:10px}
+.todo.t-sel{border-left-color:var(--sl)}.todo.t-board{border-left-color:var(--bd)}
+.todo b{font-size:25px;font-weight:900;color:var(--ink)}
+.todo .lv{font-size:16px;font-weight:600;color:var(--ink-2)}
+.todo .st{font-size:17px;font-weight:700;color:var(--ink-2)}
+.todo .st em{display:inline-block;background:var(--low);color:#fff!important;border-radius:8px;padding:2px 10px;margin-left:4px;font-weight:900}
+.todo .go{font-size:18px;font-weight:900;padding:13px 18px;border-radius:12px;box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.todo:hover{filter:none;border-color:#9aa3ad}
+/* 찾기·거르기 */
+#q{border:2px solid #6b7280}
+.flab{font-weight:900;color:var(--ink)}
+.pill{border:2px solid #9aa3ad;font-weight:700;color:var(--ink)}
+.pill.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:900}
+.fm button{font-weight:800;color:var(--ink)}
+.fm button.k-all.on{background:var(--ink);border-color:var(--ink)!important;color:#fff}
+.fm button.k-board{border-color:var(--bd)!important;color:var(--bd)}.fm button.k-board.on{background:var(--bd);color:#fff}
+.fm button.k-sel{border-color:var(--sl)!important;color:var(--sl)}.fm button.k-sel.on{background:var(--sl);color:#fff}
+.fm button.k-free{border-color:var(--fr)!important;color:var(--fr)}.fm button.k-free.on{background:var(--fr);color:#fff}
+.fm button.k-low{border-color:var(--low)!important;color:var(--low)}.fm button.k-low.on{background:var(--low);color:#fff}
+/* 색 구역: 흰 바탕 + 진한 테두리·머리띠 */
+.zone{background:#fff!important;border:3px solid}
+.z-board{border-color:var(--bd)}.z-sel{border-color:var(--sl)}.z-free{border-color:var(--fr)}.z-low{border-color:var(--low)}
+.z-board h4{background:var(--bd)}.z-sel h4{background:var(--sl)}.z-free h4{background:var(--fr)}.z-low h4{background:var(--low)}
+.zone h4{font-size:21px;font-weight:900;padding:12px 14px}
+.zone h4 span{background:#fff;color:var(--ink);border-radius:20px;padding:1px 11px;font-weight:900;opacity:1}
+.zbody{gap:0 8px;padding:2px 6px 6px}
+.zrow{border:0;border-bottom:1px solid #e3e7ec;border-radius:0;min-height:62px;padding:8px 8px}
+.zrow b{font-size:21px;font-weight:900;color:var(--ink)}
+.zrow .lv{font-size:15px;font-weight:600;color:var(--ink-2)}
+.zrow .zs{background:var(--sl);color:#fff;border-radius:8px;padding:3px 9px;font-weight:900;font-size:15px}
+.zrow .zs.warn{background:var(--low);color:#fff}
+.zrow:hover{background:#f3f5f7;border-color:#e3e7ec}
+/* 학생 화면 */
+.topcard h2{font-size:40px;font-weight:900;color:var(--ink)}
+.topcard .sub{font-size:18px;font-weight:600;color:var(--ink-2)}
+.modebox{background:#fff!important;border:3px solid;padding:0 0 14px;overflow:hidden;gap:0;justify-content:flex-start}
+.modebox.m-board{border-color:var(--bd)}.modebox.m-sel{border-color:var(--sl)}.modebox.m-low{border-color:var(--low)}.modebox.m-free{border-color:var(--fr)}
+.modebox .mt{color:#fff;padding:12px 16px;font-size:25px;font-weight:900}
+.m-board .mt{background:var(--bd)}.m-sel .mt{background:var(--sl)}.m-low .mt{background:var(--low)}.m-free .mt{background:var(--fr)}
+.modebox .ms,.modebox .mchips,.modebox .ma{margin:12px 16px 0}
+.modebox .ms{font-weight:700;color:var(--ink)}.modebox .ms.warn{color:var(--low);font-weight:900}
+.mchips span{border:2px solid #c3cad3;font-weight:600;color:var(--ink)}
+.modebox .linkbtn{color:var(--ink-2)}
+details.more>summary,details.dirmore>summary{color:var(--ink);font-weight:800}
+.fpanel{border:3px solid var(--sl);background:#fff;padding:0 16px 12px;overflow:hidden}
+.fpanel h3{background:var(--sl);color:#fff;margin:0 -16px 10px;padding:12px 16px;font-size:21px;font-weight:900}
+.frow b{font-weight:900}
+.fbtn{background:#fff;border:2px solid var(--sl);color:var(--sl);font-weight:800}
+.fbtn.out{border-color:var(--low);color:var(--low)}
+th{background:#e3e7ec;color:var(--ink);font-weight:800}
+.rect td:nth-child(2){font-size:16.5px;font-weight:700;color:var(--ink)}
+/* ===== 2026-12-14 세련되게 B: 먹색 + 은은한 진색 (색은 상태에만) — 원장님: "색상은 조금 더 세련되게" ===== */
+:root{--ink:#22262d;--ink-2:#353a43;--ink-3:#525863;--bg:#f2f1ee;
+  --bd:#3f6e58;--sl:#3d5a8a;--fr:#5b616b;--low:#a8433a}
+.need{border-top:6px solid var(--low)}
+.need>h3{background:#fff;color:var(--low);border-bottom:1px solid #e4e2dd}
+.allp>h3{background:#fff;color:var(--ink);border-bottom:1px solid #e4e2dd;border-top:6px solid var(--ink)}
+.todo{border:1px solid #e0ddd6;border-left:8px solid;box-shadow:0 1px 2px rgba(34,38,45,.06)}
+.todo b{font-weight:800}
+.todo .go{box-shadow:none;border-radius:999px;padding:12px 20px}
+.todo .st em{border-radius:999px;padding:2px 12px}
+.zone{border:1px solid #dcd9d2}
+.zone h4{background:#fff!important;color:var(--ink);border-bottom:4px solid}
+.z-board h4{border-color:var(--bd);color:var(--bd)}.z-sel h4{border-color:var(--sl);color:var(--sl)}.z-free h4{border-color:var(--fr);color:var(--fr)}.z-low h4{border-color:var(--low);color:var(--low)}
+.zone h4 span{background:var(--bg)}
+.zrow b{font-weight:800}
+.zrow .zs{border-radius:999px;padding:3px 11px}
+.pill.on,.fm button.k-all.on{background:var(--ink);border-color:var(--ink)!important}
+.modebox{border-width:1px;border-color:#dcd9d2!important;border-top:6px solid}
+.modebox.m-board{border-top-color:var(--bd)!important}.modebox.m-sel{border-top-color:var(--sl)!important}.modebox.m-low{border-top-color:var(--low)!important}.modebox.m-free{border-top-color:var(--fr)!important}
+.modebox .mt{background:#fff!important}.m-board .mt{color:var(--bd)}.m-sel .mt{color:var(--sl)}.m-low .mt{color:var(--low)}.m-free .mt{color:var(--fr)}
+.fpanel{border:1px solid #dcd9d2;border-top:6px solid var(--sl)}.fpanel h3{background:#fff;color:var(--sl)}
+.topcard h2{font-weight:800}
 /* board */
 .boardctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:700px){.boardctl{grid-template-columns:minmax(0,1fr)}}
@@ -244,15 +440,16 @@ const LV = v => String(v) === "0" ? "기초" : v + "레벨";
 const num = v => { const n = parseFloat(String(v).replace(/[,%]/g, "")); return isNaN(n) ? null : n; };
 // 공용 설정 (2026-12-07 원장님: "어디서 보든 똑같게"): 그룹 직접 지정·이해도 안정·추천 체크·권수·독서판 목표/응원 문구·월말 리포트 글은
 // 구글 시트 '앱설정' 탭에 저장해서 노트북 파일 앱·인터넷판·다른 기기가 같은 값을 봄 (바뀐 기록은 '앱설정기록' 탭). 열쇠가 없는 화면만 이 기기에 저장.
-const SHARED_RE = /^(group|stable|sel|cnt|goal|cheer|report|rtalk|rtrain|pin):/;
+const SHARED_RE = /^(group|stable|sel|cnt|goal|cheer|report|rtalk|rtrain|pin|file):/; // file: 학생 파일에 넣은 책 (2026-12-14)
 let SHARED = null, sharedOn = false, sharedErr = "";
-const sharedPend = {}; let sharedTimer = null;
+const sharedPend = {}, sharedEarly = {}; let sharedTimer = null; // sharedEarly: 공용 설정을 받아 오기 전에 바꾼 값 (받아 온 뒤 공용으로 올림, 2026-12-14)
 function sharedFlush(){ sharedTimer = null; const ent = Object.entries(sharedPend); if (!ent.length) return; ent.forEach(([k]) => delete sharedPend[k]);
   boardCall("settingsSet", [ent, store.get("who", "") || ""]).catch(e => { sharedErr = "선생님이 고른 내용을 공용으로 저장하지 못했어요: " + (e.message || e); ent.forEach(([k,v]) => { if (!(k in sharedPend)) sharedPend[k] = v; }); render(); }); }
 const store = { get(k, d){ if (sharedOn && SHARED && SHARED_RE.test(k)) return k in SHARED ? SHARED[k] : d;
                   try { const v = localStorage.getItem("bookapp:" + k); return v ? JSON.parse(v) : d; } catch { return d; } },
                 set(k, v){ try { if (v === null || v === undefined) localStorage.removeItem("bookapp:" + k); else localStorage.setItem("bookapp:" + k, JSON.stringify(v)); } catch {}
-                  if (sharedOn && SHARED && SHARED_RE.test(k)) { if (v === null || v === undefined) delete SHARED[k]; else SHARED[k] = v; sharedPend[k] = v ?? null; clearTimeout(sharedTimer); sharedTimer = setTimeout(sharedFlush, 1200); } },
+                  if (sharedOn && SHARED && SHARED_RE.test(k)) { if (v === null || v === undefined) delete SHARED[k]; else SHARED[k] = v; sharedPend[k] = v ?? null; clearTimeout(sharedTimer); sharedTimer = setTimeout(sharedFlush, 1200); }
+                  else if (sharedOn && !SHARED && SHARED_RE.test(k)) sharedEarly[k] = v ?? null; },
                 del(k){ store.set(k, null); } };
 window.addEventListener("beforeunload", () => { if (Object.keys(sharedPend).length) sharedFlush(); });
 const tbl = rows => { const h = rows[0]; return rows.slice(1).map(r => Object.fromEntries(h.map((k, i) => [k, r[i] ?? ""]))); };
@@ -272,6 +469,9 @@ const diag = tbl(D["진단기록"]);
 const recent = tbl(D["최근10권"]);
 const books = tbl(D["전체도서목록"]);
 const norm = s => String(s || "").replace(/^\[(구판|개정)\]/, "").replace(/\(.*?\)/g, "").replace(/\[.*?\]/g, "").replace(/[\s·,.!?~'"\-:_]/g, "").toLowerCase();
+// 속도(2026-12-14): 책 이름으로 찾기 — 전체 도서를 매번 훑지 않고 처음 한 번 만든 목록에서 찾음 (같은 이름이면 앞의 책, 전과 같음)
+const BOOKN = new Map(); for (const b of books) { const k = norm(b["도서명"]); if (!BOOKN.has(k)) BOOKN.set(k, b); }
+const bookOf = t => BOOKN.get(norm(t));
 
 const byStu = {}; for (const d of diag) (byStu[d["리드인 학생번호"]] ||= []).push(d);
 const recByStu = {}; for (const r of recent) (recByStu[r["리드인 학생번호"]] ||= []).push(r);
@@ -386,6 +586,8 @@ const boardCall = (fn, args) => { const read = !!BOARD_READ[fn];
 if (BOARD_KEY) { sharedOn = true;
   boardCall("settingsGet", []).then(o => {
     SHARED = o || {};
+    for (const [k, v] of Object.entries(sharedEarly)) { if (v === null) delete SHARED[k]; else SHARED[k] = v; sharedPend[k] = v; delete sharedEarly[k]; }
+    if (Object.keys(sharedPend).length) { clearTimeout(sharedTimer); sharedTimer = setTimeout(sharedFlush, 1200); }
     // 이 기기에만 있던 값은 처음 한 번 공용으로 올림 (공용에 이미 있으면 공용 값이 우선)
     try { if (!localStorage.getItem("bookapp:sharedMoved")) { const up = [];
       for (let i = 0; i < localStorage.length; i++) { const lk = localStorage.key(i); if (!lk.startsWith("bookapp:")) continue; const k = lk.slice(8);
@@ -421,12 +623,36 @@ window.addEventListener("message", e => {
   if (e.data.ok) { try { sessionStorage.setItem("bookapp:back", JSON.stringify(view)); } catch {} location.reload(); }
   else { alert("갱신하지 못했어요.\n" + e.data.error); render(); }
 });
+// 2026-12-14 원장님: 책장 학생 파일에 넣은 책 — 공용 저장 file:학생번호 (모든 기기에서 같게). 아이가 리드인에서 진단하면 목록에서 저절로 빠짐
+const fileRaw = id => { const v = store.get("file:" + id, []); return Array.isArray(v) ? v : []; };
+const fileOf = id => { id = String(id); const read = readSet(id); return fileRaw(id).filter(x => { const b = bookOf(x.t); return !(b ? readOf(b, read) : read.has(norm(x.t))); }); };
+let FILEIDX = null; // 그리기마다 한 번만 만듦 (render 처음에 비움): 책 이름 → 그 책이 파일에 있는 아이들
+const fileOthers = (t, id) => { if (!FILEIDX) { FILEIDX = new Map(); for (const s of students) { const sid = String(s["리드인 학생번호"]); for (const x of fileOf(sid)) { const k = norm(x.t); if (!FILEIDX.has(k)) FILEIDX.set(k, []); FILEIDX.get(k).push([sid, s["이름"]]); } } }
+  return (FILEIDX.get(norm(t)) || []).filter(o => o[0] !== String(id)).map(o => o[1]); };
+const todayMD = () => { const d = new Date(); return (d.getMonth() + 1) + "/" + d.getDate(); };
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-fin],[data-fout]"); if (!a) return; e.preventDefault();
+  const id = String(view.sid), L = fileRaw(id).slice();
+  if (a.dataset.fin) { if (!L.some(x => x.t === a.dataset.fin)) L.push({ t: a.dataset.fin, at: todayMD(), who: store.get("who", "") || "선생님" }); }
+  else { const i = L.findIndex(x => x.t === a.dataset.fout); if (i >= 0 && confirm("‘" + a.dataset.fout + "’을(를) 파일에서 뺐나요?")) L.splice(i, 1); else return; }
+  store.set("file:" + id, L.length ? L : null); render(); });
+function filePanel(s){ const id = String(s["리드인 학생번호"]), L = fileOf(id);
+  return `<div class="panel fpanel"><h3>📁 지금 파일에 있는 책 ${L.length ? L.length + "권" : ""}</h3>${L.length ? L.map(x => `<div class="frow"><b>${esc(x.t)}</b><span class="meta">${esc(x.at)} · ${esc(x.who)}</span><span style="flex:1"></span><button class="fbtn out" data-fout="${esc(x.t)}">뺐어요</button></div>`).join("") : '<div class="muted small">아직 없어요. 아래 목록에서 책을 골라 책장에서 꺼낸 뒤 <b>📁 넣었어요</b>를 눌러 주세요. 아이가 리드인에서 진단하면 저절로 빠져요.</div>'}</div>`; }
+function topCard(s){
+  const id = String(s["리드인 학생번호"]), m = modeOf(id), lv = s["레벨"], course = String(s["코스"]); let body = "";
+  if (m.k === "board") { histLoad(id); const h = HIST[id], last = h && h.length ? h[h.length - 1] : null;
+    const prog = h == null ? "독서판 기록 불러오는 중…" : last ? `${last.ver}판 · ${last.books.length}권 중 <b>${last.books.filter(b => b.done).length}권</b> 완독` : "아직 인쇄한 독서판이 없어요";
+    body = `<div class="mt">📚 독서판</div><div class="ms">${prog}</div><div class="ma">${BOARD && BOARD[id] && BOARD[id].since ? esc(String(BOARD[id].since).slice(0, 10)) + "부터 · " : ""}<button class="linkbtn" data-board="off">독서판 끝내기</button></div>`; }
+  else if (m.k === "sel") { const read = readSet(id); const left = pinTitles(id).filter(t => { const b = bookOf(t); return b && !readOf(b, read); });
+    body = `<div class="mt">📌 선택 도서 · ${m.left}권 남음</div>${m.left <= 3 ? '<div class="ms warn">곧 떨어져요 — 책을 더 넣어 주세요</div>' : ""}<div class="mchips">${left.map(t => `<span>${esc(t)}</span>`).join("")}</div><div class="ma"><button class="linkbtn" data-board="on">독서판으로 바꾸기</button></div>`; }
+  else body = `<div class="mt">🙂 자율</div><div class="ms">추천 15권에서 골라 주세요</div><div class="ma"><button class="linkbtn" data-board="on">독서판 시작하기</button></div>`;
+  return `<div class="panel topcard"><div><h2>${esc(s["이름"])}</h2><div class="sub">초${esc(s["학년"])} · ${esc(LV(lv))} · ${esc(COURSE[course] || course + "코스")}</div></div><div class="modebox ${m.cls}">${body}</div></div>`;
+}
 function boardBanner(s){
   const id = s["리드인 학생번호"];
   if (BOARD === null) return `<div class="panel small muted">독서판 명단을 불러오는 중…</div>`;
   return onBoard(id)
-    ? `<div class="bbanner on"><b>📚 독서판 진행 학생</b> — 인쇄한 독서판을 보고 읽어요. 리드인 선택 도서는 넣지 않아요.</div>`
-    : `<div class="bbanner off"><b>독서판을 하지 않는 학생이에요.</b> <button class="btn" data-board="on">독서판 시작하기</button></div>`;
+    ? ""
+    : "";
 }
 
 function stuStats(s){
@@ -494,17 +720,18 @@ function studentView(s){
   const sorted = [...recorded].sort((a,b)=>b[1]-a[1]);
   const half = Math.floor(sorted.length/2), strong = sorted.slice(0,half).map(x=>x[0]), weak = half ? sorted.slice(half).map(x=>x[0]) : [];
   return `<div class="stack">
-  <div class="panel sthead"><div><h2>${esc(s["이름"])}</h2><div class="row small" style="margin-top:6px;gap:6px"><span class="chip c-plain">초${esc(s["학년"])}</span><span class="chip c-plain">${esc(LV(lv))}</span><span class="chip c-plain">${esc(COURSE[course]||course+"코스")}</span><span class="chip c-plain">진단 ${esc(s["진단 권수"])}권</span></div>${trainLine(id)}
-    <div style="margin-top:8px">${BOARD===null?"":onBoard(id)?`<span class="chip c-good" style="font-size:13px;padding:4px 10px">📚 독서판 진행 중${BOARD[id]&&BOARD[id].since?" · "+esc(String(BOARD[id].since).slice(0,10))+"부터":""}</span> <button class="btn small" data-board="off">독서판 끝내기</button>`:`<span class="chip c-plain" style="font-size:13px;padding:4px 10px">독서판 안 함</span> <button class="btn small" data-board="on">독서판 시작하기</button>`}</div>${refreshBox(s)}</div>
+  ${topCard(s)}
+  <details class="more"><summary>학생 정보 · 코스 · 이해도 그룹 더 보기</summary><div class="panel sthead"><div><div class="row small" style="margin-top:6px;gap:6px"><span class="chip c-plain">초${esc(s["학년"])}</span><span class="chip c-plain">${esc(LV(lv))}</span><span class="chip c-plain">${esc(COURSE[course]||course+"코스")}</span><span class="chip c-plain">진단 ${esc(s["진단 권수"])}권</span></div>${trainLine(id)}
+    ${refreshBox(s)}</div>
     <div class="row"><div><div class="courses">${["1","2","3","4"].map(c=>`<span class="${c===course?"cur":""}">${c}코스</span>`).join("")}</div>
       ${(()=>{ const c = num(course); if (c===null || c < 1) return ""; const a = []; // 코스 이동 안내문 인쇄 (notice.html, 원장님 2026-12-04)
         if (c <= 3) a.push(`<a class="btn small ${inMove(id)&&c<=2?"primary":""}" style="text-decoration:none" target="_blank" href="notice.html?m=${esc(id)}:${c+1}:${c}">🖨 ${c}→${c+1}코스 안내문</a>`);
         if (c >= 2) a.push(`<a class="btn small" style="text-decoration:none" target="_blank" href="notice.html?m=${esc(id)}:${c}:${c-1}" title="리드인에서 이미 코스를 옮긴 경우">🖨 ${c-1}→${c}코스 안내문 (이미 옮김)</a>`);
         return `<div class="row small" style="gap:6px;margin-top:6px">${a.join("")}</div>`; })()}</div>
     <div><select id="grp"><option value="auto" ${!manualOf(id)?"selected":""}>자동: ${esc(GROUPS.find(x=>x[0]===autoGroup(s).g)[1])}</option>${GROUPS.map(([k,l])=>`<option value="${k}" ${manualOf(id)===k?"selected":""}>직접: ${l}</option>`).join("")}</select>
-    <div class="small muted" style="margin-top:4px;max-width:340px">자동 분류 근거: ${esc(autoGroup(s).why || "—")}${inMove(id)?`<br>🔔 코스·레벨 전환 대상에도 들어가 있어요${BELL.has(String(id))?" (리드인 다음 코스 가능 표시)":" (직접 지정)"}`:""}</div></div></div></div>
+    <div class="small muted" style="margin-top:4px;max-width:340px">자동 분류 근거: ${esc(autoGroup(s).why || "—")}${inMove(id)?`<br>🔔 코스·레벨 전환 대상에도 들어가 있어요${BELL.has(String(id))?" (리드인 다음 코스 가능 표시)":" (직접 지정)"}`:""}</div></div></div></div></details>
   ${course==="3"?c3Panel(s):""}
-  <div class="tabs">${[["rec","추천 15권"],["board","독서판 만들기"],["info","학습 상태"],["report","📝 월말 리포트"]].map(([k,l])=>`<button class="${view.tab===k?"on":""}" data-tab="${k}">${l}</button>`).join("")}</div>
+  <div class="tabs">${(modeOf(id).k==="board" ? [["board","📚 독서판"],["rec","추천 15권"]] : [["rec", modeOf(id).k==="sel" ? "📌 넣은 책 · 추천" : "추천 15권"],["board","독서판 만들기"]]).concat([["info","학습 상태"],["report","📝 월말 리포트"]]).map(([k,l])=>`<button class="${view.tab===k?"on":""}" data-tab="${k}">${l}</button>`).join("")}</div>
   ${view.tab==="info"?`
   <div class="grid2">
     <div class="panel"><div class="kicker">최근 초독 이해도 (최근 ${st.first.length}권)</div>
@@ -638,7 +865,7 @@ function recommend(s){
   }
   // 원장님이 직접 넣은 책 (2026-12-10 이선유 → 2026-12-14 원장님: "독서판까진 아니어도 내가 고른 책을 넣고 싶어"):
   // 학생 화면 '원장님이 고른 책 넣기' 칸에서 넣고 뺌(공용 저장 pin:학생번호). 추천 목록 맨 위에 붙임. 이미 읽은 책은 저절로 빠짐
-  const pinned = pinTitles(id).map(t => books.find(b => norm(b["도서명"]) === norm(t))).filter(b => b && !readOf(b, read));
+  const pinned = pinTitles(id).map(t => bookOf(t)).filter(b => b && !readOf(b, read));
   const top = ordered.filter(b => !pinned.includes(b));
   const list = [...pinned, ...top.slice(0, 15)];
   const more = top.slice(0, BOARD_MAX12); // 1·2코스 독서판을 더 늘릴 때 이어서 넣을 책 (같은 순서)
@@ -652,8 +879,7 @@ function recView(s){
     : R.path==="hard" ? `${who} 쉬운 책(예상 점수가 평소 초독 이해도 ${R.base ?? "—"}%보다 높은 책 ${R.excluded.easy||0}권)은 빼고, 평소 수준의 책부터 점점 어려운 책으로 올라가도록 놓았습니다.`
     : "이 학생의 이해도 기록이 부족해 같은 레벨의 중간 난이도 책을 앞에 두었습니다. 그룹을 지정하면 방향이 바뀝니다.";
   const sel = store.get("sel:" + id, null);
-  return `<div class="stack">${boardBanner(s)}
-  <div class="direction"><h3>이번 목록의 선정 방향</h3><p style="margin:0;font-size:14px">${esc(COURSE[R.course]||"")} 범위의 ${esc(LV(R.lv))} 책에서 골랐습니다. ${dir}</p>
+  const dirHtml = `<div class="direction"><h3>이번 목록의 선정 방향</h3><p style="margin:0;font-size:14px">${esc(COURSE[R.course]||"")} 범위의 ${esc(LV(R.lv))} 책에서 골랐습니다. ${dir}</p>
     <ul><li>이미 읽은 책 ${R.excluded.read}권 제외 (구판·개정판은 한 권으로 봄)</li><li>같은 책의 다른 판 ${R.excluded.other}권, 학원 미소장 ${R.excluded.notOwned}권, 추천 제외 ${R.excluded.banned}권 제외</li>
     ${R.excluded.multi?`<li>여러 이야기가 들어 있는 책(단편집·옛이야기 모음) ${R.excluded.multi}권은 이해도가 안정·잘하는 그룹일 때만 넣어서 이번에는 뺐습니다.</li>`:""}
     <li>${R.lv>=5?"5레벨 이상이라 지표 없는 책도 후보에 넣었습니다.":(R.stable?"이해도 안정으로 표시되어 지표 없는 책도 후보에 넣었습니다.":`지표 없는 책 ${R.excluded.noIndicator}권은 ‘이해도 안정’ 표시 전까지 뺐습니다.`)}</li>
@@ -663,13 +889,15 @@ function recView(s){
     `:""}
     <li>‘이 학생 예상’ = 그 책의 다른 학생 평균 이해도 + (이 학생의 그 테라피 초독 이해도 − 학원 같은 레벨 초독 평균). 그 테라피 책을 현재 레벨에서 ${RULE.minBooks}권 미만 읽었으면 전체 초독 차이로 계산합니다. 리드인 화면 이해도는 재독이 섞여 쓰지 않습니다. 참고용 계산이며, 쉽다·어렵다의 고정 점수 기준은 정하지 않았습니다.</li>
     <li>재독 점수만으로 난이도를 올리지 않습니다.</li></ul>
-    <label class="row small" style="margin-top:8px;gap:6px;display:flex"><input type="checkbox" id="stable" ${R.stable?"checked":""}> 이 학생은 이해도가 안정적임 (1~4레벨 지표 없는 책 포함 · 기준 수치 미정이라 직접 표시)</label></div>
-  ${pinBox(s)}
-  <div class="tablewrap"><table><thead><tr><th style="width:34px"></th><th>도서명</th><th>장르</th><th>테라피</th><th>구분</th><th class="r">평균 이해도</th>${R.exp?`<th class="r">이 학생 예상</th>`:""}<th class="r">쪽수</th><th>비고</th></tr></thead><tbody>
-  ${R.list.map((b,i)=>{ const on = sel ? sel.includes(b["도서명"]) : i < (num(R.lv)<=2?12:9); return `<tr><td><input type="checkbox" class="pick" data-t="${esc(b["도서명"])}" ${on?"checked":""}></td><td>${esc(b["도서명"])}${R.pinned&&R.pinned.includes(b)?` <span class="chip c-tbd">원장님이 넣은 책</span>`:""}</td><td>${R.weakG&&R.weakG.includes(b["장르"])?`<span class="chip c-warn">${esc(b["장르"])}</span>`:esc(b["장르"])}</td><td>${R.weak&&R.weak.includes(b["테라피 영역"])?`<span class="chip c-warn">${esc(b["테라피 영역"])}</span>`:esc(b["테라피 영역"])}</td><td>${esc(b["구분"])}${b["진로영역"]?" · "+esc(b["진로영역"]):""}</td><td class="r num">${num(b["평균 이해도"])?esc(b["평균 이해도"]):"<span class='chip c-tbd'>지표 없음</span>"}</td>${R.exp?`<td class="r num">${R.exp(b)??"—"}</td>`:""}<td class="r num">${b["쪽수(서점·1~3레벨)"]?esc(b["쪽수(서점·1~3레벨)"])+"쪽":"—"}</td><td class="small muted">${esc(b["비고"])}</td></tr>`; }).join("") || `<tr><td colspan="9" class="muted">조건에 맞는 책이 없습니다.</td></tr>`}
+    <label class="row small" style="margin-top:8px;gap:6px;display:flex"><input type="checkbox" id="stable" ${R.stable?"checked":""}> 이 학생은 이해도가 안정적임 (1~4레벨 지표 없는 책 포함 · 기준 수치 미정이라 직접 표시)</label></div>`;
+  return `<div class="stack">${boardBanner(s)}${filePanel(s)}
+  <div class="tablewrap"><table class="rect"><thead><tr><th style="width:34px"></th><th>도서명</th><th>장르</th><th>테라피</th><th>구분</th><th class="r">평균 이해도</th>${R.exp?`<th class="r">이 학생 예상</th>`:""}<th class="r">쪽수</th><th>비고</th></tr></thead><tbody>
+  ${R.list.map((b,i)=>{ const on = sel ? sel.includes(b["도서명"]) : i < (num(R.lv)<=2?12:9); return `<tr><td><input type="checkbox" class="pick" data-t="${esc(b["도서명"])}" ${on?"checked":""}></td><td>${esc(b["도서명"])}${R.pinned&&R.pinned.includes(b)?` <span class="chip c-tbd">원장님이 넣은 책</span>`:""}${(o=>o.length?`<span class="ftag">📁 ${esc(o.join(", "))} 파일에 있음</span>`:"")(fileOthers(b["도서명"], id))}${fileOf(id).some(x=>norm(x.t)===norm(b["도서명"]))?`<span class="ftag" style="background:#e3f1e6;color:#23683a">📁 이 아이 파일에 있음</span>`:`<button class="fbtn" data-fin="${esc(b["도서명"])}">📁 넣었어요</button>`}</td><td>${R.weakG&&R.weakG.includes(b["장르"])?`<span class="chip c-warn">${esc(b["장르"])}</span>`:esc(b["장르"])}</td><td>${R.weak&&R.weak.includes(b["테라피 영역"])?`<span class="chip c-warn">${esc(b["테라피 영역"])}</span>`:esc(b["테라피 영역"])}</td><td>${esc(b["구분"])}${b["진로영역"]?" · "+esc(b["진로영역"]):""}</td><td class="r num">${num(b["평균 이해도"])?esc(b["평균 이해도"]):"<span class='chip c-tbd'>지표 없음</span>"}</td>${R.exp?`<td class="r num">${R.exp(b)??"—"}</td>`:""}<td class="r num">${b["쪽수(서점·1~3레벨)"]?esc(b["쪽수(서점·1~3레벨)"])+"쪽":"—"}</td><td class="small muted">${esc(b["비고"])}</td></tr>`; }).join("") || `<tr><td colspan="9" class="muted">조건에 맞는 책이 없습니다.</td></tr>`}
   </tbody></table></div>
   <p class="note">후보 ${R.cand}권 중 ${R.list.length}권. 체크한 책으로 ‘독서판 만들기’ 탭에서 독서판을 만듭니다. 15권이 안 될 때의 처리 방식은 아직 정하지 않았습니다.</p>
-  <div><button class="btn primary" data-tab="board">체크한 책으로 독서판 만들기</button></div></div>`;
+  <div><button class="btn primary" data-tab="board">체크한 책으로 독서판 만들기</button></div>
+  ${pinBox(s)}
+  <details class="dirmore"><summary>이 목록을 어떻게 골랐는지 보기</summary>${dirHtml}</details></div>`;
 }
 // 독서판 응원 문구 (원장님 2026-12-04): 코스와 아이 상황에 맞게, 존댓말로. 학생이 보는 글이라 내부 판단(집중관리 등)은 쓰지 않음
 const jong = t => { const c = String(t).charCodeAt(String(t).length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 !== 0; };
@@ -700,6 +928,15 @@ function boardCheer(s, cnt){
 const BOARD_MAX12 = 20;
 // 원장님이 고른 책 (2026-12-14): 앱에서 직접 넣고 빼며 공용 저장(pin:학생번호)에 둠. 12/10 이선유 책도 그쪽으로 옮김
 const pinTitles = id => store.get("pin:" + id, []) || [];
+// 체험(2026-12-14): 학생마다 읽는 방식 — 독서판 명단 → 📚, 원장님이 넣은 책이 있으면 📌(안 읽은 권수), 둘 다 아니면 🙂 자율
+let MODE = new Map(); // 그리기마다 새로 계산 (render 처음에 비움)
+const modeOf = id => { id = String(id); if (MODE.has(id)) return MODE.get(id); const m = modeOf0(id); MODE.set(id, m); return m; };
+const modeOf0 = id => {
+  if (onBoard(id)) return { k: "board", t: "📚 독서판", cls: "m-board" };
+  const p = pinTitles(id);
+  if (p.length) { const read = readSet(id); const left = p.map(t => bookOf(t)).filter(b => b && !readOf(b, read)).length;
+    return { k: "sel", left, t: left ? "📌 선택 " + left + "권 남음" : "📌 선택 다 읽음", cls: left <= 3 ? "m-low" : "m-sel" }; }
+  return { k: "free", t: "🙂 자율", cls: "m-free" }; };
 const readOf = (b, read) => [norm(b["도서명"]), norm(b["같은 책 묶음(구판·개정판)"])].filter(Boolean).some(k => read.has(k));
 let pinQ = "";
 function pinHits(id){
@@ -715,7 +952,7 @@ function pinBox(s){
   const id = s["리드인 학생번호"], mine = pinTitles(id), read = readSet(id);
   return `<div class="panel"><h3 style="margin:0 0 4px">📌 원장님이 고른 책 넣기</h3>
     <p class="small muted" style="margin:0 0 8px">넣은 책은 아래 추천 목록 맨 위에 붙어요. 노트북·패드 어디서 봐도 같아요. 이미 읽은 책은 넣을 수 없고, 넣은 뒤에 읽으면 목록에서 저절로 빠져요.</p>
-    ${mine.length ? `<div class="row small" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${mine.map(t => { const b = books.find(x => norm(x["도서명"]) === norm(t)), r = b && readOf(b, read);
+    ${mine.length ? `<div class="row small" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${mine.map(t => { const b = bookOf(t), r = b && readOf(b, read);
       return `<span class="chip c-tbd" style="display:inline-flex;align-items:center;gap:4px">${esc(t)}${r ? " (읽음)" : !b ? " (목록에 없음)" : ""}<button class="btn small" data-pindel="${esc(t)}" aria-label="${esc(t)} 빼기" style="padding:0 6px;min-height:0">✕</button></span>`; }).join("")}</div>` : ""}
     <input type="text" id="pinq" value="${esc(pinQ)}" placeholder="넣을 책 이름 (두 글자 이상)" autocomplete="off" style="font-size:16px;padding:8px 10px;width:100%;max-width:440px">
     <div id="pinhits">${pinHits(id)}</div></div>`;
@@ -745,7 +982,7 @@ function histLoad(id){
   if (HIST[id] !== undefined) return;
   if (!BOARD_KEY) { HIST[id] = store.get("boardHist:" + id, []); return; }
   HIST[id] = null;
-  boardCall("boardHist", [String(id)]).then(h => { HIST[id] = h || []; render(); }).catch(e => { histErr[id] = e.message || String(e); HIST[id] = []; render(); });
+  boardCall("boardHist", [String(id)]).then(h => { HIST[id] = h || []; renderSoon(); }).catch(e => { histErr[id] = e.message || String(e); HIST[id] = []; renderSoon(); });
 }
 function histSave(s, rec){
   const id = String(s["리드인 학생번호"]), who = store.get("who", "") || "";
@@ -1006,27 +1243,61 @@ const choOf = ch => { const c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c < 
 const nameMatch = (name, q) => { q = q.replace(/\s/g, ""); if (!q) return true;
   for (let i = 0; i + q.length <= name.length; i++) { let ok = true; for (let j = 0; j < q.length; j++) { const a = name[i+j], b = q[j]; if (!(a === b || (CHO.includes(b) && choOf(a) === b))) { ok = false; break; } } if (ok) return true; } return false; };
 const SELC = D["선택도서남은"] || null; // 리드인 선택 도서 남은 권수 (갱신 때 가져옴)
-let q = "", fLv = "", fC = "";
+let q = "", fLv = "", fC = "", fM = "";
+const fmOk = s => { if (!fM) return true; const m = modeOf(s["리드인 학생번호"]); return fM === "low" ? m.k === "sel" && m.left <= 3 : m.k === fM; };
+const fmBar = () => { const all = students.map(s => modeOf(s["리드인 학생번호"])); const n = k => k === "low" ? all.filter(m => m.k === "sel" && m.left <= 3).length : k ? all.filter(m => m.k === k).length : all.length;
+  return `<div class="fm">${[["","전체"],["board","📚 독서판"],["sel","📌 선택 도서"],["free","🙂 자율"],["low","🔴 선택 도서 곧 떨어짐"]].map(([k,l])=>`<button class="k-${k||"all"} ${fM===k?"on":""}" data-fm="${k}">${l} ${n(k)}</button>`).join("")}</div>`; };
+document.addEventListener("click", e => { const p = e.target.closest && e.target.closest("[data-flv],[data-fcs]"); if (!p) return; if (p.dataset.flv !== undefined) fLv = p.dataset.flv; else fC = p.dataset.fcs; render(); });
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-fm]"); if (!b) return; fM = b.dataset.fm; const n = document.getElementById("nlist"); if (n) n.innerHTML = nameList(); });
 const recentIds = () => store.get("recent", []);
 function card(s, extra){
   const id = String(s["리드인 학생번호"]);
-  return `<button class="ncard" data-open="${esc(id)}"><b>${esc(s["이름"])}</b><span>${esc(LV(s["레벨"]))}·${esc(s["코스"])}코스</span>${onBoard(id)?`<i>📚 독서판</i>`:""}${extra||""}</button>`;
+  return `<button class="ncard" data-open="${esc(id)}"><b>${esc(s["이름"])}</b><span>${esc(LV(s["레벨"]))}·${esc(s["코스"])}코스</span>${(m=>`<i class="m ${m.cls}">${m.t}</i>`)(modeOf(id))}${(n=>n?`<span class="fc">📁 파일 ${n}권</span>`:"")(fileOf(id).length)}${extra||""}</button>`;
+}
+// 디자인 B+C (2026-12-14): 전체 학생은 읽는 방식별 색 구역(독서판 초록 · 선택 도서 파랑 · 자율 회색)
+function zrow(s){
+  const id = String(s["리드인 학생번호"]), m = modeOf(id), nf = fileOf(id).length;
+  const right = m.k === "sel" ? `<i class="zs ${m.left <= 3 ? "warn" : ""}">${m.left ? m.left + "권 남음" : "다 읽음"}</i>` : "";
+  return `<button class="zrow" data-open="${esc(id)}"><span><b>${esc(s["이름"])}</b><span class="lv">${esc(LV(s["레벨"]))} · ${esc(s["코스"])}코스</span>${nf ? `<span class="fc">📁 파일 ${nf}권</span>` : ""}</span>${right}</button>`;
+}
+const ZONES = [["board", "📚 독서판", "z-board"], ["sel", "📌 선택 도서", "z-sel"], ["free", "🙂 자율", "z-free"]];
+function zones(list){
+  const z = (lab, cls, L) => `<div class="zone ${cls}"><h4>${lab}<span>${L.length}명</span></h4><div class="zbody">${L.map(zrow).join("") || '<div class="zempty">없어요</div>'}</div></div>`;
+  if (fM === "low") return `<div class="zones one">${z("🔴 선택 도서 곧 떨어짐", "z-low", list)}</div>`;
+  if (fM) { const Z = ZONES.find(x => x[0] === fM); return `<div class="zones one">${z(Z[1], Z[2], list)}</div>`; }
+  return `<div class="zones">${ZONES.map(([k, lab, cls]) => z(lab, cls, list.filter(s => modeOf(s["리드인 학생번호"]).k === k))).join("")}</div>`;
 }
 function nameList(){
-  const list = students.filter(s => nameMatch(s["이름"], q) && (!fLv || String(s["레벨"])===fLv) && (!fC || String(s["코스"])===fC)).sort((a,b)=>a["이름"].localeCompare(b["이름"],"ko"));
-  return `<div class="row between small muted" style="margin:4px 0 8px"><span>${q||fLv||fC?`찾은 학생 ${list.length}명`:`전체 ${list.length}명 · 가나다순`}</span></div>
-    <div class="ngrid">${list.map(s=>card(s)).join("") || `<p class="muted">‘${esc(q)}’에 맞는 학생이 없어요.</p>`}</div>`;
+  const list = students.filter(s => fmOk(s) && nameMatch(s["이름"], q) && (!fLv || String(s["레벨"])===fLv) && (!fC || String(s["코스"])===fC)).sort((a,b)=>a["이름"].localeCompare(b["이름"],"ko"));
+  return `${fmBar()}<div class="row between small muted" style="margin:4px 0 8px"><span>${q||fLv||fC||fM?`찾은 학생 ${list.length}명`:`전체 ${list.length}명 · 가나다순`}</span></div>
+    ${list.length ? zones(list) : `<p class="muted">‘${esc(q)}’에 맞는 학생이 없어요.</p>`}`;
+}
+function boardLeft(id){ histLoad(String(id)); const h = HIST[String(id)]; if (h == null) return { wait: true }; const last = h.length ? h[h.length - 1] : null; if (!last) return { none: true };
+  const read = readSet(id); return { left: last.books.filter(b => !b.done && !read.has(norm(b.t))).length, ver: last.ver }; }
+function needBox(){
+  const bd = students.filter(s => onBoard(s["리드인 학생번호"])).map(s => ({ s, r: boardLeft(s["리드인 학생번호"]) }));
+  const wait = bd.some(x => x.r.wait);
+  const bNeed = bd.filter(x => x.r.left !== undefined && x.r.left <= 3).sort((a, b) => a.r.left - b.r.left), bNone = bd.filter(x => x.r.none);
+  const sNeed = students.map(s => ({ s, m: modeOf(s["리드인 학생번호"]) })).filter(x => x.m.k === "sel" && x.m.left <= 3).sort((a, b) => a.m.left - b.m.left);
+  const tag = (t, c) => `<em style="color:${c}">${t}</em>`;
+  if (!bNeed.length && !sNeed.length) return "";
+  // 디자인 B (2026-12-14): 한 줄에 한 아이 + 해야 할 단추 하나. 누르면 그 아이 화면(독서판 탭 / 넣은 책·추천 탭)으로 감
+  const todo = (s, kind, st, go) => { const id = String(s["리드인 학생번호"]), nf = fileOf(id).length;
+    return `<button class="todo t-${kind}" data-open="${esc(id)}"><b>${esc(s["이름"])}</b><span class="lv">${esc(LV(s["레벨"]))} · ${esc(s["코스"])}코스</span><span class="st">${st}${nf ? ` <span class="fc">· 📁 파일 ${nf}권</span>` : ""}</span><span class="go">${go}</span></button>`; };
+  return `<div class="panel need"><h3>📋 지금 준비해야 할 아이</h3>
+    ${bNeed.length ? `<div class="sub2">📚 새 독서판 만들 아이</div>${bNeed.map(x => todo(x.s, "board", x.r.left ? `독서판 <em>${x.r.left}권 남음</em>` : "독서판 <em>다 읽음</em>", "📚 새 판 만들기")).join("")}` : ""}
+    ${sNeed.length ? `<div class="sub2">📌 책 넣어 줄 아이</div>${sNeed.map(x => todo(x.s, "sel", x.m.left ? `선택 도서 <em>${x.m.left}권 남음</em>` : "선택 도서 <em>다 읽음</em>", "📌 책 넣기")).join("")}` : ""}</div>`;
 }
 function homeBooks(){
   const rec = recentIds().map(id => students.find(s => String(s["리드인 학생번호"])===id)).filter(Boolean);
   const lvs = [...new Set(students.map(s=>String(s["레벨"])))].sort((a,b)=>a-b), cs = ["1","2","3","4"];
+  const pills = (lab, key, cur, opts) => `<div class="frow2"><span class="flab">${lab}</span>${[["","전체"], ...opts].map(([v,l]) => `<button class="pill ${cur===v?"on":""}" data-${key}="${v}">${l}</button>`).join("")}</div>`;
   return `<div class="stack">
-  <div class="panel"><label for="q" style="font-size:15px;color:var(--ink)">🔍 학생 이름 검색 <span class="muted small">(초성도 돼요: ㅈㅇㅊ)</span></label>
-    <input type="text" id="q" value="${esc(q)}" placeholder="이름 또는 초성" autocomplete="off" style="font-size:18px;padding:10px 12px">
-    ${rec.length?`<div class="row small" style="gap:6px;margin-top:10px"><span class="muted">⏱ 최근 본 학생</span>${rec.map(s=>`<button class="btn small" data-open="${esc(s["리드인 학생번호"])}">${esc(s["이름"])}</button>`).join("")}</div>`:""}</div>
-  <div class="panel"><div class="row between"><h3>학생 이름</h3><div class="row small">
-    <select id="fLv"><option value="">레벨 전체</option>${lvs.map(v=>`<option value="${v}" ${fLv===v?"selected":""}>${esc(LV(v))}</option>`).join("")}</select>
-    <select id="fC"><option value="">코스 전체</option>${cs.map(v=>`<option value="${v}" ${fC===v?"selected":""}>${v}코스</option>`).join("")}</select></div></div>
+  ${needBox()}
+  <div class="panel allp"><h3>전체 학생</h3>
+    <input type="text" id="q" value="${esc(q)}" placeholder="🔍 학생 이름 검색 (초성도 돼요: ㅈㅇㅊ)" autocomplete="off" style="font-size:18px;padding:12px 14px;width:100%">
+    ${rec.length?`<div class="row small" style="gap:6px;margin-top:8px"><span class="muted">⏱ 최근 본 학생</span>${rec.map(s=>`<button class="btn small" data-open="${esc(s["리드인 학생번호"])}">${esc(s["이름"])}</button>`).join("")}</div>`:""}
+    <div style="margin-top:12px">${pills("레벨", "flv", fLv, lvs.map(v => [v, LV(v)]))}${pills("코스", "fcs", fC, cs.map(v => [v, v + "코스"]))}</div>
     <div id="nlist">${nameList()}</div></div></div>`;
 }
 // ===== 🗺 리드인·트레이닝 현황 (원장님 2026-12-06: 원할 때 들어가서 보는 화면) =====
@@ -1097,7 +1368,7 @@ function homeTabs(){
 }
 function openStudent(id, from){
   const r = [String(id), ...recentIds().filter(x => x !== String(id))].slice(0, 6); store.set("recent", r);
-  go({ name:"student", sid:String(id), tab: from==="groups" ? "info" : "rec", boardNew:null, boardVer:null, swapI:null, histOpen:false });
+  go({ name:"student", sid:String(id), tab: from==="groups" ? "info" : modeOf(id).k==="board" ? "board" : "rec", boardNew:null, boardVer:null, swapI:null, histOpen:false });
 }
 document.addEventListener("input", e => {
   if (e.target.id === "q") { q = e.target.value; const n = document.getElementById("nlist"); if (n) n.innerHTML = nameList(); }
@@ -1115,7 +1386,9 @@ document.addEventListener("click", e => {
   else { view.home = t.dataset.hometab; render(); }
 }, true);
 
+let rsT = null; function renderSoon(){ if (rsT) return; rsT = setTimeout(() => { rsT = null; render(); }, 80); }
 function render(){
+  MODE = new Map(); FILEIDX = null; if (rsT) { clearTimeout(rsT); rsT = null; }
   const s = view.sid ? students.find(x => x["리드인 학생번호"] === view.sid) : null;
   $("#app").innerHTML = header() + (sharedErr ? `<div class="panel" style="background:#fdecea;color:#b33;margin-bottom:10px">${esc(sharedErr)}</div>` : "") + (view.name==="student" && s ? studentView(s) : homeTabs());
   if (view.name !== "student" && (view.home||"books")==="books") { const i = document.getElementById("q"); if (i && !("ontouchstart" in window)) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
