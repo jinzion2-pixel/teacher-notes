@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 판: 2026-12-14 원장님이 고른 책 넣기 칸 -->
+<!-- 판: 2026-12-14 독서판 안내 문구(선택 도서 안 넣음) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -425,8 +425,8 @@ function boardBanner(s){
   const id = s["리드인 학생번호"];
   if (BOARD === null) return `<div class="panel small muted">독서판 명단을 불러오는 중…</div>`;
   return onBoard(id)
-    ? `<div class="bbanner on"><b>📚 독서판 진행 학생</b> — 여기서 고른 책을 리드인 선택 도서로 넣어요. 선택 도서가 3권쯤 남으면 다음 판을 채워요.</div>`
-    : `<div class="bbanner off"><b>독서판을 하지 않는 학생이에요.</b> 이 학생에게는 선택 도서를 넣지 않아요. <button class="btn" data-board="on">독서판 시작하기</button></div>`;
+    ? `<div class="bbanner on"><b>📚 독서판 진행 학생</b> — 인쇄한 독서판을 보고 읽어요. 리드인 선택 도서는 넣지 않아요.</div>`
+    : `<div class="bbanner off"><b>독서판을 하지 않는 학생이에요.</b> <button class="btn" data-board="on">독서판 시작하기</button></div>`;
 }
 
 function stuStats(s){
@@ -453,7 +453,7 @@ function boardStrip(){
   return `<div class="panel bstrip"><div class="row between"><h3>📚 독서판 진행 학생 <span class="chip c-good num">${list.length}명</span></h3>
     <div class="row small">${[["all","전체 보기"],["board","독서판 학생만"]].map(([k,l])=>`<button class="btn ${ (view.filter||"all")===k?"primary":""}" data-filter="${k}">${l}</button>`).join("")}</div></div>
     <div class="row" style="gap:6px;margin-top:8px">${list.map(s=>`<button class="btn bchip" data-sid="${esc(s["리드인 학생번호"])}">${esc(s["이름"])} <span class="muted small">${esc(LV(s["레벨"]))}·${esc(s["코스"])}코스</span></button>`).join("") || `<span class="note">아직 없어요. 학생 화면에서 ‘독서판 시작하기’를 누르면 여기에 보여요.</span>`}</div>
-    <p class="note" style="margin:8px 0 0">선택 도서는 이 학생들에게만 넣어요. 학생 화면 위쪽 단추로 시작·끝을 바꿀 수 있어요.${BOARD_KEY?" 어느 기기에서 바꿔도 같게 보여요.":" (이 화면에서는 이 기기에만 저장돼요. 인터넷판 주소에서 바꾸면 모든 기기에 같게 보여요.)"}${boardErr?` <b style="color:var(--warn)">${esc(boardErr)}</b>`:""}</p></div>`;
+    <p class="note" style="margin:8px 0 0">이 학생들은 인쇄한 독서판을 보고 읽어요(리드인 선택 도서는 넣지 않아요). 학생 화면 위쪽 단추로 시작·끝을 바꿀 수 있어요.${BOARD_KEY?" 어느 기기에서 바꿔도 같게 보여요.":" (이 화면에서는 이 기기에만 저장돼요. 인터넷판 주소에서 바꾸면 모든 기기에 같게 보여요.)"}${boardErr?` <b style="color:var(--warn)">${esc(boardErr)}</b>`:""}</p></div>`;
 }
 function home(){
   const cols = GROUPS.map(([g, label]) => {
