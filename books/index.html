@@ -1267,14 +1267,18 @@ function zones(list){
   if (fM) { const Z = ZONES.find(x => x[0] === fM); return `<div class="zones one">${z(Z[1], Z[2], list)}</div>`; }
   return `<div class="zones">${ZONES.map(([k, lab, cls]) => z(lab, cls, list.filter(s => modeOf(s["리드인 학생번호"]).k === k))).join("")}</div>`;
 }
+// 읽는 방식을 알려면 공용 설정(넣은 책)과 독서판 명단이 다 와야 함. 못 받아 오면(오류) 그때는 있는 값으로 보여 줌
+const modeReady = () => !BOARD_KEY || ((!sharedOn || SHARED) && BOARD !== null);
+const zonesWait = list => `<div class="zones one"><div class="zone z-free"><h4>⏳ 읽는 방식 불러오는 중…<span>${list.length}명</span></h4><div class="zbody">${list.map(zrow).join("")}</div></div></div>`;
 function nameList(){
   const list = students.filter(s => fmOk(s) && nameMatch(s["이름"], q) && (!fLv || String(s["레벨"])===fLv) && (!fC || String(s["코스"])===fC)).sort((a,b)=>a["이름"].localeCompare(b["이름"],"ko"));
-  return `${fmBar()}<div class="row between small muted" style="margin:4px 0 8px"><span>${q||fLv||fC||fM?`찾은 학생 ${list.length}명`:`전체 ${list.length}명 · 가나다순`}</span></div>
-    ${list.length ? zones(list) : `<p class="muted">‘${esc(q)}’에 맞는 학생이 없어요.</p>`}`;
+  return `${modeReady() ? fmBar() : ""}<div class="row between small muted" style="margin:4px 0 8px"><span>${q||fLv||fC||fM?`찾은 학생 ${list.length}명`:`전체 ${list.length}명 · 가나다순`}</span></div>
+    ${list.length ? (modeReady() ? zones(list) : zonesWait(list)) : `<p class="muted">‘${esc(q)}’에 맞는 학생이 없어요.</p>`}`;
 }
 function boardLeft(id){ histLoad(String(id)); const h = HIST[String(id)]; if (h == null) return { wait: true }; const last = h.length ? h[h.length - 1] : null; if (!last) return { none: true };
   const read = readSet(id); return { left: last.books.filter(b => !b.done && !read.has(norm(b.t))).length, ver: last.ver }; }
 function needBox(){
+  if (!modeReady()) return "";
   const bd = students.filter(s => onBoard(s["리드인 학생번호"])).map(s => ({ s, r: boardLeft(s["리드인 학생번호"]) }));
   const wait = bd.some(x => x.r.wait);
   const bNeed = bd.filter(x => x.r.left !== undefined && x.r.left <= 3).sort((a, b) => a.r.left - b.r.left), bNone = bd.filter(x => x.r.none);
