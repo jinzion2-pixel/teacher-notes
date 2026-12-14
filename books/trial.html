@@ -702,7 +702,7 @@ function courseTrack(s){
   const stops = [1, 2, 3, 4, 5].map(k => `<div class="stop ${k < c ? "past" : k === c ? "now" : "next"}" style="left:${(k - 1) * 25}%"><i></i><b>${k < 5 ? k + "코스" : "승급"}</b>${k < 5 ? `<em>${CNAME[k]}</em>` : ""}</div>`).join("");
   const what = c === 4 ? "승급" : (c + 1) + "코스", left = Math.max(0, p.tgt - p.n), lvT = LV(s["레벨"]);
   const note = p.board ? `4코스 마지막 독서판(${p.board}판) <b>${p.tgt}권 중 ${p.n}권</b> 읽음 · ${left ? `승급까지 <b>${left}권</b>` : "<b>다 읽었어요 — 승급할 때예요</b>"}`
-    : `${c}코스에서 ${esc(lvT)} 책 <b>${p.n}권</b> 읽음${c === 3 ? " (처음 점수 70% 이상)" : ""} · ${p.bell ? `<b class="bell">🔔 리드인에 ${what} 종이 떴어요</b>` : left ? `${what}까지 <b>약 ${left}권</b>` : `<b>${what} 기준만큼 읽었어요</b>`} <span class="muted">(${c === 4 ? "독서판이 없어 7권으로 봐요" : `${GLAB[groupOf(s["리드인 학생번호"])] || "기록 부족"} 아이 기준 ${p.tgt}권`})</span>`;
+    : `${c}코스에서 ${esc(lvT)} 책 <b>${p.n}권</b> 읽음${c === 3 ? " (처음 점수 70% 이상)" : ""} · ${p.bell ? `<b class="bell">🔔 리드인에 ${what} 종이 떴어요</b>` : left ? `${what}까지 <b>약 ${left}권</b>` : `<b>${what} 기준만큼 읽었어요</b>`} <span class="muted">(${c === 4 ? (onBoard(s["리드인 학생번호"]) ? "아직 인쇄한 독서판이 없어 7권으로 봐요" : "독서판이 없어 7권으로 봐요") : `${GLAB[groupOf(s["리드인 학생번호"])] || "기록 부족"} 아이 기준 ${p.tgt}권`})</span>`;
   return `<div class="track"><div class="rail"><span class="fill" style="width:${pos}%"></span>${stops}<span class="me ${p.bell ? "ring" : ""}" style="left:${pos}%"></span></div><div class="tnote">${note}</div></div>`;
 }
 // 추천 책이 모자랄 때 (2026-12-15 원장님): 왜 모자란지 보여 주고, 빼 두었던 책(지표 없는 책 → 여러 이야기 책)으로 채우고 이유를 적음, 코스 옮길 때라고 알려 줌
