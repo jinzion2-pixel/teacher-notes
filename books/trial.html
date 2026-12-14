@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 체험판 2026-12-14: 책 넣기 표시·파일에 넣은 책 (실제 앱 아님) -->
+<!-- 체험판 2026-12-15: 레벨·코스 막대 · 축하 준비 · 책이 모자랄 때 (실제 앱 아님) -->
 <html lang="ko">
 <head>
 <meta name="robots" content="noindex,nofollow">
@@ -341,9 +341,53 @@ label{font-size:13px;font-weight:500;color:var(--ink-2);display:block;margin-bot
   body.ptr #app{display:none}
   body.ptr #printArea{position:static}
 }
+
+/* 2026-12-15 원장님: 학생 화면 맨 위 — 레벨 상자, 리드인처럼 1~4코스 막대(지금 어디쯤인지 ●), 이해도 그룹 */
+.topcard.hc{display:block;padding:20px 22px 18px}
+.hcrow{display:flex;gap:18px;align-items:flex-start}
+.lvb{flex:none;width:80px;height:80px;border-radius:14px;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.lvb b{font-family:var(--head);font-size:36px}.lvb span{font-size:13px;margin-top:5px;opacity:.85}.lvb.base b{font-size:24px}
+.hcmain{flex:1;min-width:0}.hcname{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.topcard.hc h2{font-size:34px;line-height:1.1}.hcname .gr{font-size:17px;color:var(--ink-3);font-weight:600}
+.grp{font-size:14px;font-weight:800;padding:3px 12px;border-radius:999px;border:2px solid;margin-left:auto;white-space:nowrap}
+.grp.g-top{color:var(--bd)}.grp.g-stable{color:var(--sl)}.grp.g-focus{color:var(--low)}.grp.g-none{color:var(--fr)}
+.track{margin-top:14px}.rail{position:relative;height:60px;margin:0 30px 0 24px}
+.rail:before{content:"";position:absolute;left:0;right:0;top:9px;height:6px;border-radius:3px;background:#e4e2dd}
+.rail .fill{position:absolute;left:0;top:9px;height:6px;border-radius:3px;background:var(--ink)}
+.stop{position:absolute;top:0;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.stop i{display:block;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #cfccc5;margin:5px auto 5px}
+.stop.past i,.stop.now i{border-color:var(--ink);background:var(--ink)}
+.stop b{display:block;font-size:14px;font-family:var(--head);color:var(--ink-3)}.stop.now b{color:var(--ink);font-size:15px;font-weight:800}
+.stop em{display:block;font-style:normal;font-size:12px;color:var(--ink-3)}.stop.next b,.stop.next em{color:#a19f97}
+.rail .me{position:absolute;top:2px;width:20px;height:20px;transform:translateX(-50%);border-radius:50%;background:#fff;border:5px solid var(--ink);box-shadow:0 0 0 4px rgba(34,38,45,.12)}
+.rail .me.ring{border-color:var(--gold);box-shadow:0 0 0 5px rgba(154,107,18,.2)}
+.tnote{margin-top:4px;font-size:15.5px;color:var(--ink-2)}.tnote b{color:var(--ink)}.tnote .bell{color:var(--gold)}.tnote .muted{font-size:13.5px}
+.topcard.hc .modebox{margin-top:16px}
+@media (max-width:700px){.stop em{display:none}.topcard.hc h2{font-size:27px}.lvb{width:64px;height:64px}.lvb b{font-size:28px}}
+/* 4코스 독서판 = 이 판 끝나면 승급 (금색) */
+:root{--gold:#9a6b12;--gold-z:#fbf5e6}
+.zrow.up{background:var(--gold-z)}.upt{display:inline-block;margin-top:2px;font-size:12.5px;font-weight:800;color:var(--gold);border:1.5px solid var(--gold);padding:0 8px;border-radius:999px}
+.zrow .zs.bdl{color:var(--bd)}.zrow .zs.dim{color:#9a9890;font-weight:500;font-size:13px}
+.todo.t-up{border-left-color:var(--gold)!important;background:var(--gold-z)!important}.t-up .go{background:var(--gold)}.todo.t-up .st em{color:var(--gold)}
+/* 추천 책이 모자랄 때 */
+.shortp{border-top:6px solid var(--sl)}.shortp h3{color:var(--sl);font-size:18px;margin:0 0 6px}.shortp p{margin:6px 0;font-size:15.5px}
+.filltag{display:block;font-size:12.5px;font-weight:600;color:#7a4d00;margin-top:2px;white-space:normal}
+
+/* 2026-12-15 축하 준비 (금색) */
+.cel{border-top:6px solid var(--gold);padding:0!important;overflow:hidden}.cel>h3{padding:14px 20px;font-size:20px;color:var(--gold);border-bottom:1px solid #e4e2dd;margin:0}
+.celg{display:grid;grid-template-columns:1fr 1.35fr}.celg>div{padding:10px 18px 12px}.celg>div+div{border-left:1px solid #e4e2dd}
+.celg h4{font-size:16px;margin:4px 0 6px}.celg h4 span{font-weight:500;font-size:13px;color:var(--ink-3);margin-left:6px}
+.crow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #e4e2dd;font-size:15px;min-height:52px}.crow:last-child{border-bottom:0}
+.crow b{font-family:var(--head);font-size:18px;min-width:3.4em;cursor:pointer}.crow .cs{color:var(--ink-3)}.crow em{font-style:normal;font-weight:800;font-size:14px;color:var(--ink-3);margin-left:auto;white-space:nowrap}
+.crow em.hot{color:#fff;background:var(--gold);padding:2px 10px;border-radius:999px}
+.crow.done{opacity:.55}.crow.done em{background:none;color:var(--bd)}
+.awb{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--gold);color:var(--gold);background:#fff;border-radius:999px;padding:6px 14px;min-height:40px;white-space:nowrap;cursor:pointer}
+.crow.done .awb{border-color:#cfccc5;color:var(--ink-3);font-weight:500}
+.celfoot{margin:0;padding:8px 18px 12px;font-size:13px;color:var(--ink-3);border-top:1px solid #e4e2dd}
+@media (max-width:760px){.celg{grid-template-columns:1fr}.celg>div+div{border-left:0;border-top:1px solid #e4e2dd}}
 </style>
 </head>
-<body><div class="trialbar">🧪 체험판이에요 — ‘📁 넣었어요’는 이 기기에만 저장돼서 마음껏 눌러 봐도 돼요. 그 밖의 것(독서판·체크·문구)은 실제와 같이 저장되니 보기만 해 주세요.</div>
+<body><div class="trialbar">🧪 체험판이에요 — 새 화면(레벨·코스 막대, 축하 준비, 책이 모자랄 때)을 미리 보는 곳이에요. 독서판·체크·넣은 책·‘준비했어요’는 진짜 앱과 같이 저장돼요.</div>
 <div class="wrap" id="app"></div>
 <script src="covers.js"></script>
 <script>
@@ -441,15 +485,16 @@ const LV = v => String(v) === "0" ? "기초" : v + "레벨";
 const num = v => { const n = parseFloat(String(v).replace(/[,%]/g, "")); return isNaN(n) ? null : n; };
 // 공용 설정 (2026-12-07 원장님: "어디서 보든 똑같게"): 그룹 직접 지정·이해도 안정·추천 체크·권수·독서판 목표/응원 문구·월말 리포트 글은
 // 구글 시트 '앱설정' 탭에 저장해서 노트북 파일 앱·인터넷판·다른 기기가 같은 값을 봄 (바뀐 기록은 '앱설정기록' 탭). 열쇠가 없는 화면만 이 기기에 저장.
-const SHARED_RE = /^(group|stable|sel|cnt|goal|cheer|report|rtalk|rtrain|pin):/;
+const SHARED_RE = /^(group|stable|sel|cnt|goal|cheer|report|rtalk|rtrain|pin|file|award):/; // award: 생일·상장 준비 표시 (2026-12-15) // file: 학생 파일에 넣은 책 (2026-12-14)
 let SHARED = null, sharedOn = false, sharedErr = "";
-const sharedPend = {}; let sharedTimer = null;
+const sharedPend = {}, sharedEarly = {}; let sharedTimer = null; // sharedEarly: 공용 설정을 받아 오기 전에 바꾼 값 (받아 온 뒤 공용으로 올림, 2026-12-14)
 function sharedFlush(){ sharedTimer = null; const ent = Object.entries(sharedPend); if (!ent.length) return; ent.forEach(([k]) => delete sharedPend[k]);
   boardCall("settingsSet", [ent, store.get("who", "") || ""]).catch(e => { sharedErr = "선생님이 고른 내용을 공용으로 저장하지 못했어요: " + (e.message || e); ent.forEach(([k,v]) => { if (!(k in sharedPend)) sharedPend[k] = v; }); render(); }); }
 const store = { get(k, d){ if (sharedOn && SHARED && SHARED_RE.test(k)) return k in SHARED ? SHARED[k] : d;
                   try { const v = localStorage.getItem("bookapp:" + k); return v ? JSON.parse(v) : d; } catch { return d; } },
                 set(k, v){ try { if (v === null || v === undefined) localStorage.removeItem("bookapp:" + k); else localStorage.setItem("bookapp:" + k, JSON.stringify(v)); } catch {}
-                  if (sharedOn && SHARED && SHARED_RE.test(k)) { if (v === null || v === undefined) delete SHARED[k]; else SHARED[k] = v; sharedPend[k] = v ?? null; clearTimeout(sharedTimer); sharedTimer = setTimeout(sharedFlush, 1200); } },
+                  if (sharedOn && SHARED && SHARED_RE.test(k)) { if (v === null || v === undefined) delete SHARED[k]; else SHARED[k] = v; sharedPend[k] = v ?? null; clearTimeout(sharedTimer); sharedTimer = setTimeout(sharedFlush, 1200); }
+                  else if (sharedOn && !SHARED && SHARED_RE.test(k)) sharedEarly[k] = v ?? null; },
                 del(k){ store.set(k, null); } };
 window.addEventListener("beforeunload", () => { if (Object.keys(sharedPend).length) sharedFlush(); });
 const tbl = rows => { const h = rows[0]; return rows.slice(1).map(r => Object.fromEntries(h.map((k, i) => [k, r[i] ?? ""]))); };
@@ -530,8 +575,8 @@ const manualOf = id => { const v = store.get("group:" + id, null); return v && v
 const groupOf = id => { const m = manualOf(id); return m && m !== "move" ? m : autoGroup(students.find(x => String(x["리드인 학생번호"]) === String(id))).g; };
 const inMove = id => BELL.has(String(id)) || manualOf(id) === "move";
 // 3코스 이동 목표 권수 (원장님 확정 2026-12-02, notice.html과 같음): 현재 레벨 3코스 책 중 70% 이상인 책만 셈
-function course3Target(s){ const g = num(s["학년"]), lv = num(s["레벨"]);
-  if (g !== null && lv !== null && g >= 5 && lv <= g - 2) return 30; if (g !== null && lv !== null && lv === g) return 50; return 40; }
+// 2026-12-15 원장님: 우리 학원 아이들 중간값 28권 기준 — 잘하는 20 · 안정적인 28 · 집중관리 36 (그 전 30·40·50은 학년 기준)
+function course3Target(s){ const g = groupOf(String(s["리드인 학생번호"])); return ({ top: 20, stable: 28, focus: 36 })[g] || 28; }
 function c3Panel(s){
   const c = course3Info(s), tgt = course3Target(s), P = { "어휘":"어휘 — 낱말 뜻 알기", "사실":"사실 — 내용 정확히 확인", "추론":"추론 — 숨은 뜻 짐작", "비판":"비판 — 내 생각으로 판단" };
   const max = Math.max(1, ...c.reading.map(r=>r.n));
@@ -586,6 +631,8 @@ const boardCall = (fn, args) => { const read = !!BOARD_READ[fn];
 if (BOARD_KEY) { sharedOn = true;
   boardCall("settingsGet", []).then(o => {
     SHARED = o || {};
+    for (const [k, v] of Object.entries(sharedEarly)) { if (v === null) delete SHARED[k]; else SHARED[k] = v; sharedPend[k] = v; delete sharedEarly[k]; }
+    if (Object.keys(sharedPend).length) { clearTimeout(sharedTimer); sharedTimer = setTimeout(sharedFlush, 1200); }
     // 이 기기에만 있던 값은 처음 한 번 공용으로 올림 (공용에 이미 있으면 공용 값이 우선)
     try { if (!localStorage.getItem("bookapp:sharedMoved")) { const up = [];
       for (let i = 0; i < localStorage.length; i++) { const lk = localStorage.key(i); if (!lk.startsWith("bookapp:")) continue; const k = lk.slice(8);
@@ -621,18 +668,56 @@ window.addEventListener("message", e => {
   if (e.data.ok) { try { sessionStorage.setItem("bookapp:back", JSON.stringify(view)); } catch {} location.reload(); }
   else { alert("갱신하지 못했어요.\n" + e.data.error); render(); }
 });
-// 체험(2026-12-14): 책장 학생 파일에 넣은 책 — 체험판은 이 기기에만 저장
-const FILES = () => store.get("trialFile", {}) || {};
-const fileOf = id => { id = String(id); const read = readSet(id); return (FILES()[id] || []).filter(x => { const b = bookOf(x.t); return !(b ? readOf(b, read) : read.has(norm(x.t))); }); };
-const fileOthers = (t, id) => students.filter(s => String(s["리드인 학생번호"]) !== String(id) && fileOf(s["리드인 학생번호"]).some(x => norm(x.t) === norm(t))).map(s => s["이름"]);
+// 2026-12-14 원장님: 책장 학생 파일에 넣은 책 — 공용 저장 file:학생번호 (모든 기기에서 같게). 아이가 리드인에서 진단하면 목록에서 저절로 빠짐
+const fileRaw = id => { const v = store.get("file:" + id, []); return Array.isArray(v) ? v : []; };
+const fileOf = id => { id = String(id); const read = readSet(id); return fileRaw(id).filter(x => { const b = bookOf(x.t); return !(b ? readOf(b, read) : read.has(norm(x.t))); }); };
+let FILEIDX = null; // 그리기마다 한 번만 만듦 (render 처음에 비움): 책 이름 → 그 책이 파일에 있는 아이들
+const fileOthers = (t, id) => { if (!FILEIDX) { FILEIDX = new Map(); for (const s of students) { const sid = String(s["리드인 학생번호"]); for (const x of fileOf(sid)) { const k = norm(x.t); if (!FILEIDX.has(k)) FILEIDX.set(k, []); FILEIDX.get(k).push([sid, s["이름"]]); } } }
+  return (FILEIDX.get(norm(t)) || []).filter(o => o[0] !== String(id)).map(o => o[1]); };
 const todayMD = () => { const d = new Date(); return (d.getMonth() + 1) + "/" + d.getDate(); };
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-fin],[data-fout]"); if (!a) return; e.preventDefault();
-  const id = String(view.sid), F = FILES(), L = F[id] || [];
+  const id = String(view.sid), L = fileRaw(id).slice();
   if (a.dataset.fin) { if (!L.some(x => x.t === a.dataset.fin)) L.push({ t: a.dataset.fin, at: todayMD(), who: store.get("who", "") || "선생님" }); }
   else { const i = L.findIndex(x => x.t === a.dataset.fout); if (i >= 0 && confirm("‘" + a.dataset.fout + "’을(를) 파일에서 뺐나요?")) L.splice(i, 1); else return; }
-  F[id] = L; store.set("trialFile", F); render(); });
+  store.set("file:" + id, L.length ? L : null); render(); });
 function filePanel(s){ const id = String(s["리드인 학생번호"]), L = fileOf(id);
   return `<div class="panel fpanel"><h3>📁 지금 파일에 있는 책 ${L.length ? L.length + "권" : ""}</h3>${L.length ? L.map(x => `<div class="frow"><b>${esc(x.t)}</b><span class="meta">${esc(x.at)} · ${esc(x.who)}</span><span style="flex:1"></span><button class="fbtn out" data-fout="${esc(x.t)}">뺐어요</button></div>`).join("") : '<div class="muted small">아직 없어요. 아래 목록에서 책을 골라 책장에서 꺼낸 뒤 <b>📁 넣었어요</b>를 눌러 주세요. 아이가 리드인에서 진단하면 저절로 빠져요.</div>'}</div>`; }
+// 2026-12-15 원장님: 코스마다 다음 코스까지 읽을 기준 권수 — 이해도 그룹별 (잘하는 · 안정적인 · 집중관리). 기록 부족은 안정적인과 같게
+// 1·2코스는 리드인 종(다음 코스 가능)이 뜨면 막대가 끝까지 참. 3코스는 처음 점수 70% 이상인 책만 셈. 4코스는 독서판 한 판을 다 읽으면 승급(독서판이 없으면 7권)
+const CTGT = { "1": { top: 12, stable: 15, focus: 18 }, "2": { top: 8, stable: 10, focus: 12 }, "3": { top: 20, stable: 28, focus: 36 } };
+const GLAB = { top: "잘하는", stable: "안정적인", focus: "집중관리", none: "기록 부족" };
+const CNAME = { "1": "문학·인문", "2": "사회·과학·예술", "3": "테라피", "4": "진로" };
+function courseProg(s){
+  const id = String(s["리드인 학생번호"]), lv = String(s["레벨"]), c = String(s["코스"]), g = groupOf(id);
+  const rows = (firstDiag[id] || []).filter(d => String(d["학생 코스"]) === c && String(d["도서 레벨"]) === lv && (d["학생 레벨"] === undefined || String(d["학생 레벨"]) === lv));
+  if (c === "4" && onBoard(id)) { histLoad(id); const last = histLast(id);
+    if (last) { const read = readSet(id), tot = last.books.length, n = last.books.filter(b => b.done || read.has(norm(b.t))).length; return { n, tgt: tot, board: last.ver, bell: false }; } }
+  const n = c === "3" ? rows.filter(d => num(d["점수"]) >= 70).length : rows.length;
+  const tgt = c === "4" ? 7 : (CTGT[c] ? (CTGT[c][g] || CTGT[c].stable) : 0);
+  return { n, tgt, bell: BELL.has(id) && (c === "1" || c === "2") };
+}
+function courseTrack(s){
+  const c = num(s["코스"]); if (!(c >= 1 && c <= 4)) return `<div class="tnote">기초 과정이에요</div>`;
+  const p = courseProg(s), f = p.bell ? 0.93 : Math.min(1, p.tgt ? p.n / p.tgt : 0), pos = ((c - 1) + f) / 4 * 100;
+  const stops = [1, 2, 3, 4, 5].map(k => `<div class="stop ${k < c ? "past" : k === c ? "now" : "next"}" style="left:${(k - 1) * 25}%"><i></i><b>${k < 5 ? k + "코스" : "승급"}</b>${k < 5 ? `<em>${CNAME[k]}</em>` : ""}</div>`).join("");
+  const what = c === 4 ? "승급" : (c + 1) + "코스", left = Math.max(0, p.tgt - p.n), lvT = LV(s["레벨"]);
+  const note = p.board ? `4코스 마지막 독서판(${p.board}판) <b>${p.tgt}권 중 ${p.n}권</b> 읽음 · ${left ? `승급까지 <b>${left}권</b>` : "<b>다 읽었어요 — 승급할 때예요</b>"}`
+    : `${c}코스에서 ${esc(lvT)} 책 <b>${p.n}권</b> 읽음${c === 3 ? " (처음 점수 70% 이상)" : ""} · ${p.bell ? `<b class="bell">🔔 리드인에 ${what} 종이 떴어요</b>` : left ? `${what}까지 <b>약 ${left}권</b>` : `<b>${what} 기준만큼 읽었어요</b>`} <span class="muted">(${c === 4 ? "독서판이 없어 7권으로 봐요" : `${GLAB[groupOf(s["리드인 학생번호"])] || "기록 부족"} 아이 기준 ${p.tgt}권`})</span>`;
+  return `<div class="track"><div class="rail"><span class="fill" style="width:${pos}%"></span>${stops}<span class="me ${p.bell ? "ring" : ""}" style="left:${pos}%"></span></div><div class="tnote">${note}</div></div>`;
+}
+// 추천 책이 모자랄 때 (2026-12-15 원장님): 왜 모자란지 보여 주고, 빼 두었던 책(지표 없는 책 → 여러 이야기 책)으로 채우고 이유를 적음, 코스 옮길 때라고 알려 줌
+const FILLWHY = { noind: "채운 책 · 지표 없는 책 — 아직 다른 아이들 이해도 기록이 없어 난이도를 몰라요", multi: "채운 책 · 여러 이야기 책 — 이야기마다 인물·배경이 바뀌어 힘들어할 수 있어요" };
+function shortNote(s, R){
+  const base = num(R.lv) <= 2 ? 12 : 9, nf = R.fill.size;
+  if (R.avail + nf >= base) return nf ? `<div class="panel shortp"><p style="margin:0">조건에 맞는 안 읽은 책이 ${R.avail}권이라, 이번에 빼 두었던 책 <b>${nf}권</b>을 뒤에 더 넣었어요. 책 이름 아래에 왜 빼 두었던 책인지 적었어요.</p></div>` : "";
+  const id = String(s["리드인 학생번호"]), c = num(R.course), ex = R.excluded;
+  const gone = [`이미 읽은 책 ${ex.read}권`, ex.notOwned ? `학원에 없는 책 ${ex.notOwned}권` : "", ex.easy ? `이 아이에게 쉬운 책 ${ex.easy}권` : ""].filter(Boolean).join(", ");
+  const move = c === 1 || c === 2 ? `<p><b>이 코스 책을 거의 다 읽었어요. ${c + 1}코스로 옮길 때예요.</b>${BELL.has(id) ? " 리드인에도 다음 코스 종이 떴어요 🔔" : ""}</p><a class="btn small" style="text-decoration:none" target="_blank" href="notice.html?m=${esc(id)}:${c + 1}:${c}">🖨 ${c}→${c + 1}코스 안내문</a>`
+    : c === 3 ? `<p><b>이 레벨 3코스 책을 거의 다 읽었어요.</b> 4코스로 옮길지 원장님이 정해 주세요.</p>`
+    : c === 4 ? `<p><b>이 레벨 진로 책을 거의 다 읽었어요. 승급할 때예요.</b> 레벨 올리기는 원장님이 확인해 주세요.</p>` : "";
+  return `<div class="panel shortp"><h3>책이 모자라요 — 안 읽은 ${esc(LV(R.lv))} ${esc(CNAME[R.course] || "")} 책이 ${R.avail ? R.avail + "권뿐이에요" : "하나도 없어요"}</h3>
+    <p>${gone}은 빼고 센 거예요.${R.pinned.length ? ` 원장님이 넣은 책 ${R.pinned.length}권은 따로 맨 위에 있어요.` : ""} ${nf ? `이번에 빼 두었던 책 <b>${nf}권</b>(지표 없는 책·여러 이야기 책)으로 채웠어요. 책 이름 아래에 이유를 적었어요.` : (R.g === "focus" || R.g === "none" ? `${R.g === "focus" ? "집중관리" : "기록이 부족한"} 아이라 지표 없는 책·여러 이야기 책으로 채우지 않았어요.` : "더 채울 책도 없어요.")}</p>${move}</div>`;
+}
 function topCard(s){
   const id = String(s["리드인 학생번호"]), m = modeOf(id), lv = s["레벨"], course = String(s["코스"]); let body = "";
   if (m.k === "board") { histLoad(id); const h = HIST[id], last = h && h.length ? h[h.length - 1] : null;
@@ -641,7 +726,9 @@ function topCard(s){
   else if (m.k === "sel") { const read = readSet(id); const left = pinTitles(id).filter(t => { const b = bookOf(t); return b && !readOf(b, read); });
     body = `<div class="mt">📌 선택 도서 · ${m.left}권 남음</div>${m.left <= 3 ? '<div class="ms warn">곧 떨어져요 — 책을 더 넣어 주세요</div>' : ""}<div class="mchips">${left.map(t => `<span>${esc(t)}</span>`).join("")}</div><div class="ma"><button class="linkbtn" data-board="on">독서판으로 바꾸기</button></div>`; }
   else body = `<div class="mt">🙂 자율</div><div class="ms">추천 15권에서 골라 주세요</div><div class="ma"><button class="linkbtn" data-board="on">독서판 시작하기</button></div>`;
-  return `<div class="panel topcard"><div><h2>${esc(s["이름"])}</h2><div class="sub">초${esc(s["학년"])} · ${esc(LV(lv))} · ${esc(COURSE[course] || course + "코스")}</div></div><div class="modebox ${m.cls}">${body}</div></div>`;
+  return `<div class="panel topcard hc"><div class="hcrow"><div class="lvb ${String(lv) === "0" ? "base" : ""}"><b>${String(lv) === "0" ? "기초" : esc(lv)}</b>${String(lv) === "0" ? "" : "<span>레벨</span>"}</div>
+    <div class="hcmain"><div class="hcname"><h2>${esc(s["이름"])}</h2><span class="gr">초${esc(s["학년"])}</span>${(g => `<span class="grp g-${g}">${GLAB[g] || "기록 부족"}</span>`)(groupOf(id))}</div>${courseTrack(s)}</div></div>
+    <div class="modebox ${m.cls}">${body}</div></div>`;
 }
 function boardBanner(s){
   const id = s["리드인 학생번호"];
@@ -767,7 +854,7 @@ function recommend(s){
   // 여러 이야기 책(단편집·옛이야기 모음, 2026-12-07 원장님): 이야기마다 인물·배경이 바뀌어 아이들이 힘들어함.
   // 이해도가 중간 이상 편하게 나오는 학생(안정·잘하는)에게만 넣음. 집중관리·기록 부족 학생은 뺌. 연작(같은 주인공)은 해당 없음.
   const multiOk = g==="stable" || g==="top";
-  const cand = [];
+  const cand = [], held = []; // held: 이번에 빼 두었던 책 (모자랄 때 채움)
   for (const b of books){
     if (String(b["레벨"]).replace("레벨","") !== lv || !okCourse(b)) continue;
     if (String(b["추천할 판"]).startsWith("추천 안 함")) { excluded.other++; continue; }
@@ -775,9 +862,9 @@ function recommend(s){
     if (String(b["비고"]).startsWith("추천 제외")) { excluded.banned++; continue; }
     const keys = [norm(b["도서명"]), norm(b["같은 책 묶음(구판·개정판)"])].filter(Boolean);
     if (keys.some(k => read.has(k))) { excluded.read++; continue; }
-    if (b["여러 이야기"]==="여러 이야기" && !multiOk) { excluded.multi++; continue; }
+    if (b["여러 이야기"]==="여러 이야기" && !multiOk) { excluded.multi++; held.push([b, "multi"]); continue; }
     const rule = b["지표 없는 책 추천 규칙"];
-    if (rule.startsWith("학생 이해도 안정") && !stable) { excluded.noIndicator++; continue; }
+    if (rule.startsWith("학생 이해도 안정") && !stable) { excluded.noIndicator++; held.push([b, "noind"]); continue; }
     cand.push(b);
   }
   const pct = b => num(b["평균 이해도"]), pg = b => num(b["쪽수(서점·1~3레벨)"]);
@@ -863,9 +950,12 @@ function recommend(s){
   // 학생 화면 '원장님이 고른 책 넣기' 칸에서 넣고 뺌(공용 저장 pin:학생번호). 추천 목록 맨 위에 붙임. 이미 읽은 책은 저절로 빠짐
   const pinned = pinTitles(id).map(t => bookOf(t)).filter(b => b && !readOf(b, read));
   const top = ordered.filter(b => !pinned.includes(b));
-  const list = [...pinned, ...top.slice(0, 15)];
+  const avail = top.length, fill = new Map();
+  // 집중관리·기록 부족 아이에게는 빼 두었던 책을 채우지 않음 (원장님 2026-12-15)
+  if (avail < 15 && multiOk) for (const [b, why] of [...held.filter(x => x[1] === "noind"), ...held.filter(x => x[1] === "multi")]) { if (avail + fill.size >= 15) break; if (!pinned.includes(b)) fill.set(b, why); }
+  const list = [...pinned, ...top.slice(0, 15), ...fill.keys()];
   const more = top.slice(0, BOARD_MAX12); // 1·2코스 독서판을 더 늘릴 때 이어서 넣을 책 (같은 순서)
-  return { list, more, pinned, excluded, cand: cand.length, g, stable, course, lv, weak, weakG, base, lvAvg, exp, path, prevG, mixInfo };
+  return { list, more, pinned, avail, fill, excluded, cand: cand.length, g, stable, course, lv, weak, weakG, base, lvAvg, exp, path, prevG, mixInfo };
 }
 function recView(s){
   const id = s["리드인 학생번호"], R = recommend(s);
@@ -887,10 +977,10 @@ function recView(s){
     <li>재독 점수만으로 난이도를 올리지 않습니다.</li></ul>
     <label class="row small" style="margin-top:8px;gap:6px;display:flex"><input type="checkbox" id="stable" ${R.stable?"checked":""}> 이 학생은 이해도가 안정적임 (1~4레벨 지표 없는 책 포함 · 기준 수치 미정이라 직접 표시)</label></div>`;
   return `<div class="stack">${boardBanner(s)}${filePanel(s)}
-  <div class="tablewrap"><table class="rect"><thead><tr><th style="width:34px"></th><th>도서명</th><th>장르</th><th>테라피</th><th>구분</th><th class="r">평균 이해도</th>${R.exp?`<th class="r">이 학생 예상</th>`:""}<th class="r">쪽수</th><th>비고</th></tr></thead><tbody>
-  ${R.list.map((b,i)=>{ const on = sel ? sel.includes(b["도서명"]) : i < (num(R.lv)<=2?12:9); return `<tr><td><input type="checkbox" class="pick" data-t="${esc(b["도서명"])}" ${on?"checked":""}></td><td>${esc(b["도서명"])}${R.pinned&&R.pinned.includes(b)?` <span class="chip c-tbd">원장님이 넣은 책</span>`:""}${(o=>o.length?`<span class="ftag">📁 ${esc(o.join(", "))} 파일에 있음</span>`:"")(fileOthers(b["도서명"], id))}${fileOf(id).some(x=>norm(x.t)===norm(b["도서명"]))?`<span class="ftag" style="background:#e3f1e6;color:#23683a">📁 이 아이 파일에 있음</span>`:`<button class="fbtn" data-fin="${esc(b["도서명"])}">📁 넣었어요</button>`}</td><td>${R.weakG&&R.weakG.includes(b["장르"])?`<span class="chip c-warn">${esc(b["장르"])}</span>`:esc(b["장르"])}</td><td>${R.weak&&R.weak.includes(b["테라피 영역"])?`<span class="chip c-warn">${esc(b["테라피 영역"])}</span>`:esc(b["테라피 영역"])}</td><td>${esc(b["구분"])}${b["진로영역"]?" · "+esc(b["진로영역"]):""}</td><td class="r num">${num(b["평균 이해도"])?esc(b["평균 이해도"]):"<span class='chip c-tbd'>지표 없음</span>"}</td>${R.exp?`<td class="r num">${R.exp(b)??"—"}</td>`:""}<td class="r num">${b["쪽수(서점·1~3레벨)"]?esc(b["쪽수(서점·1~3레벨)"])+"쪽":"—"}</td><td class="small muted">${esc(b["비고"])}</td></tr>`; }).join("") || `<tr><td colspan="9" class="muted">조건에 맞는 책이 없습니다.</td></tr>`}
+  ${shortNote(s, R)}<div class="tablewrap"><table class="rect"><thead><tr><th style="width:34px"></th><th>도서명</th><th>장르</th><th>테라피</th><th>구분</th><th class="r">평균 이해도</th>${R.exp?`<th class="r">이 학생 예상</th>`:""}<th class="r">쪽수</th><th>비고</th></tr></thead><tbody>
+  ${R.list.map((b,i)=>{ const on = sel ? sel.includes(b["도서명"]) : i < (num(R.lv)<=2?12:9); return `<tr><td><input type="checkbox" class="pick" data-t="${esc(b["도서명"])}" ${on?"checked":""}></td><td>${esc(b["도서명"])}${R.pinned&&R.pinned.includes(b)?` <span class="chip c-tbd">원장님이 넣은 책</span>`:""}${R.fill&&R.fill.has(b)?`<span class="filltag">${FILLWHY[R.fill.get(b)]}</span>`:""}${(o=>o.length?`<span class="ftag">📁 ${esc(o.join(", "))} 파일에 있음</span>`:"")(fileOthers(b["도서명"], id))}${fileOf(id).some(x=>norm(x.t)===norm(b["도서명"]))?`<span class="ftag" style="background:#e3f1e6;color:#23683a">📁 이 아이 파일에 있음</span>`:`<button class="fbtn" data-fin="${esc(b["도서명"])}">📁 넣었어요</button>`}</td><td>${R.weakG&&R.weakG.includes(b["장르"])?`<span class="chip c-warn">${esc(b["장르"])}</span>`:esc(b["장르"])}</td><td>${R.weak&&R.weak.includes(b["테라피 영역"])?`<span class="chip c-warn">${esc(b["테라피 영역"])}</span>`:esc(b["테라피 영역"])}</td><td>${esc(b["구분"])}${b["진로영역"]?" · "+esc(b["진로영역"]):""}</td><td class="r num">${num(b["평균 이해도"])?esc(b["평균 이해도"]):"<span class='chip c-tbd'>지표 없음</span>"}</td>${R.exp?`<td class="r num">${R.exp(b)??"—"}</td>`:""}<td class="r num">${b["쪽수(서점·1~3레벨)"]?esc(b["쪽수(서점·1~3레벨)"])+"쪽":"—"}</td><td class="small muted">${esc(b["비고"])}</td></tr>`; }).join("") || `<tr><td colspan="9" class="muted">조건에 맞는 책이 없습니다.</td></tr>`}
   </tbody></table></div>
-  <p class="note">후보 ${R.cand}권 중 ${R.list.length}권. 체크한 책으로 ‘독서판 만들기’ 탭에서 독서판을 만듭니다. 15권이 안 될 때의 처리 방식은 아직 정하지 않았습니다.</p>
+  <p class="note">추천 ${R.list.length}권${R.pinned.length ? ` (원장님이 넣은 책 ${R.pinned.length}권 포함)` : ""}${R.fill.size ? ` · 모자라서 빼 두었던 책 ${R.fill.size}권을 채웠어요` : ""}. 체크한 책으로 ‘독서판 만들기’ 탭에서 독서판을 만듭니다.</p>
   <div><button class="btn primary" data-tab="board">체크한 책으로 독서판 만들기</button></div>
   ${pinBox(s)}
   <details class="dirmore"><summary>이 목록을 어떻게 골랐는지 보기</summary>${dirHtml}</details></div>`;
@@ -1066,7 +1156,7 @@ function boardView(s){
   const goal = store.get("goal:" + id, `${LV(lv)} 책 ${cnt}권 완독하기!`);
   const autoCheer = boardCheer(s, cnt), cheer = store.get("cheer:" + id, autoCheer);
   const list = pool.slice(0, cnt);
-  return `<div class="stack">${boardBanner(s)}${localNote}
+  return `<div class="stack">${boardBanner(s)}${localNote}${shortNote(s, R)}
   <div class="panel boardctl">
     <div><label>권수 <span class="muted">(1~2레벨 기본 12권 · 3레벨 이상 9권 · 1·2코스는 20권까지 늘릴 수 있어요)</span></label><div class="row"><button class="btn" data-cnt="-1">−</button><span class="big num" style="font-size:22px">${cnt}</span><button class="btn" data-cnt="1">+</button><span class="small muted">${c12 ? `체크한 책 ${picked.length}권${cnt > picked.length ? ` + 추천 순서대로 ${cnt - picked.length}권 더` : ""} · 1·2코스는 ${pool.length}권까지` : `체크한 책 ${picked.length}권 중`}</span></div></div>
     <div><label for="goal">독서 목표</label><input type="text" id="goal" value="${esc(goal)}"></div>
@@ -1253,8 +1343,10 @@ function card(s, extra){
 // 디자인 B+C (2026-12-14): 전체 학생은 읽는 방식별 색 구역(독서판 초록 · 선택 도서 파랑 · 자율 회색)
 function zrow(s){
   const id = String(s["리드인 학생번호"]), m = modeOf(id), nf = fileOf(id).length;
-  const right = m.k === "sel" ? `<i class="zs ${m.left <= 3 ? "warn" : ""}">${m.left ? m.left + "권 남음" : "다 읽음"}</i>` : "";
-  return `<button class="zrow" data-open="${esc(id)}"><span><b>${esc(s["이름"])}</b><span class="lv">${esc(LV(s["레벨"]))} · ${esc(s["코스"])}코스</span>${nf ? `<span class="fc">📁 파일 ${nf}권</span>` : ""}</span>${right}</button>`;
+  const up = m.k === "board" && String(s["코스"]) === "4", br = m.k === "board" ? boardLeft(id) : null;
+  const right = m.k === "sel" ? `<i class="zs ${m.left <= 3 ? "warn" : ""}">${m.left ? m.left + "권 남음" : "다 읽음"}</i>`
+    : br ? (br.left !== undefined ? `<i class="zs bdl ${br.left <= 3 ? "warn" : ""}">${br.left ? br.left + "권 남음" : "다 읽음"}</i>` : br.none ? `<i class="zs dim">인쇄한 판 없음</i>` : "") : "";
+  return `<button class="zrow ${up ? "up" : ""}" data-open="${esc(id)}"><span><b>${esc(s["이름"])}</b><span class="lv">${esc(LV(s["레벨"]))} · ${esc(s["코스"])}코스</span>${up ? `<span class="upt">🎓 이 판 끝나면 승급</span>` : ""}${nf ? `<span class="fc">📁 파일 ${nf}권</span>` : ""}</span>${right}</button>`;
 }
 const ZONES = [["board", "📚 독서판", "z-board"], ["sel", "📌 선택 도서", "z-sel"], ["free", "🙂 자율", "z-free"]];
 function zones(list){
@@ -1263,33 +1355,72 @@ function zones(list){
   if (fM) { const Z = ZONES.find(x => x[0] === fM); return `<div class="zones one">${z(Z[1], Z[2], list)}</div>`; }
   return `<div class="zones">${ZONES.map(([k, lab, cls]) => z(lab, cls, list.filter(s => modeOf(s["리드인 학생번호"]).k === k))).join("")}</div>`;
 }
+// 읽는 방식을 알려면 공용 설정(넣은 책)과 독서판 명단이 다 와야 함. 못 받아 오면(오류) 그때는 있는 값으로 보여 줌
+const modeReady = () => !BOARD_KEY || ((!sharedOn || SHARED) && BOARD !== null);
+const zonesWait = list => `<div class="zones one"><div class="zone z-free"><h4>⏳ 읽는 방식 불러오는 중…<span>${list.length}명</span></h4><div class="zbody">${list.map(zrow).join("")}</div></div></div>`;
 function nameList(){
   const list = students.filter(s => fmOk(s) && nameMatch(s["이름"], q) && (!fLv || String(s["레벨"])===fLv) && (!fC || String(s["코스"])===fC)).sort((a,b)=>a["이름"].localeCompare(b["이름"],"ko"));
-  return `${fmBar()}<div class="row between small muted" style="margin:4px 0 8px"><span>${q||fLv||fC||fM?`찾은 학생 ${list.length}명`:`전체 ${list.length}명 · 가나다순`}</span></div>
-    ${list.length ? zones(list) : `<p class="muted">‘${esc(q)}’에 맞는 학생이 없어요.</p>`}`;
+  return `${modeReady() ? fmBar() : ""}<div class="row between small muted" style="margin:4px 0 8px"><span>${q||fLv||fC||fM?`찾은 학생 ${list.length}명`:`전체 ${list.length}명 · 가나다순`}</span></div>
+    ${list.length ? (modeReady() ? zones(list) : zonesWait(list)) : `<p class="muted">‘${esc(q)}’에 맞는 학생이 없어요.</p>`}`;
 }
 function boardLeft(id){ histLoad(String(id)); const h = HIST[String(id)]; if (h == null) return { wait: true }; const last = h.length ? h[h.length - 1] : null; if (!last) return { none: true };
   const read = readSet(id); return { left: last.books.filter(b => !b.done && !read.has(norm(b.t))).length, ver: last.ver }; }
 function needBox(){
+  if (!modeReady()) return "";
   const bd = students.filter(s => onBoard(s["리드인 학생번호"])).map(s => ({ s, r: boardLeft(s["리드인 학생번호"]) }));
   const wait = bd.some(x => x.r.wait);
-  const bNeed = bd.filter(x => x.r.left !== undefined && x.r.left <= 3).sort((a, b) => a.r.left - b.r.left), bNone = bd.filter(x => x.r.none);
+  const up = bd.filter(x => String(x.s["코스"]) === "4").sort((a, b) => (a.r.left ?? 99) - (b.r.left ?? 99));
+  const bNeed = bd.filter(x => String(x.s["코스"]) !== "4" && x.r.left !== undefined && x.r.left <= 3).sort((a, b) => a.r.left - b.r.left), bNone = bd.filter(x => x.r.none);
   const sNeed = students.map(s => ({ s, m: modeOf(s["리드인 학생번호"]) })).filter(x => x.m.k === "sel" && x.m.left <= 3).sort((a, b) => a.m.left - b.m.left);
   const tag = (t, c) => `<em style="color:${c}">${t}</em>`;
-  if (!bNeed.length && !sNeed.length) return "";
+  if (!bNeed.length && !sNeed.length && !up.length) return "";
   // 디자인 B (2026-12-14): 한 줄에 한 아이 + 해야 할 단추 하나. 누르면 그 아이 화면(독서판 탭 / 넣은 책·추천 탭)으로 감
   const todo = (s, kind, st, go) => { const id = String(s["리드인 학생번호"]), nf = fileOf(id).length;
     return `<button class="todo t-${kind}" data-open="${esc(id)}"><b>${esc(s["이름"])}</b><span class="lv">${esc(LV(s["레벨"]))} · ${esc(s["코스"])}코스</span><span class="st">${st}${nf ? ` <span class="fc">· 📁 파일 ${nf}권</span>` : ""}</span><span class="go">${go}</span></button>`; };
   return `<div class="panel need"><h3>📋 지금 준비해야 할 아이</h3>
+    ${up.length ? `<div class="sub2">🎓 이 독서판 끝나면 승급</div>${up.map(x => todo(x.s, "up", x.r.left !== undefined ? (x.r.left ? `4코스 마지막 독서판 <em>${x.r.left}권 남음</em>` : "4코스 독서판 <em>다 읽음 — 승급할 때예요</em>") : x.r.none ? "4코스 독서판 · 아직 인쇄한 판 없음" : "4코스 독서판", "📚 독서판 보기")).join("")}` : ""}
     ${bNeed.length ? `<div class="sub2">📚 새 독서판 만들 아이</div>${bNeed.map(x => todo(x.s, "board", x.r.left ? `독서판 <em>${x.r.left}권 남음</em>` : "독서판 <em>다 읽음</em>", "📚 새 판 만들기")).join("")}` : ""}
     ${sNeed.length ? `<div class="sub2">📌 책 넣어 줄 아이</div>${sNeed.map(x => todo(x.s, "sel", x.m.left ? `선택 도서 <em>${x.m.left}권 남음</em>` : "선택 도서 <em>다 읽음</em>", "📌 책 넣기")).join("")}` : ""}</div>`;
 }
+// ===== 축하 준비 (원장님 2026-12-15): 생일·독서진단 상장 =====
+// 생일: 리드인 우리학원 관리 생년월일(월·일만, 앱 자료 '생일'). 2주 전부터 생일 지나고 3일까지 보임. '준비했어요' 누르면 생일 지나면 빠짐
+// 상장: 리드인 독서진단 권수(학생요약 '진단 권수')가 100·200·300·400권을 넘은 지 15권 안이면 '상장 준비', 5권 안 남았으면 '곧'. '줬어요' 누르면 빠짐
+const BDAY = new Map(tbl(D["생일"] || [["리드인 학생번호", "이름", "생일"]]).map(r => [String(r["리드인 학생번호"]), String(r["생일"])]));
+const awardOf = id => { const v = store.get("award:" + id, null); return v && typeof v === "object" ? v : {}; };
+const WD = ["일", "월", "화", "수", "목", "금", "토"];
+function celebBox(){
+  if (!modeReady()) return "";
+  const now = new Date(); now.setHours(0, 0, 0, 0); const yr = now.getFullYear();
+  const bd = [];
+  for (const s of students) { const id = String(s["리드인 학생번호"]), v = BDAY.get(id); if (!v || !/^\d{2}-\d{2}$/.test(v)) continue;
+    const [m, d] = v.split("-").map(Number); let x = new Date(yr, m - 1, d); if ((x - now) / 864e5 < -3) x = new Date(yr + 1, m - 1, d);
+    const dd = Math.round((x - now) / 864e5); if (dd > 14) continue; const key = "b" + x.getFullYear(), done = awardOf(id)[key];
+    if (done && dd < 0) continue; bd.push({ s, id, x, dd, key, done }); }
+  bd.sort((a, b) => a.dd - b.dd);
+  const aw = [];
+  for (const s of students) { const id = String(s["리드인 학생번호"]), n = num(s["진단 권수"]); if (n === null) continue;
+    for (const m of [100, 200, 300, 400]) { const key = "m" + m;
+      if (n >= m && n - m <= 15 && !awardOf(id)[key]) aw.push({ s, id, m, n, key, now: true });
+      else if (n < m && m - n <= 5) aw.push({ s, id, m, n, key, now: false }); } }
+  aw.sort((a, b) => (b.now - a.now) || (a.now ? b.m - a.m : (a.m - a.n) - (b.m - b.n)));
+  const noBd = students.filter(s => !BDAY.has(String(s["리드인 학생번호"])) && String(s["레벨"]) !== "").map(s => s["이름"]);
+  if (!bd.length && !aw.length) return "";
+  const nm = (s, id) => `<b data-open="${esc(id)}">${esc(s["이름"])}</b>`;
+  return `<div class="panel cel"><h3>🎉 축하 준비</h3><div class="celg">
+    <div><h4>🎂 생일 <span>2주 안</span></h4>${bd.map(b => `<div class="crow ${b.done ? "done" : ""}">${nm(b.s, b.id)}<span class="cs">${b.x.getMonth() + 1}월 ${b.x.getDate()}일 (${WD[b.x.getDay()]})</span><em class="${!b.done && b.dd <= 3 ? "hot" : ""}">${b.done ? "✓ 준비함" : b.dd > 0 ? "D-" + b.dd : b.dd === 0 ? "오늘!" : (-b.dd) + "일 지남"}</em><button class="awb" data-aw="${esc(b.id)}|${b.key}">${b.done ? "취소" : "준비했어요"}</button></div>`).join("") || '<div class="muted small" style="padding:8px 0">2주 안에 생일인 아이가 없어요</div>'}</div>
+    <div><h4>🏅 독서진단 상장 <span>100·200·300·400권</span></h4>${aw.map(a => `<div class="crow">${nm(a.s, a.id)}<span class="cs">지금 ${a.n}권</span><em class="${a.now ? "hot" : ""}">${a.now ? a.m + "권 상장 준비" : a.m + "권까지 " + (a.m - a.n) + "권"}</em>${a.now ? `<button class="awb" data-aw="${esc(a.id)}|${a.key}">줬어요</button>` : ""}</div>`).join("") || '<div class="muted small" style="padding:8px 0">곧 상장 받을 아이가 없어요</div>'}</div></div>
+    ${noBd.length ? `<p class="celfoot">생일 자료가 없는 아이: ${noBd.map(esc).join(", ")}</p>` : ""}</div>`;
+}
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-aw]"); if (!a) return; e.preventDefault();
+  const [id, key] = a.dataset.aw.split("|"), o = { ...awardOf(id) };
+  if (o[key]) delete o[key]; else o[key] = todayMD() + " " + (store.get("who", "") || "선생님");
+  store.set("award:" + id, Object.keys(o).length ? o : null); render(); });
 function homeBooks(){
   const rec = recentIds().map(id => students.find(s => String(s["리드인 학생번호"])===id)).filter(Boolean);
   const lvs = [...new Set(students.map(s=>String(s["레벨"])))].sort((a,b)=>a-b), cs = ["1","2","3","4"];
   const pills = (lab, key, cur, opts) => `<div class="frow2"><span class="flab">${lab}</span>${[["","전체"], ...opts].map(([v,l]) => `<button class="pill ${cur===v?"on":""}" data-${key}="${v}">${l}</button>`).join("")}</div>`;
   return `<div class="stack">
-  ${needBox()}
+  ${celebBox()}${needBox()}
   <div class="panel allp"><h3>전체 학생</h3>
     <input type="text" id="q" value="${esc(q)}" placeholder="🔍 학생 이름 검색 (초성도 돼요: ㅈㅇㅊ)" autocomplete="off" style="font-size:18px;padding:12px 14px;width:100%">
     ${rec.length?`<div class="row small" style="gap:6px;margin-top:8px"><span class="muted">⏱ 최근 본 학생</span>${rec.map(s=>`<button class="btn small" data-open="${esc(s["리드인 학생번호"])}">${esc(s["이름"])}</button>`).join("")}</div>`:""}
@@ -1384,7 +1515,7 @@ document.addEventListener("click", e => {
 
 let rsT = null; function renderSoon(){ if (rsT) return; rsT = setTimeout(() => { rsT = null; render(); }, 80); }
 function render(){
-  MODE = new Map(); if (rsT) { clearTimeout(rsT); rsT = null; }
+  MODE = new Map(); FILEIDX = null; if (rsT) { clearTimeout(rsT); rsT = null; }
   const s = view.sid ? students.find(x => x["리드인 학생번호"] === view.sid) : null;
   $("#app").innerHTML = header() + (sharedErr ? `<div class="panel" style="background:#fdecea;color:#b33;margin-bottom:10px">${esc(sharedErr)}</div>` : "") + (view.name==="student" && s ? studentView(s) : homeTabs());
   if (view.name !== "student" && (view.home||"books")==="books") { const i = document.getElementById("q"); if (i && !("ontouchstart" in window)) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
