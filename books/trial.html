@@ -269,6 +269,28 @@ details.more>summary,details.dirmore>summary{color:var(--ink);font-weight:800}
 .fbtn.out{border-color:var(--low);color:var(--low)}
 th{background:#e3e7ec;color:var(--ink);font-weight:800}
 .rect td:nth-child(2){font-size:16.5px;font-weight:700;color:var(--ink)}
+/* ===== 2026-12-14 세련되게 B: 먹색 + 은은한 진색 (색은 상태에만) — 원장님: "색상은 조금 더 세련되게" ===== */
+:root{--ink:#22262d;--ink-2:#353a43;--ink-3:#525863;--bg:#f2f1ee;
+  --bd:#3f6e58;--sl:#3d5a8a;--fr:#5b616b;--low:#a8433a}
+.need{border-top:6px solid var(--low)}
+.need>h3{background:#fff;color:var(--low);border-bottom:1px solid #e4e2dd}
+.allp>h3{background:#fff;color:var(--ink);border-bottom:1px solid #e4e2dd;border-top:6px solid var(--ink)}
+.todo{border:1px solid #e0ddd6;border-left:8px solid;box-shadow:0 1px 2px rgba(34,38,45,.06)}
+.todo b{font-weight:800}
+.todo .go{box-shadow:none;border-radius:999px;padding:12px 20px}
+.todo .st em{border-radius:999px;padding:2px 12px}
+.zone{border:1px solid #dcd9d2}
+.zone h4{background:#fff!important;color:var(--ink);border-bottom:4px solid}
+.z-board h4{border-color:var(--bd);color:var(--bd)}.z-sel h4{border-color:var(--sl);color:var(--sl)}.z-free h4{border-color:var(--fr);color:var(--fr)}.z-low h4{border-color:var(--low);color:var(--low)}
+.zone h4 span{background:var(--bg)}
+.zrow b{font-weight:800}
+.zrow .zs{border-radius:999px;padding:3px 11px}
+.pill.on,.fm button.k-all.on{background:var(--ink);border-color:var(--ink)!important}
+.modebox{border-width:1px;border-color:#dcd9d2!important;border-top:6px solid}
+.modebox.m-board{border-top-color:var(--bd)!important}.modebox.m-sel{border-top-color:var(--sl)!important}.modebox.m-low{border-top-color:var(--low)!important}.modebox.m-free{border-top-color:var(--fr)!important}
+.modebox .mt{background:#fff!important}.m-board .mt{color:var(--bd)}.m-sel .mt{color:var(--sl)}.m-low .mt{color:var(--low)}.m-free .mt{color:var(--fr)}
+.fpanel{border:1px solid #dcd9d2;border-top:6px solid var(--sl)}.fpanel h3{background:#fff;color:var(--sl)}
+.topcard h2{font-weight:800}
 /* board */
 .boardctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:700px){.boardctl{grid-template-columns:minmax(0,1fr)}}
