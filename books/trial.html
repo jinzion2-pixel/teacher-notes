@@ -109,6 +109,9 @@ details.more{border:1px solid var(--line);border-radius:12px;background:var(--su
 .fpanel{border:2px solid #9bb7e6;background:#f5f8fe}.fpanel h3{margin:0 0 6px}.frow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #d5def0;font-size:15px}.frow:first-of-type{border-top:0}.frow .meta{font-size:12.5px;color:var(--ink-3)}
 details.dirmore{border:1px solid var(--line);border-radius:12px;background:var(--surface)}details.dirmore>summary{cursor:pointer;padding:10px 14px;font-size:14px;color:var(--ink-3)}details.dirmore .direction{margin:0 10px 10px}
 .need h3{margin:0 0 4px}.need .ngrid{margin-top:6px}.ncard .fc{font-size:11.5px;color:#8a5a00}
+.frow2{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}.flab{font-weight:700;font-size:14px;min-width:38px;color:var(--ink)}
+.pill{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:6px 13px;cursor:pointer;min-height:36px}.pill.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.fm button{font-size:15px!important;padding:6px 13px!important;min-height:36px}
 .trialbar{position:sticky;top:0;z-index:50;background:#fff4d6;border-bottom:1px solid #f0d58a;padding:6px 12px;font-size:13px;text-align:center}.ncard em{font-style:normal;font-size:12px;color:#b4361f;font-weight:700}
 .lowp{border-left:5px solid #d9534f}
 .hometabs button{font-size:16px;padding:10px 18px}
@@ -1060,6 +1063,7 @@ let q = "", fLv = "", fC = "", fM = "";
 const fmOk = s => { if (!fM) return true; const m = modeOf(s["리드인 학생번호"]); return fM === "low" ? m.k === "sel" && m.left <= 3 : m.k === fM; };
 const fmBar = () => { const all = students.map(s => modeOf(s["리드인 학생번호"])); const n = k => k === "low" ? all.filter(m => m.k === "sel" && m.left <= 3).length : k ? all.filter(m => m.k === k).length : all.length;
   return `<div class="fm">${[["","전체"],["board","📚 독서판"],["sel","📌 선택 도서"],["free","🙂 자율"],["low","🔴 선택 도서 곧 떨어짐"]].map(([k,l])=>`<button class="${fM===k?"on":""}" data-fm="${k}">${l} ${n(k)}</button>`).join("")}</div>`; };
+document.addEventListener("click", e => { const p = e.target.closest && e.target.closest("[data-flv],[data-fcs]"); if (!p) return; if (p.dataset.flv !== undefined) fLv = p.dataset.flv; else fC = p.dataset.fcs; render(); });
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-fm]"); if (!b) return; fM = b.dataset.fm; const n = document.getElementById("nlist"); if (n) n.innerHTML = nameList(); });
 const recentIds = () => store.get("recent", []);
 function card(s, extra){
@@ -1079,24 +1083,21 @@ function needBox(){
   const bNeed = bd.filter(x => x.r.left !== undefined && x.r.left <= 3).sort((a, b) => a.r.left - b.r.left), bNone = bd.filter(x => x.r.none);
   const sNeed = students.map(s => ({ s, m: modeOf(s["리드인 학생번호"]) })).filter(x => x.m.k === "sel" && x.m.left <= 3).sort((a, b) => a.m.left - b.m.left);
   const tag = (t, c) => `<em style="color:${c}">${t}</em>`;
-  return `<div class="panel need"><h3>✋ 지금 손이 필요한 아이</h3><div class="muted small">이름을 누르면 바로 그 일을 할 수 있는 화면이 열려요.</div>
-    <div class="kicker" style="margin-top:10px">📚 새 독서판 준비 (남은 책 3권 이하)</div>
-    <div class="ngrid">${bNeed.map(x => card(x.s, tag(x.r.left ? "남은 책 " + x.r.left + "권" : "다 읽음", "#b4361f"))).join("") || `<span class="muted small">${wait ? "독서판 기록 불러오는 중…" : "지금은 없어요."}</span>`}</div>
-    ${bNone.length ? `<details style="margin-top:6px"><summary class="small muted" style="cursor:pointer">앱에 인쇄 기록이 없는 독서판 아이 ${bNone.length}명 (종이로만 만든 판이라 남은 권수를 몰라요)</summary><div class="ngrid">${bNone.map(x => card(x.s)).join("")}</div></details>` : ""}
-    <div class="kicker" style="margin-top:12px">📌 책 넣어 줄 아이 (선택 도서 3권 이하)</div>
-    <div class="ngrid">${sNeed.map(x => card(x.s)).join("") || '<span class="muted small">지금은 없어요.</span>'}</div></div>`;
+  if (!bNeed.length && !sNeed.length) return "";
+  return `<div class="panel need"><h3>📋 지금 준비해야 할 아이</h3>
+    ${bNeed.length ? `<div class="kicker" style="margin-top:10px">📚 새 독서판 만들 아이 (남은 책 3권 이하)</div><div class="ngrid">${bNeed.map(x => card(x.s, tag(x.r.left ? "남은 책 " + x.r.left + "권" : "다 읽음", "#b4361f"))).join("")}</div>` : ""}
+    ${sNeed.length ? `<div class="kicker" style="margin-top:10px">📌 책 넣어 줄 아이 (선택 도서 3권 이하)</div><div class="ngrid">${sNeed.map(x => card(x.s)).join("")}</div>` : ""}</div>`;
 }
 function homeBooks(){
   const rec = recentIds().map(id => students.find(s => String(s["리드인 학생번호"])===id)).filter(Boolean);
   const lvs = [...new Set(students.map(s=>String(s["레벨"])))].sort((a,b)=>a-b), cs = ["1","2","3","4"];
+  const pills = (lab, key, cur, opts) => `<div class="frow2"><span class="flab">${lab}</span>${[["","전체"], ...opts].map(([v,l]) => `<button class="pill ${cur===v?"on":""}" data-${key}="${v}">${l}</button>`).join("")}</div>`;
   return `<div class="stack">
-  <div class="panel"><label for="q" style="font-size:15px;color:var(--ink)">🔍 학생 이름 검색 <span class="muted small">(초성도 돼요: ㅈㅇㅊ)</span></label>
-    <input type="text" id="q" value="${esc(q)}" placeholder="이름 또는 초성" autocomplete="off" style="font-size:18px;padding:10px 12px">
-    ${rec.length?`<div class="row small" style="gap:6px;margin-top:10px"><span class="muted">⏱ 최근 본 학생</span>${rec.map(s=>`<button class="btn small" data-open="${esc(s["리드인 학생번호"])}">${esc(s["이름"])}</button>`).join("")}</div>`:""}</div>
   ${needBox()}
-  <div class="panel"><div class="row between"><h3>전체 학생</h3><div class="row small">
-    <select id="fLv"><option value="">레벨 전체</option>${lvs.map(v=>`<option value="${v}" ${fLv===v?"selected":""}>${esc(LV(v))}</option>`).join("")}</select>
-    <select id="fC"><option value="">코스 전체</option>${cs.map(v=>`<option value="${v}" ${fC===v?"selected":""}>${v}코스</option>`).join("")}</select></div></div>
+  <div class="panel"><h3 style="margin:0 0 10px">전체 학생</h3>
+    <input type="text" id="q" value="${esc(q)}" placeholder="🔍 학생 이름 검색 (초성도 돼요: ㅈㅇㅊ)" autocomplete="off" style="font-size:18px;padding:12px 14px;width:100%">
+    ${rec.length?`<div class="row small" style="gap:6px;margin-top:8px"><span class="muted">⏱ 최근 본 학생</span>${rec.map(s=>`<button class="btn small" data-open="${esc(s["리드인 학생번호"])}">${esc(s["이름"])}</button>`).join("")}</div>`:""}
+    <div style="margin-top:12px">${pills("레벨", "flv", fLv, lvs.map(v => [v, LV(v)]))}${pills("코스", "fcs", fC, cs.map(v => [v, v + "코스"]))}</div>
     <div id="nlist">${nameList()}</div></div></div>`;
 }
 // ===== 🗺 리드인·트레이닝 현황 (원장님 2026-12-06: 원할 때 들어가서 보는 화면) =====
