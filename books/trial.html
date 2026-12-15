@@ -433,7 +433,8 @@ label{font-size:13px;font-weight:500;color:var(--ink-2);display:block;margin-bot
 @media (max-width:700px){.stop em{display:none}.topcard.hc h2{font-size:27px}.lvb{width:64px;height:64px}.lvb b{font-size:28px}}
 /* 4코스 독서판 = 이 판 끝나면 승급 (금색) */
 :root{--gold:#9a6b12;--gold-z:#fbf5e6}
-.zrow.up{background:var(--gold-z)}.upt{display:inline-block;margin-top:2px;font-size:12.5px;font-weight:800;color:var(--gold);border:1.5px solid var(--gold);padding:0 8px;border-radius:999px}
+.zrow.up{background:var(--gold-z)}
+.zrow.hit,.zrow.hit:hover{background:#fff1a8;box-shadow:inset 5px 0 0 #f0b400;border-radius:10px} /* 이름 검색으로 찾은 학생 */.upt{display:inline-block;margin-top:2px;font-size:12.5px;font-weight:800;color:var(--gold);border:1.5px solid var(--gold);padding:0 8px;border-radius:999px}
 .zrow .zs{font-size:16.5px;padding:5px 13px;min-width:5.2em;text-align:center}
 .career{border-top:6px solid var(--gold)}.career h3{color:var(--gold);margin:0 0 6px}.career .cnote{margin:0 0 10px;font-size:15px}
 .crr{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #eee;font-size:16px}.crr .no{width:24px;color:#8a8880;font-weight:700}.crr.done b{color:#8a8880;text-decoration:line-through}.crr .ok{color:#23683a;font-weight:800}
@@ -1467,7 +1468,7 @@ function zrow(s){
   const up = (m.k === "board" && String(s["코스"]) === "4") || isCareer(s), br = m.k === "board" ? boardLeft(id) : null;
   const right = m.k === "sel" ? `<i class="zs ${m.left <= 3 ? "warn" : ""}">${m.left ? m.left + "권 남음" : "다 읽음"}</i>`
     : br ? (br.left !== undefined ? `<i class="zs bdl ${br.left <= 3 ? "warn" : ""}">${br.left ? br.left + "권 남음" : "다 읽음"}</i>` : br.none ? `<i class="zs dim">인쇄한 판 없음</i>` : "") : "";
-  return `<button class="zrow ${up ? "up" : ""}" data-open="${esc(id)}"><span><b>${esc(s["이름"])}</b><span class="lv">${esc(LV(s["레벨"]))} · ${esc(s["코스"])}코스</span>${up ? `<span class="upt">🎓 ${m.k === "sel" ? "다 읽으면 승급" : "이 판 끝나면 승급"}</span>` : ""}${nf ? `<span class="fc">📁 파일 ${nf}권</span>` : ""}</span>${right}</button>`;
+  return `<button class="zrow ${up ? "up" : ""} ${q.trim() ? "hit" : ""}" data-open="${esc(id)}"><span><b>${esc(s["이름"])}</b><span class="lv">${esc(LV(s["레벨"]))} · ${esc(s["코스"])}코스</span>${up ? `<span class="upt">🎓 ${m.k === "sel" ? "다 읽으면 승급" : "이 판 끝나면 승급"}</span>` : ""}${nf ? `<span class="fc">📁 파일 ${nf}권</span>` : ""}</span>${right}</button>`;
 }
 const ZONES = [["board", "📚 독서판", "z-board"], ["sel", "📌 선택 도서", "z-sel"], ["free", "🙂 자율", "z-free"]];
 function zones(list){
