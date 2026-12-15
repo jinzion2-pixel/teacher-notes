@@ -1478,25 +1478,36 @@ function awardList(){ // 2026-11-01 이후 넘은 상장: 아직 안 준 것 + �
       out.push({ s, id, m, n, dt, give, key, done }); } }
   return out.sort((a, b) => a.give.localeCompare(b.give) || b.m - a.m || a.dt.localeCompare(b.dt) || a.s["이름"].localeCompare(b.s["이름"], "ko"));
 }
-function awardGroups(){ const g = new Map(); for (const a of awardList()) (g.get(a.give) || g.set(a.give, []).get(a.give)).push(a); return [...g.entries()]; }
+// 독서노트 우수작 (2026-12-15 원장님): 리드인 독서노트 갤러리에 '장검'으로 뽑힌 노트. 갱신 때 새로 뽑히면 data.js '우수작'에 들어옴 (refresh-scripts/data.mjs).
+// 독서진단 상장과 같은 묶음: 뽑힌 걸 안 달의 다음 달 첫째 주에 상 주고 독서왕 게시도 같이. 준 기록 = award:학생번호 { g노트번호 }.
+function galList(){ const out = [], now = awYm();
+  for (const r of tbl(D["우수작"] || [["noteId", "리드인 학생번호", "이름", "책", "레벨", "장르", "뽑힌 날"]])) { const id = String(r["리드인 학생번호"]), s = students.find(x => String(x["리드인 학생번호"]) === id); if (!s) continue;
+    const dt = String(r["뽑힌 날"]).slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) continue;
+    const give = [ymAdd(dt.slice(0, 7), 1), AW_FIRST].sort()[1], key = "g" + r["noteId"], done = awardOf(id)[key] || "";
+    if (done && give < now) continue;
+    out.push({ g: 1, s, id, m: 0, n: 0, dt, give, key, done, book: String(r["책"]).replace(/^\[[^\]]*\]/, "").replace(/\(\d{4}\.\d{2}\)$/, "").trim() }); }
+  return out.sort((a, b) => a.give.localeCompare(b.give) || a.s["이름"].localeCompare(b.s["이름"], "ko")); }
+function awardGroups(){ const g = new Map(); for (const a of [...awardList(), ...galList()]) (g.get(a.give) || g.set(a.give, []).get(a.give)).push(a); return [...g.entries()].sort((a, b) => a[0].localeCompare(b[0])); }
 function awardLine(s){ // 학생 화면: 받은 상장 · 받을 상장 · 다음 상장까지
   const id = String(s["리드인 학생번호"]), n = num(s["진단 권수"]); if (n === null) return "";
   const got = awGotMax(id), wait = awardList().filter(a => a.id === id && !a.done), next = Math.floor(n / 100) * 100 + 100;
-  const parts = [got ? `받은 상장 ${got}권까지` : "", ...wait.map(a => `${a.m}권 상장은 ${ymLab(a.give)} 첫째 주에 받아요`), `다음 상장 ${next}권까지 ${next - n}권`].filter(Boolean);
+  const parts = [got ? `받은 상장 ${got}권까지` : "", ...wait.map(a => `${a.m}권 상장은 ${ymLab(a.give)} 첫째 주에 받아요`), ...galList().filter(a => a.id === id && !a.done).map(a => `독서노트 우수작 『${a.book}』 상은 ${ymLab(a.give)} 첫째 주에 받아요`), `다음 상장 ${next}권까지 ${next - n}권`].filter(Boolean);
   return `<div class="awline">🏅 ${parts.map(esc).join(" · ")}</div>`;
 }
 function printAward(give){
-  const L = (awardGroups().find(([k]) => k === give) || [give, []])[1]; if (!L.length) return;
-  const months = [...new Set(L.map(a => a.dt.slice(0, 7)))].sort(), period = months.length > 1 ? ymLab(months[0]).replace("월", "") + "~" + ymLab(months[months.length - 1]) : ymLab(months[0]);
+  const A = (awardGroups().find(([k]) => k === give) || [give, []])[1]; if (!A.length) return;
+  const L = A.filter(a => !a.g), G = A.filter(a => a.g);
+  const months = [...new Set(A.map(a => a.dt.slice(0, 7)))].sort(), period = months.length > 1 ? ymLab(months[0]).replace("월", "") + "~" + ymLab(months[months.length - 1]) : ymLab(months[0]);
   const yr = months[months.length - 1].slice(0, 4), ms = [...new Set(L.map(a => a.m))].sort((a, b) => b - a);
   const old = document.getElementById("printArea"); if (old) old.remove();
   const box = document.createElement("div"); box.id = "printArea"; box.className = "pcert";
-  box.innerHTML = `<section class="pc-list"><h2>🏅 독서진단 상장 명단</h2><div class="pmeta">${esc(yr)}년 ${esc(period)}에 넘은 아이 · ${esc(ymLab(give))} 첫째 주에 같이 줘요 · ${L.length}명 · 리드인 장검점</div>
-    <table><thead><tr><th>이름</th><th>학년</th><th>상장</th><th>넘은 날</th><th>지금 권수</th><th>상장 준비</th><th>줬어요</th></tr></thead><tbody>
-    ${L.map(a => `<tr><td class="nm">${esc(a.s["이름"])}</td><td>초${esc(a.s["학년"])}</td><td><b>${a.m}권</b></td><td>${+a.dt.slice(5, 7)}/${+a.dt.slice(8)}</td><td>${a.n}권</td><td></td><td>${a.done ? "✓" : ""}</td></tr>`).join("")}</tbody></table>
+  box.innerHTML = `<section class="pc-list"><h2>🏅 ${esc(ymLab(give))} 첫째 주 상장 명단</h2><div class="pmeta">${esc(yr)}년 ${esc(period)} · 독서진단 상장과 독서노트 우수작 상장을 같이 주고, 독서왕 게시도 같이 해요 · ${new Set(A.map(a => a.id)).size}명 · 리드인 장검점</div>
+    ${L.length ? `<h3 style="margin:10px 0 4px">독서진단 상장</h3><table><thead><tr><th>이름</th><th>학년</th><th>상장</th><th>넘은 날</th><th>지금 권수</th><th>상장 준비</th><th>줬어요</th></tr></thead><tbody>
+    ${L.map(a => `<tr><td class="nm">${esc(a.s["이름"])}</td><td>${+a.s["학년"] > 6 ? "중" + (a.s["학년"] - 6) : "초" + esc(a.s["학년"])}</td><td><b>${a.m}권</b></td><td>${+a.dt.slice(5, 7)}/${+a.dt.slice(8)}</td><td>${a.n}권</td><td></td><td>${a.done ? "✓" : ""}</td></tr>`).join("")}</tbody></table>` : ""}
+    ${G.length ? `<h3 style="margin:14px 0 4px">📒 독서노트 우수작 (리드인 독서노트 갤러리)</h3><table><thead><tr><th>이름</th><th>학년</th><th>책</th><th>뽑힌 걸 안 날</th><th>어머님 안내</th><th>상장 준비</th><th>줬어요</th></tr></thead><tbody>${G.map(a => `<tr><td class="nm">${esc(a.s["이름"])}</td><td>${+a.s["학년"] > 6 ? "중" + (a.s["학년"] - 6) : "초" + esc(a.s["학년"])}</td><td>${esc(a.book)}</td><td>${+a.dt.slice(5, 7)}/${+a.dt.slice(8)}</td><td></td><td></td><td>${a.done ? "✓" : ""}</td></tr>`).join("")}</tbody></table>` : ""}
     <p class="pmeta">상장을 다 주면 앱 첫 화면 🏅 칸에서 ‘모두 줬어요’를 눌러 주세요.</p></section>
-    <section class="pc-post"><div class="pp-top">리드인 장검점</div><h1>${esc(period)} 독서왕</h1><p class="pp-sub">책을 꾸준히 읽어 독서진단 ${[...ms].sort((a, b) => a - b).join("·")}권 고개를 넘었어요.<br>모두 축하합니다!</p>
-    ${ms.map(m => `<div class="pp-g"><div class="pp-m">${m}권</div><div class="pp-n">${L.filter(a => a.m === m).map(a => `<span>${esc(a.s["이름"])}</span>`).join("")}</div></div>`).join("")}</section>`;
+    <section class="pc-post"><div class="pp-top">리드인 장검점</div><h1>${esc(period)} 독서왕</h1><p class="pp-sub">${L.length ? `책을 꾸준히 읽어 독서진단 ${[...ms].sort((a, b) => a - b).join("·")}권 고개를 넘었어요.` : ""}${L.length && G.length ? "<br>" : ""}${G.length ? "독서노트가 리드인 우수작으로 뽑혔어요." : ""}<br>모두 축하합니다!</p>
+    ${ms.map(m => `<div class="pp-g"><div class="pp-m">${m}권</div><div class="pp-n">${L.filter(a => a.m === m).map(a => `<span>${esc(a.s["이름"])}</span>`).join("")}</div></div>`).join("")}${G.length ? `<div class="pp-g"><div class="pp-m">📒 우수작</div><div class="pp-n">${G.map(a => `<span>${esc(a.s["이름"])}<small style="display:block;font-size:.5em;font-weight:400;margin-top:2px">『${esc(a.book)}』</small></span>`).join("")}</div></div>` : ""}</section>`;
   document.body.appendChild(box);
   const pg = document.createElement("style"); pg.id = "pgCert"; pg.textContent = "@page{size:A4 portrait;margin:12mm}"; document.head.appendChild(pg);
   document.body.classList.add("ptr");
@@ -1520,9 +1531,9 @@ function celebBox(){
   const nm = (s, id) => `<b data-open="${esc(id)}">${esc(s["이름"])}</b>`;
   return `<div class="panel cel"><h3>🎉 축하 준비</h3><div class="celg">
     <div><h4>🎂 생일 <span>2주 안</span></h4>${bd.map(b => `<div class="crow ${b.done ? "done" : ""}">${nm(b.s, b.id)}<span class="cs">${b.x.getMonth() + 1}월 ${b.x.getDate()}일 (${WD[b.x.getDay()]})</span><em class="${!b.done && b.dd <= 3 ? "hot" : ""}">${b.done ? "✓ 준비함" : b.dd > 0 ? "D-" + b.dd : b.dd === 0 ? "오늘!" : (-b.dd) + "일 지남"}</em><button class="awb" data-aw="${esc(b.id)}|${b.key}">${b.done ? "취소" : "준비했어요"}</button></div>`).join("") || '<div class="muted small" style="padding:8px 0">2주 안에 생일인 아이가 없어요</div>'}</div>
-    <div><h4>🏅 독서진단 상장 <span>한 달에 한 번 · 다음 달 첫째 주에 같이</span></h4>${AWG.map(([give, L]) => { const now = give <= awYm(), left = L.filter(a => !a.done);
-      return `<div class="awg ${now ? "now" : ""}"><div class="awgh"><b>${ymLab(give)} 첫째 주에 줄 상장</b><span>${now ? (left.length ? left.length + "명 · 이번 주에 줘요" : "다 줬어요") : "모으는 중 · " + L.length + "명"}</span></div>
-      ${L.map(a => `<div class="crow ${a.done ? "done" : ""}">${nm(a.s, a.id)}<span class="cs">${+a.dt.slice(5, 7)}/${+a.dt.slice(8)} 넘음</span><em class="${a.done ? "" : "hot"}">${a.done ? "✓ " + a.m + "권 줬어요" : a.m + "권"}</em><button class="awb" data-aw="${esc(a.id)}|${a.key}">${a.done ? "취소" : "줬어요"}</button></div>`).join("")}
+    <div><h4>🏅 상장·독서왕 <span>한 달에 한 번 · 다음 달 첫째 주에 같이</span></h4><p class="awnote" style="margin:2px 0 8px;font-size:13.5px;line-height:1.55;color:#5b4a2e;background:#fff6dc;border-radius:8px;padding:7px 10px">매달 첫째 주에 <b>독서진단 상장</b>(100권마다)과 <b>📒 독서노트 우수작 상장</b>을 같이 주고, <b>독서왕 게시</b>도 같이 해요. 우수작은 리드인 갱신 때 새로 뽑힌 노트가 저절로 들어와요.</p>${AWG.map(([give, L]) => { const now = give <= awYm(), left = L.filter(a => !a.done);
+      return `<div class="awg ${now ? "now" : ""}"><div class="awgh"><b>${ymLab(give)} 첫째 주에 줄 상장</b><span>${now ? (left.length ? new Set(left.map(a => a.id)).size + "명 · 이번 주에 줘요" : "다 줬어요") : "모으는 중 · " + new Set(L.map(a => a.id)).size + "명"}</span></div>
+      ${L.map(a => `<div class="crow ${a.done ? "done" : ""}">${nm(a.s, a.id)}<span class="cs">${a.g ? "📒 우수작 『" + esc(a.book) + "』" : +a.dt.slice(5, 7) + "/" + +a.dt.slice(8) + " 넘음"}</span><em class="${a.done ? "" : "hot"}">${a.g ? (a.done ? "✓ 우수작 줬어요" : "우수작") : a.done ? "✓ " + a.m + "권 줬어요" : a.m + "권"}</em><button class="awb" data-aw="${esc(a.id)}|${a.key}">${a.done ? "취소" : "줬어요"}</button></div>`).join("")}
       <div class="awact"><button class="awb" data-awprint="${give}">🖨 명단·독서왕 인쇄</button>${left.length ? `<button class="awb" data-awall="${give}">모두 줬어요</button>` : ""}</div></div>`; }).join("") || '<div class="muted small" style="padding:8px 0">지금 모으는 상장이 없어요</div>'}</div></div>
     ${noBd.length ? `<p class="celfoot">생일 자료가 없는 아이: ${noBd.map(esc).join(", ")}</p>` : ""}</div>`;
 }
@@ -1533,7 +1544,7 @@ document.addEventListener("click", e => { const a = e.target.closest && e.target
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-awall],[data-awprint]"); if (!a) return; e.preventDefault();
   if (a.dataset.awprint) { printAward(a.dataset.awprint); return; }
   const L = ((awardGroups().find(([k]) => k === a.dataset.awall) || [0, []])[1]).filter(x => !x.done); if (!L.length) return;
-  if (!confirm(`${ymLab(a.dataset.awall)} 첫째 주 상장 ${L.length}명을 모두 ‘줬어요’로 표시할까요?\n(${L.map(x => x.s["이름"] + " " + x.m + "권").join(", ")})`)) return;
+  if (!confirm(`${ymLab(a.dataset.awall)} 첫째 주 상장 ${L.length}명을 모두 ‘줬어요’로 표시할까요?\n(${L.map(x => x.s["이름"] + " " + (x.g ? "우수작" : x.m + "권")).join(", ")})`)) return;
   const who = todayMD() + " " + (store.get("who", "") || "선생님");
   for (const x of L) { const o = { ...awardOf(x.id) }; o[x.key] = who; store.set("award:" + x.id, o); }
   render(); });
