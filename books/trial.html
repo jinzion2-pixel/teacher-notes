@@ -341,6 +341,19 @@ label{font-size:13px;font-weight:500;color:var(--ink-2);display:block;margin-bot
   body.ptr #app{display:none}
   body.ptr #printArea{position:static}
 }
+#printArea.pcert{display:none}
+@media print{
+  #printArea.pcert{display:block;color:#111}
+  .pcert h2{margin:0 0 2px;font-size:20px}.pcert .pmeta{font-size:12px;color:#555;margin:4px 0 8px}
+  .pcert table{width:100%;border-collapse:collapse;font-size:14px}.pcert th{background:#f3eee0;text-align:left;border:1px solid #bbb;padding:6px 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pcert td{border:1px solid #ccc;padding:8px;height:22px}.pcert td.nm{font-weight:700;font-size:16px}
+  .pcert .pc-post{break-before:page;text-align:center;padding-top:10mm}
+  .pcert .pp-top{font-size:16px;color:#8a6a1a;letter-spacing:.1em}
+  .pcert h1{font-size:54px;margin:6mm 0 4mm;color:#8a5a00}
+  .pcert .pp-sub{font-size:19px;line-height:1.6;margin:0 0 10mm}
+  .pcert .pp-g{margin:0 0 9mm}.pcert .pp-m{display:inline-block;font-size:22px;font-weight:800;color:#fff;background:#c08a1e;border-radius:999px;padding:4px 22px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pcert .pp-n{margin-top:5mm;display:flex;flex-wrap:wrap;justify-content:center;gap:4mm 10mm}.pcert .pp-n span{font-size:34px;font-weight:800}
+}
 
 /* 2026-12-15 원장님: 학생 화면 맨 위 — 레벨 상자, 리드인처럼 1~4코스 막대(지금 어디쯤인지 ●), 이해도 그룹 */
 .topcard.hc{display:block;padding:20px 22px 18px}
@@ -389,6 +402,10 @@ label{font-size:13px;font-weight:500;color:var(--ink-2);display:block;margin-bot
 .awb{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--gold);color:var(--gold);background:#fff;border-radius:999px;padding:6px 14px;min-height:40px;white-space:nowrap;cursor:pointer}
 .crow.done .awb{border-color:#cfccc5;color:var(--ink-3);font-weight:500}
 .celfoot{margin:0;padding:8px 18px 12px;font-size:13px;color:var(--ink-3);border-top:1px solid #e4e2dd}
+.awg{border:1px solid #e4e2dd;border-radius:12px;padding:6px 12px 10px;margin:6px 0 10px}.awg.now{border:2px solid var(--gold);background:#fffaf0}
+.awgh{display:flex;align-items:baseline;gap:10px;padding:4px 0 2px}.awgh b{font-size:16px}.awgh span{font-size:13px;color:var(--ink-3);margin-left:auto}.awg.now .awgh span{color:var(--gold);font-weight:800}
+.awact{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding-top:8px}
+.awline{margin-top:10px;font-size:14px;color:#6b4a0c;background:#fff6dc;border-radius:10px;padding:7px 12px}
 @media (max-width:760px){.celg{grid-template-columns:1fr}.celg>div+div{border-left:0;border-top:1px solid #e4e2dd}}
 </style>
 </head>
@@ -738,7 +755,7 @@ function topCard(s){
   else body = `<div class="mt">🙂 자율</div><div class="ms">추천 15권에서 골라 주세요</div><div class="ma"><button class="linkbtn" data-board="on">독서판 시작하기</button></div>`;
   return `<div class="panel topcard hc"><div class="hcrow"><div class="lvb ${String(lv) === "0" ? "base" : ""}"><b>${String(lv) === "0" ? "기초" : esc(lv)}</b>${String(lv) === "0" ? "" : "<span>레벨</span>"}</div>
     <div class="hcmain"><div class="hcname"><h2>${esc(s["이름"])}</h2><span class="gr">초${esc(s["학년"])}</span>${(g => `<span class="grp g-${g}">${GLAB[g] || "기록 부족"}</span>`)(groupOf(id))}</div>${courseTrack(s)}</div></div>
-    <div class="modebox ${m.cls}">${body}</div></div>`;
+    <div class="modebox ${m.cls}">${body}</div>${awardLine(s)}</div>`;
 }
 function boardBanner(s){
   const id = s["리드인 학생번호"];
@@ -1439,6 +1456,55 @@ function needBox(){
 // 상장: 리드인 독서진단 권수(학생요약 '진단 권수')가 100·200·300·400권을 넘은 지 15권 안이면 '상장 준비', 5권 안 남았으면 '곧'. '줬어요' 누르면 빠짐
 const BDAY = new Map(tbl(D["생일"] || [["리드인 학생번호", "이름", "생일"]]).map(r => [String(r["리드인 학생번호"]), String(r["생일"])]));
 const awardOf = id => { const v = store.get("award:" + id, null); return v && typeof v === "object" ? v : {}; };
+// 상장 (2026-12-15 원장님): 한 달에 한 번 묶어서 줌. 매달 말일까지 100권 단위(100·200·300…)를 넘은 아이 → 다음 달 첫째 주에 같이 주고 '독서왕' 게시.
+// 2026-11-01부터 넘은 아이만 (그 전에 많이 지난 아이는 하지 않음). 첫 묶음은 11~12월 → 2027년 1월 첫째 주.
+// 넘은 날 = 진단기록에서 서로 다른 책을 진단한 순서로 m번째 책을 진단한 날 (리드인 진단 권수와 같음).
+// 받은 기록 = 공용 설정 award:학생번호 { m200: "12-15 선생님" }. 더 큰 상장을 받았으면 작은 것도 받은 것으로 봄 (종이 목록 26명은 "종이 기록"으로 넣음).
+const AW_START = "2026-11-01", AW_FIRST = "2027-01";
+const awYm = () => { const x = new Date(); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0"); }; // 이번 달 (ymOf는 위에서 다른 뜻으로 씀)
+const ymAdd = (ym, k) => { let [y, m] = ym.split("-").map(Number); m += k; while (m > 12) { m -= 12; y++; } return y + "-" + String(m).padStart(2, "0"); };
+const ymLab = ym => +ym.slice(5) + "월";
+const awKeys = id => Object.keys(awardOf(id)).filter(k => /^m\d+$/.test(k)).map(k => +k.slice(1));
+const awGotMax = id => Math.max(0, ...awKeys(id));
+function crossDates(id){ const seen = new Set(), out = [];
+  for (const d of [...(byStu[id] || [])].filter(d => d["구분"] === "진단").sort((a, b) => String(a["일시"]).localeCompare(String(b["일시"])))) { const b = String(d["리드인 도서ID"]); if (seen.has(b)) continue; seen.add(b); out.push(String(d["일시"]).slice(0, 10)); }
+  return out; }
+function awardList(){ // 2026-11-01 이후 넘은 상장: 아직 안 준 것 + 이번 묶음에서 준 것(done)
+  const out = [], now = awYm();
+  for (const s of students) { const id = String(s["리드인 학생번호"]), n = num(s["진단 권수"]); if (!(n >= 100)) continue; const ds = crossDates(id), A = awardOf(id);
+    for (let m = 100; m <= n; m += 100) { const dt = ds[m - 1]; if (!dt || dt < AW_START) continue;
+      const give = [ymAdd(dt.slice(0, 7), 1), AW_FIRST].sort()[1], key = "m" + m, done = A[key] && A[key] !== "종이 기록" ? A[key] : "";
+      if (!done && awKeys(id).some(k => k >= m)) continue; // 종이 기록이나 더 큰 상장으로 이미 받음
+      if (done && give < now) continue; // 지난 묶음에서 준 것은 숨김
+      out.push({ s, id, m, n, dt, give, key, done }); } }
+  return out.sort((a, b) => a.give.localeCompare(b.give) || b.m - a.m || a.dt.localeCompare(b.dt) || a.s["이름"].localeCompare(b.s["이름"], "ko"));
+}
+function awardGroups(){ const g = new Map(); for (const a of awardList()) (g.get(a.give) || g.set(a.give, []).get(a.give)).push(a); return [...g.entries()]; }
+function awardLine(s){ // 학생 화면: 받은 상장 · 받을 상장 · 다음 상장까지
+  const id = String(s["리드인 학생번호"]), n = num(s["진단 권수"]); if (n === null) return "";
+  const got = awGotMax(id), wait = awardList().filter(a => a.id === id && !a.done), next = Math.floor(n / 100) * 100 + 100;
+  const parts = [got ? `받은 상장 ${got}권까지` : "", ...wait.map(a => `${a.m}권 상장은 ${ymLab(a.give)} 첫째 주에 받아요`), `다음 상장 ${next}권까지 ${next - n}권`].filter(Boolean);
+  return `<div class="awline">🏅 ${parts.map(esc).join(" · ")}</div>`;
+}
+function printAward(give){
+  const L = (awardGroups().find(([k]) => k === give) || [give, []])[1]; if (!L.length) return;
+  const months = [...new Set(L.map(a => a.dt.slice(0, 7)))].sort(), period = months.length > 1 ? ymLab(months[0]).replace("월", "") + "~" + ymLab(months[months.length - 1]) : ymLab(months[0]);
+  const yr = months[months.length - 1].slice(0, 4), ms = [...new Set(L.map(a => a.m))].sort((a, b) => b - a);
+  const old = document.getElementById("printArea"); if (old) old.remove();
+  const box = document.createElement("div"); box.id = "printArea"; box.className = "pcert";
+  box.innerHTML = `<section class="pc-list"><h2>🏅 독서진단 상장 명단</h2><div class="pmeta">${esc(yr)}년 ${esc(period)}에 넘은 아이 · ${esc(ymLab(give))} 첫째 주에 같이 줘요 · ${L.length}명 · 리드인 장검점</div>
+    <table><thead><tr><th>이름</th><th>학년</th><th>상장</th><th>넘은 날</th><th>지금 권수</th><th>상장 준비</th><th>줬어요</th></tr></thead><tbody>
+    ${L.map(a => `<tr><td class="nm">${esc(a.s["이름"])}</td><td>초${esc(a.s["학년"])}</td><td><b>${a.m}권</b></td><td>${+a.dt.slice(5, 7)}/${+a.dt.slice(8)}</td><td>${a.n}권</td><td></td><td>${a.done ? "✓" : ""}</td></tr>`).join("")}</tbody></table>
+    <p class="pmeta">상장을 다 주면 앱 첫 화면 🏅 칸에서 ‘모두 줬어요’를 눌러 주세요.</p></section>
+    <section class="pc-post"><div class="pp-top">리드인 장검점</div><h1>${esc(period)} 독서왕</h1><p class="pp-sub">책을 꾸준히 읽어 독서진단 ${[...ms].sort((a, b) => a - b).join("·")}권 고개를 넘었어요.<br>모두 축하합니다!</p>
+    ${ms.map(m => `<div class="pp-g"><div class="pp-m">${m}권</div><div class="pp-n">${L.filter(a => a.m === m).map(a => `<span>${esc(a.s["이름"])}</span>`).join("")}</div></div>`).join("")}</section>`;
+  document.body.appendChild(box);
+  const pg = document.createElement("style"); pg.id = "pgCert"; pg.textContent = "@page{size:A4 portrait;margin:12mm}"; document.head.appendChild(pg);
+  document.body.classList.add("ptr");
+  const done = () => { box.remove(); pg.remove(); document.body.classList.remove("ptr"); window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  window.print();
+}
 const WD = ["일", "월", "화", "수", "목", "금", "토"];
 function celebBox(){
   if (!modeReady()) return "";
@@ -1449,24 +1515,29 @@ function celebBox(){
     const dd = Math.round((x - now) / 864e5); if (dd > 14) continue; const key = "b" + x.getFullYear(), done = awardOf(id)[key];
     if (done && dd < 0) continue; bd.push({ s, id, x, dd, key, done }); }
   bd.sort((a, b) => a.dd - b.dd);
-  const aw = [];
-  for (const s of students) { const id = String(s["리드인 학생번호"]), n = num(s["진단 권수"]); if (n === null) continue;
-    for (const m of [100, 200, 300, 400]) { const key = "m" + m;
-      if (n >= m && n - m <= 15 && !awardOf(id)[key]) aw.push({ s, id, m, n, key, now: true });
-      else if (n < m && m - n <= 5) aw.push({ s, id, m, n, key, now: false }); } }
-  aw.sort((a, b) => (b.now - a.now) || (a.now ? b.m - a.m : (a.m - a.n) - (b.m - b.n)));
+  const AWG = awardGroups();
   const noBd = students.filter(s => !BDAY.has(String(s["리드인 학생번호"])) && String(s["레벨"]) !== "").map(s => s["이름"]);
-  if (!bd.length && !aw.length) return "";
+  if (!bd.length && !AWG.length) return "";
   const nm = (s, id) => `<b data-open="${esc(id)}">${esc(s["이름"])}</b>`;
   return `<div class="panel cel"><h3>🎉 축하 준비</h3><div class="celg">
     <div><h4>🎂 생일 <span>2주 안</span></h4>${bd.map(b => `<div class="crow ${b.done ? "done" : ""}">${nm(b.s, b.id)}<span class="cs">${b.x.getMonth() + 1}월 ${b.x.getDate()}일 (${WD[b.x.getDay()]})</span><em class="${!b.done && b.dd <= 3 ? "hot" : ""}">${b.done ? "✓ 준비함" : b.dd > 0 ? "D-" + b.dd : b.dd === 0 ? "오늘!" : (-b.dd) + "일 지남"}</em><button class="awb" data-aw="${esc(b.id)}|${b.key}">${b.done ? "취소" : "준비했어요"}</button></div>`).join("") || '<div class="muted small" style="padding:8px 0">2주 안에 생일인 아이가 없어요</div>'}</div>
-    <div><h4>🏅 독서진단 상장 <span>100·200·300·400권</span></h4>${aw.map(a => `<div class="crow">${nm(a.s, a.id)}<span class="cs">지금 ${a.n}권</span><em class="${a.now ? "hot" : ""}">${a.now ? a.m + "권 상장 준비" : a.m + "권까지 " + (a.m - a.n) + "권"}</em>${a.now ? `<button class="awb" data-aw="${esc(a.id)}|${a.key}">줬어요</button>` : ""}</div>`).join("") || '<div class="muted small" style="padding:8px 0">곧 상장 받을 아이가 없어요</div>'}</div></div>
+    <div><h4>🏅 독서진단 상장 <span>한 달에 한 번 · 다음 달 첫째 주에 같이</span></h4>${AWG.map(([give, L]) => { const now = give <= awYm(), left = L.filter(a => !a.done);
+      return `<div class="awg ${now ? "now" : ""}"><div class="awgh"><b>${ymLab(give)} 첫째 주에 줄 상장</b><span>${now ? (left.length ? left.length + "명 · 이번 주에 줘요" : "다 줬어요") : "모으는 중 · " + L.length + "명"}</span></div>
+      ${L.map(a => `<div class="crow ${a.done ? "done" : ""}">${nm(a.s, a.id)}<span class="cs">${+a.dt.slice(5, 7)}/${+a.dt.slice(8)} 넘음</span><em class="${a.done ? "" : "hot"}">${a.done ? "✓ " + a.m + "권 줬어요" : a.m + "권"}</em><button class="awb" data-aw="${esc(a.id)}|${a.key}">${a.done ? "취소" : "줬어요"}</button></div>`).join("")}
+      <div class="awact"><button class="awb" data-awprint="${give}">🖨 명단·독서왕 인쇄</button>${left.length ? `<button class="awb" data-awall="${give}">모두 줬어요</button>` : ""}</div></div>`; }).join("") || '<div class="muted small" style="padding:8px 0">지금 모으는 상장이 없어요</div>'}</div></div>
     ${noBd.length ? `<p class="celfoot">생일 자료가 없는 아이: ${noBd.map(esc).join(", ")}</p>` : ""}</div>`;
 }
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-aw]"); if (!a) return; e.preventDefault();
   const [id, key] = a.dataset.aw.split("|"), o = { ...awardOf(id) };
   if (o[key]) delete o[key]; else o[key] = todayMD() + " " + (store.get("who", "") || "선생님");
   store.set("award:" + id, Object.keys(o).length ? o : null); render(); });
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-awall],[data-awprint]"); if (!a) return; e.preventDefault();
+  if (a.dataset.awprint) { printAward(a.dataset.awprint); return; }
+  const L = ((awardGroups().find(([k]) => k === a.dataset.awall) || [0, []])[1]).filter(x => !x.done); if (!L.length) return;
+  if (!confirm(`${ymLab(a.dataset.awall)} 첫째 주 상장 ${L.length}명을 모두 ‘줬어요’로 표시할까요?\n(${L.map(x => x.s["이름"] + " " + x.m + "권").join(", ")})`)) return;
+  const who = todayMD() + " " + (store.get("who", "") || "선생님");
+  for (const x of L) { const o = { ...awardOf(x.id) }; o[x.key] = who; store.set("award:" + x.id, o); }
+  render(); });
 function homeBooks(){
   const rec = recentIds().map(id => students.find(s => String(s["리드인 학생번호"])===id)).filter(Boolean);
   const lvs = [...new Set(students.map(s=>String(s["레벨"])))].sort((a,b)=>a-b), cs = ["1","2","3","4"];
