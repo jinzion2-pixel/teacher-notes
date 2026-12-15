@@ -353,6 +353,11 @@ label{font-size:13px;font-weight:500;color:var(--ink-2);display:block;margin-bot
   .pcert .pp-sub{font-size:19px;line-height:1.6;margin:0 0 10mm}
   .pcert .pp-g{margin:0 0 9mm}.pcert .pp-m{display:inline-block;font-size:22px;font-weight:800;color:#fff;background:#c08a1e;border-radius:999px;padding:4px 22px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .pcert .pp-n{margin-top:5mm;display:flex;flex-wrap:wrap;justify-content:center;gap:4mm 10mm}.pcert .pp-n span{font-size:34px;font-weight:800}
+  .pcert.only-list .pc-post{display:none}.pcert.only-post .pc-list{display:none}
+  .pcert.only-post .pc-post{break-before:auto;break-inside:avoid;box-sizing:border-box;min-height:266mm;border:5px double #c08a1e;border-radius:8mm;padding:11mm 8mm 8mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#fffaf0}
+  .pcert.only-post h1{font-size:60px;margin:3mm 0 3mm}.pcert.only-post .pp-sub{font-size:19px;margin:0 0 7mm}.pcert.only-post .pp-g{margin:0 0 6mm}.pcert.only-post .pp-n{margin-top:3mm;gap:2mm 9mm}.pcert.only-post .pp-n span{font-size:36px}
+  .pcert.only-post.pp-many .pp-n span{font-size:30px}.pcert.only-post.pp-many .pp-g{margin:0 0 4mm}.pcert.only-post.pp-many h1{font-size:52px}
+  .pcert.only-post.pp-lots .pp-n span{font-size:24px}.pcert.only-post.pp-lots .pp-n{gap:1mm 6mm}.pcert.only-post.pp-lots .pp-sub{margin:0 0 4mm}
 }
 
 /* 2026-12-15 원장님: 학생 화면 맨 위 — 레벨 상자, 리드인처럼 1~4코스 막대(지금 어디쯤인지 ●), 이해도 그룹 */
@@ -1495,13 +1500,13 @@ function awardLine(s){ // 학생 화면: 받은 상장 · 받을 상장 · 다�
   const parts = [got ? `받은 상장 ${got}권까지` : "", ...wait.map(a => `${a.m}권 상장은 ${ymLab(a.give)} 첫째 주에 받아요`), ...galList().filter(a => a.id === id && !a.done).map(a => `독서노트 우수작 『${a.book}』 상은 ${ymLab(a.give)} 첫째 주에 받아요`), `다음 상장 ${next}권까지 ${next - n}권`].filter(Boolean);
   return `<div class="awline">🏅 ${parts.map(esc).join(" · ")}</div>`;
 }
-function printAward(give){
+function printAward(arg){ const [give, only] = String(arg).split("|"); // only: list = 상장 명단만, post = 독서왕 게시물만
   const A = (awardGroups().find(([k]) => k === give) || [give, []])[1]; if (!A.length) return;
   const L = A.filter(a => !a.g), G = A.filter(a => a.g);
   const months = [...new Set(A.map(a => a.dt.slice(0, 7)))].sort(), period = months.length > 1 ? ymLab(months[0]).replace("월", "") + "~" + ymLab(months[months.length - 1]) : ymLab(months[0]);
   const yr = months[months.length - 1].slice(0, 4), ms = [...new Set(L.map(a => a.m))].sort((a, b) => b - a);
   const old = document.getElementById("printArea"); if (old) old.remove();
-  const box = document.createElement("div"); box.id = "printArea"; box.className = "pcert";
+  const box = document.createElement("div"); box.id = "printArea"; box.className = "pcert" + (only ? " only-" + only : "") + (A.length + G.length > 20 ? " pp-lots" : A.length + G.length > 12 ? " pp-many" : ""); // 우수작은 책 제목 줄이 있어 두 번 셈
   box.innerHTML = `<section class="pc-list"><h2>🏅 ${esc(ymLab(give))} 첫째 주 상장 명단</h2><div class="pmeta">${esc(yr)}년 ${esc(period)} · 독서진단 상장과 독서노트 우수작 상장을 같이 주고, 독서왕 게시도 같이 해요 · ${new Set(A.map(a => a.id)).size}명 · 리드인 장검점</div>
     ${L.length ? `<h3 style="margin:10px 0 4px">독서진단 상장</h3><table><thead><tr><th>이름</th><th>학년</th><th>상장</th><th>넘은 날</th><th>지금 권수</th><th>상장 준비</th><th>줬어요</th></tr></thead><tbody>
     ${L.map(a => `<tr><td class="nm">${esc(a.s["이름"])}</td><td>${+a.s["학년"] > 6 ? "중" + (a.s["학년"] - 6) : "초" + esc(a.s["학년"])}</td><td><b>${a.m}권</b></td><td>${+a.dt.slice(5, 7)}/${+a.dt.slice(8)}</td><td>${a.n}권</td><td></td><td>${a.done ? "✓" : ""}</td></tr>`).join("")}</tbody></table>` : ""}
@@ -1538,7 +1543,7 @@ function celebBox(){
   <div style="font-size:13.5px;margin-top:10px;line-height:1.5;color:#fbe9c8">독서진단 상장은 100권마다 · 우수작은 리드인 갱신 때 새로 뽑힌 노트가 저절로 들어와요</div></div>${AWG.map(([give, L]) => { const now = give <= awYm(), left = L.filter(a => !a.done);
       return `<div class="awg ${now ? "now" : ""}"><div class="awgh"><b style="font-size:17px">${ymLab(give)} 첫째 주에 줄 상장</b><span>${now ? (left.length ? new Set(left.map(a => a.id)).size + "명 · 이번 주에 줘요" : "다 줬어요") : "모으는 중 · " + new Set(L.map(a => a.id)).size + "명"}</span></div>
       ${[[L.filter(a => !a.g), "🏅 독서진단 상장 · 독서왕 게시", "#7a4b0c", "#fbefd5", "#a8741a"], [L.filter(a => a.g), "📒 독서노트 우수작", "#1f5e36", "#e2f2e7", "#2f7d4a"]].filter(([X]) => X.length).map(([X, t, c, bg, bd]) => `<div class="awsub" style="margin:12px 0 4px;padding:7px 12px;border-radius:9px;background:${bg};color:${c};border-left:6px solid ${bd};font-weight:800;font-size:15.5px">${t} <span style="font-weight:600;font-size:13px;margin-left:4px">${new Set(X.map(a => a.id)).size}명</span></div>${X.map(a => `<div class="crow ${a.done ? "done" : ""}">${nm(a.s, a.id)}<span class="cs">${a.g ? "『" + esc(a.book) + "』" : +a.dt.slice(5, 7) + "/" + +a.dt.slice(8) + " 넘음"}</span><em class="${a.done ? "" : "hot"}" style="${a.g && !a.done ? "background:#2f7d4a;color:#fff" : ""}">${a.g ? (a.done ? "✓ 우수작 줬어요" : "우수작") : a.done ? "✓ " + a.m + "권 줬어요" : a.m + "권"}</em><button class="awb" data-aw="${esc(a.id)}|${a.key}">${a.done ? "취소" : "줬어요"}</button></div>`).join("")}`).join("")}
-      <div class="awact"><button class="awb" data-awprint="${give}">🖨 명단·독서왕 인쇄</button>${left.length ? `<button class="awb" data-awall="${give}">모두 줬어요</button>` : ""}</div></div>`; }).join("") || '<div class="muted small" style="padding:8px 0">지금 모으는 상장이 없어요</div>'}</div></div>
+      <div class="awact"><button class="awb" data-awprint="${give}|list">🖨 상장 명단 인쇄</button><button class="awb" data-awprint="${give}|post" style="background:#7a4b0c;color:#fff;border-color:#7a4b0c">📋 독서왕 게시물 인쇄</button>${left.length ? `<button class="awb" data-awall="${give}">모두 줬어요</button>` : ""}</div></div>`; }).join("") || '<div class="muted small" style="padding:8px 0">지금 모으는 상장이 없어요</div>'}</div></div>
     ${noBd.length ? `<p class="celfoot">생일 자료가 없는 아이: ${noBd.map(esc).join(", ")}</p>` : ""}</div>`;
 }
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-aw]"); if (!a) return; e.preventDefault();
