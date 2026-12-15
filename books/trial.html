@@ -387,6 +387,7 @@ label{font-size:13px;font-weight:500;color:var(--ink-2);display:block;margin-bot
 #pstPick .pk-card:hover,#pstPick .pk-card.on{border-color:#c08a1e;background:#fff3d6}
 #pstPick .pk-thumb{width:100%;aspect-ratio:210/297;overflow:hidden;border-radius:8px;position:relative;box-shadow:0 2px 8px rgba(0,0,0,.22);margin-bottom:7px}
 #pstPick .pk-thumb .pst{transform-origin:0 0;position:absolute;left:0;top:0}
+#pstPick .pk-momu{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:800;color:#4a3410;font-size:15px}#pstPick .pk-mb{display:flex;align-items:center;gap:8px;border:2.5px solid #e3d3b0;background:#fff;border-radius:999px;padding:4px 16px 4px 6px;font:inherit;font-weight:800;font-size:15px;color:#4a3410;cursor:pointer}#pstPick .pk-mb img{height:38px;width:38px;object-fit:contain}#pstPick .pk-mb.on{border-color:#c08a1e;background:#fff3d6}
 #pstPick .pk-tip{font-size:13.5px;color:#7a6a4a;margin:12px 0 0}
 @media(max-width:800px){#pstPick .pk-grid{grid-template-columns:repeat(2,1fr)}}
 @media print{#pstPick{display:none!important}body.ppost{margin:0!important;padding:0!important}body.ppost #printArea.pposter{padding:0!important;margin:0!important}.pposter .pst{height:296mm}}
@@ -1565,10 +1566,11 @@ function pstDeco(t){ let r = 11; const rnd = () => (r = (r * 9301 + 49297) % 233
       : k < .9 ? `<circle cx="${x}" cy="${y}" r="1.6" fill="${c}"/>` : pstStar(x, y, 3, c); }
   return `<svg class="deco" viewBox="0 0 210 297" preserveAspectRatio="none">${s}</svg>`; }
 // 게시물 그림 = 원장님이 보내 준 모무 그림 그대로 (2026-12-16). 그림 파일 momu-cheer.png 는 앱 파일과 같은 폴더(인터넷판은 books/)에 있어야 함
-const PST_MOMU = "momu-cheer.png";
+const PST_MOMUS = [["momu-cheer.png", "🎉 축하해 모무"], ["momu-jjak.png", "👏 짝 모무"]];
+const pstMomuNow = () => { const v = store.get("pstMomu", PST_MOMUS[0][0]); return PST_MOMUS.some(([f]) => f === v) ? v : PST_MOMUS[0][0]; };
 function pstHero(t){
   const back = { t1: '<circle cx="100" cy="100" r="97" fill="#fff" stroke="#1d1d1d" stroke-width="3"/>', t2: '<circle cx="100" cy="100" r="97" fill="#EEE3F5"/>', t3: '<circle cx="100" cy="100" r="96" fill="#fff" stroke="#1F6B46" stroke-width="5"/><circle cx="100" cy="100" r="86" fill="none" stroke="#9fd3b5" stroke-width="3" stroke-dasharray="6 7"/>', t4: '<defs><radialGradient id="pstg"><stop offset="0" stop-color="#FFF6D8" stop-opacity=".95"/><stop offset=".72" stop-color="#F6C445" stop-opacity=".45"/><stop offset="1" stop-color="#F6C445" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="99" fill="url(#pstg)"/>' }[t];
-  return `<div class="hero" style="position:relative"><svg viewBox="0 0 200 200" style="position:absolute;left:0;top:0;width:100%;height:100%">${back}</svg><img src="${PST_MOMU}" alt="모무" style="position:absolute;left:9%;top:11%;width:82%;height:78%;object-fit:contain"></div>`; }
+  return `<div class="hero" style="position:relative"><svg viewBox="0 0 200 200" style="position:absolute;left:0;top:0;width:100%;height:100%">${back}</svg><img src="${pstMomuNow()}" alt="모무" style="position:absolute;left:9%;top:${pstMomuNow() === "momu-jjak.png" ? "7%" : "11%"};width:82%;height:${pstMomuNow() === "momu-jjak.png" ? "86%" : "78%"};object-fit:contain"></div>`; }
 function posterHTML(give, t){
   const A = (awardGroups().find(([k]) => k === give) || [give, []])[1], L = A.filter(a => !a.g), G = A.filter(a => a.g);
   const months = [...new Set(A.map(a => a.dt.slice(0, 7)))].sort(), period = months.length > 1 ? ymLab(months[0]).replace("월", "") + "~" + ymLab(months[months.length - 1]) : ymLab(months[0] || give);
@@ -1581,7 +1583,7 @@ function posterHTML(give, t){
 function posterPick(give){
   const old = document.getElementById("pstPick"); if (old) old.remove();
   const cur = store.get("pstTheme", "t1"), w = document.createElement("div"); w.id = "pstPick";
-  w.innerHTML = `<div class="pk-box"><div class="pk-hd"><b>📋 독서왕 게시물 · 마음에 드는 디자인을 눌러 주세요</b><button class="awb" data-pstclose="1">닫기</button></div><div class="pk-grid">${PST_THEMES.map(([t, lab]) => `<button class="pk-card ${t === cur ? "on" : ""}" data-pst="${give}|${t}"><div class="pk-thumb">${posterHTML(give, t)}</div><span>${lab}</span></button>`).join("")}</div><p class="pk-tip">누르면 바로 인쇄 창이 떠요 · A4 세로 한 장 · 인쇄 창에서 ‘배경 그래픽’에 체크해 주세요</p></div>`;
+  w.innerHTML = `<div class="pk-box"><div class="pk-hd"><b>📋 독서왕 게시물 · 마음에 드는 디자인을 눌러 주세요</b><button class="awb" data-pstclose="1">닫기</button></div><div class="pk-momu"><span>모무 그림</span>${PST_MOMUS.map(([f, lab]) => `<button class="pk-mb ${f === pstMomuNow() ? "on" : ""}" data-pstm="${give}|${f}"><img src="${f}" alt="">${lab}</button>`).join("")}</div><div class="pk-grid">${PST_THEMES.map(([t, lab]) => `<button class="pk-card ${t === cur ? "on" : ""}" data-pst="${give}|${t}"><div class="pk-thumb">${posterHTML(give, t)}</div><span>${lab}</span></button>`).join("")}</div><p class="pk-tip">누르면 바로 인쇄 창이 떠요 · A4 세로 한 장 · 인쇄 창에서 ‘배경 그래픽’에 체크해 주세요</p></div>`;
   document.body.appendChild(w);
   w.querySelectorAll(".pk-thumb").forEach(d => { d.firstElementChild.style.transform = "scale(" + d.clientWidth / d.firstElementChild.offsetWidth + ")"; }); }
 function printPoster(give, t){
@@ -1595,7 +1597,8 @@ function printPoster(give, t){
   const done = () => { box.remove(); pg.remove(); document.body.classList.remove("ptr", "ppost"); window.removeEventListener("afterprint", done); };
   window.addEventListener("afterprint", done);
   Promise.all([...box.querySelectorAll("img")].map(im => im.decode().catch(() => {}))).then(() => window.print()); } // 모무 그림이 다 뜬 뒤에 인쇄
-document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-pst],[data-pstclose]");
+document.addEventListener("click", e => { const m = e.target.closest && e.target.closest("[data-pstm]"); if (m) { e.preventDefault(); const [g, f] = m.dataset.pstm.split("|"); store.set("pstMomu", f); posterPick(g); return; }
+  const a = e.target.closest && e.target.closest("[data-pst],[data-pstclose]");
   if (!a) { if (e.target.id === "pstPick") e.target.remove(); return; } e.preventDefault();
   if (a.dataset.pstclose) { const w = document.getElementById("pstPick"); if (w) w.remove(); return; }
   const [g, t] = a.dataset.pst.split("|"); printPoster(g, t); });
