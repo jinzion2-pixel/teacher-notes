@@ -340,6 +340,55 @@ label{font-size:13px;font-weight:500;color:var(--ink-2);display:block;margin-bot
   body.ptr #app{display:none}
   body.ptr #printArea{position:static}
 }
+/* 독서왕 게시물 4가지 (2026-12-15) */
+.pst{position:relative;width:210mm;height:297mm;box-sizing:border-box;overflow:hidden;text-align:center;display:flex;flex-direction:column;align-items:center;padding:13mm 14mm 11mm;color:#1d1d1d;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pst *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pst .deco{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0}
+.pst>*:not(.deco){position:relative;z-index:1}
+.pst .hero{width:var(--hero);height:var(--hero);margin:0 0 3mm;flex:none}
+.pst .pst-ttl{font-size:66px;font-weight:900;line-height:1.08;letter-spacing:-1.5px}
+.pst .pst-sub{font-size:17px;line-height:1.55;margin:3mm 0 6mm;font-weight:600}
+.pst .pst-grps{width:100%;margin:auto 0}
+.pst .pst-grp{margin:0 0 5mm}
+.pst .pst-tag{display:inline-block;font-size:19px;font-weight:800;border-radius:999px;padding:4px 18px}
+.pst .pst-names{display:flex;flex-wrap:wrap;justify-content:center;gap:2mm 8mm;margin-top:2.5mm}
+.pst .pst-names span{font-size:var(--nm);font-weight:900;line-height:1.2}
+.pst .pst-names small{display:block;font-size:13px;font-weight:600;margin-top:1px;opacity:.9}
+.pst .pst-end{margin-top:auto;font-size:18px;font-weight:700}
+.pst .pst-ac{margin-top:3mm;font-size:15px;font-weight:800;border:2px solid currentColor;border-radius:999px;padding:3px 18px}
+.pst.t1{background:#F47B4F}
+.pst.t1 .pst-grps{border:2px solid #1d1d1d;border-radius:4mm}
+.pst.t1 .pst-grp{display:flex;align-items:center;margin:0;border-top:2px solid #1d1d1d;padding:3mm 4mm;gap:4mm}
+.pst.t1 .pst-grp:first-child{border-top:0}
+.pst.t1 .pst-tag{flex:none;width:42mm;background:#1d1d1d;color:#fff;font-size:16px;padding:5px 0}
+.pst.t1 .pst-tag.g{background:#fff;color:#1d1d1d}
+.pst.t1 .pst-names{flex:1;margin:0}.pst.t1 .pst-names span{font-size:calc(var(--nm) * .84)}
+.pst.t2{background:#DCC8EA;color:#4a2a5e}
+.pst.t2 .pst-ttl{color:#E4621C;font-size:72px}
+.pst.t2 .pst-tag{background:#E4621C;color:#fff}
+.pst.t2 .pst-tag.g{background:#fff;color:#E4621C;box-shadow:inset 0 0 0 2px #E4621C}
+.pst.t2 .pst-names span{color:#B83E0C}
+.pst.t2 .pst-ac{color:#E4621C}
+.pst.t3{background:#CFEBDB;color:#163d2a}
+.pst.t3 .pst-ttl{color:#1F6B46}
+.pst.t3 .pst-grp{background:#fff;border-radius:6mm;padding:3.5mm 4mm 4mm;box-shadow:0 1.5mm 0 #9fd3b5}
+.pst.t3 .pst-tag{background:#F6C445;color:#163d2a}
+.pst.t3 .pst-tag.g{background:#1F6B46;color:#fff}
+.pst.t4{background:#1F2A55;color:#fff}
+.pst.t4 .pst-ttl{color:#F6C445}
+.pst.t4 .pst-tag{background:#F6C445;color:#1F2A55}
+.pst.t4 .pst-tag.g{background:#8FB4FF;color:#1F2A55}
+#pstPick{position:fixed;inset:0;background:rgba(30,20,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+#pstPick .pk-box{background:#fffaf0;border-radius:16px;padding:18px 20px;max-width:1180px;width:100%;max-height:94vh;overflow:auto}
+#pstPick .pk-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:19px;margin-bottom:12px;color:#4a3410}
+#pstPick .pk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+#pstPick .pk-card{border:3px solid transparent;background:none;border-radius:12px;padding:6px;cursor:pointer;font:inherit;font-weight:800;font-size:15.5px;color:#4a3410}
+#pstPick .pk-card:hover,#pstPick .pk-card.on{border-color:#c08a1e;background:#fff3d6}
+#pstPick .pk-thumb{width:100%;aspect-ratio:210/297;overflow:hidden;border-radius:8px;position:relative;box-shadow:0 2px 8px rgba(0,0,0,.22);margin-bottom:7px}
+#pstPick .pk-thumb .pst{transform-origin:0 0;position:absolute;left:0;top:0}
+#pstPick .pk-tip{font-size:13.5px;color:#7a6a4a;margin:12px 0 0}
+@media(max-width:800px){#pstPick .pk-grid{grid-template-columns:repeat(2,1fr)}}
+@media print{#pstPick{display:none!important}body.ppost{margin:0!important;padding:0!important}body.ppost #printArea.pposter{padding:0!important;margin:0!important}.pposter .pst{height:296mm}}
 #printArea.pcert{display:none}
 @media print{
   #printArea.pcert{display:block;color:#111}
@@ -1499,7 +1548,56 @@ function awardLine(s){ // 학생 화면: 받은 상장 · 받을 상장 · 다�
   const parts = [got ? `받은 상장 ${got}권까지` : "", ...wait.map(a => `${a.m}권 상장은 ${ymLab(a.give)} 첫째 주에 받아요`), ...galList().filter(a => a.id === id && !a.done).map(a => `독서노트 우수작 『${a.book}』 상은 ${ymLab(a.give)} 첫째 주에 받아요`), `다음 상장 ${next}권까지 ${next - n}권`].filter(Boolean);
   return `<div class="awline">🏅 ${parts.map(esc).join(" · ")}</div>`;
 }
-function printAward(arg){ const [give, only] = String(arg).split("|"); // only: list = 상장 명단만, post = 독서왕 게시물만
+// 독서왕 게시물 4가지 (2026-12-15 원장님: 주황 챔피언·라벤더 포스터 참고, 골라서 인쇄). 고른 것은 이 기기에 기억 (pstTheme).
+const PST_THEMES = [["t1", "🧡 주황 챔피언"], ["t2", "💜 라벤더"], ["t3", "💚 민트"], ["t4", "💛 밤하늘 별"]];
+const pstCup = (ink, a, b) => `<path d="M34 18h52v22c0 18-11 32-26 32S34 58 34 40z" fill="${a}" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/><path d="M34 26H20c0 16 8 24 18 26M86 26h14c0 16-8 24-18 26" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/><path d="M52 72h16v14H52z" fill="${a}" stroke="${ink}" stroke-width="4"/><path d="M38 86h44l4 14H34z" fill="${b}" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/><path d="M45 27c-2 10 0 20 6 26" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".75"/><path d="M60 34l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1z" fill="#fff" opacity=".9"/>`;
+const pstStar = (x, y, r, c) => `<path d="M${x} ${y - r}l${r * .3} ${r * .65} ${r * .7} .1-${r * .55} ${r * .45} .2 ${r * .7}-${r * .65}-${r * .38}-${r * .65} ${r * .38} .2-${r * .7}-${r * .55}-${r * .45} ${r * .7}-.1z" fill="${c}"/>`;
+function pstDeco(t){ let r = 11; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  const C = { t1: ["#fff", "#2B59C3", "#F6C445", "#D9342B", "#7ED0B5"], t2: ["#E4621C", "#F6A13A", "#fff", "#A274C4"], t3: ["#F6C445", "#1F6B46", "#fff", "#F28C6B"], t4: ["#F6C445", "#fff", "#8FB4FF", "#F28CB1"] }[t];
+  let s = "";
+  for (let i = 0; i < (t === "t4" ? 90 : 70); i++) { const x = rnd() * 210, y = rnd() * 297, c = C[Math.floor(rnd() * C.length)], a = Math.floor(rnd() * 180), k = rnd();
+    if (x > 13 && x < 197 && y > 58 && y < 272) continue; if (x > 55 && x < 155 && (y <= 58 || y >= 266)) continue; // 그림·글자 자리는 비움
+    s += t === "t4" ? (k < .5 ? pstStar(x, y, 2.4, c) : `<circle cx="${x}" cy="${y}" r="${.5 + k}" fill="${c}" opacity=".8"/>`)
+      : k < .4 ? `<path d="M${x} ${y}q2.5-4 5 0t5 0t5 0" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" transform="rotate(${a} ${x} ${y})"/>`
+      : k < .75 ? `<rect x="${x}" y="${y}" width="5.5" height="2.6" rx=".7" fill="${c}" transform="rotate(${a} ${x} ${y})"/>`
+      : k < .9 ? `<circle cx="${x}" cy="${y}" r="1.6" fill="${c}"/>` : pstStar(x, y, 3, c); }
+  return `<svg class="deco" viewBox="0 0 210 297" preserveAspectRatio="none">${s}</svg>`; }
+function pstHero(t){
+  if (t === "t1") return `<svg class="hero" viewBox="0 0 200 200"><circle cx="100" cy="100" r="95" fill="#fff" stroke="#1d1d1d" stroke-width="3"/><path id="pstc" d="M100,31 a69,69 0 1,1 -0.1,0" fill="none"/><text font-size="15.5" font-weight="900" fill="#1d1d1d"><textPath href="#pstc" textLength="425" lengthAdjust="spacing">★ READING CHAMPION ★ 리드인 장검점 독서왕 </textPath></text><svg x="50" y="50" width="100" height="100" viewBox="0 0 120 120">${pstCup("#1d1d1d", "#F6B92B", "#E1572E")}</svg>${pstStar(40, 100, 7, "#2B59C3")}${pstStar(160, 98, 7, "#2B59C3")}${pstStar(56, 140, 5, "#7ED0B5")}${pstStar(146, 142, 5, "#7ED0B5")}</svg>`;
+  if (t === "t2") return `<svg class="hero" viewBox="0 0 200 200"><circle cx="100" cy="106" r="78" fill="#EBDDF3"/><path d="M28 60l14 8M172 60l-14 8M100 8v16M46 26l9 12M154 26l-9 12" stroke="#E4621C" stroke-width="5" stroke-linecap="round"/><svg x="30" y="34" width="140" height="140" viewBox="0 0 120 120">${pstCup("#9a3412", "#F6A13A", "#E4621C")}</svg></svg>`;
+  if (t === "t3") return `<svg class="hero" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="#fff" stroke="#1F6B46" stroke-width="6"/><circle cx="100" cy="100" r="80" fill="none" stroke="#9fd3b5" stroke-width="3" stroke-dasharray="6 7"/><path d="M48 140c-18-22-18-54 2-76M152 140c18-22 18-54-2-76" fill="none" stroke="#1F6B46" stroke-width="4" stroke-linecap="round"/>${[0, 1, 2, 3, 4].map(i => `<ellipse cx="${44 - i * 1.5}" cy="${130 - i * 15}" rx="7" ry="3.6" fill="#3f9a68" transform="rotate(${-60 + i * 12} ${44 - i * 1.5} ${130 - i * 15})"/><ellipse cx="${156 + i * 1.5}" cy="${130 - i * 15}" rx="7" ry="3.6" fill="#3f9a68" transform="rotate(${60 - i * 12} ${156 + i * 1.5} ${130 - i * 15})"/>`).join("")}<svg x="52" y="46" width="96" height="96" viewBox="0 0 120 120">${pstCup("#163d2a", "#F6C445", "#F28C6B")}</svg></svg>`;
+  return `<svg class="hero" viewBox="0 0 200 200"><defs><radialGradient id="pstg"><stop offset="0" stop-color="#F6C445" stop-opacity=".55"/><stop offset="1" stop-color="#F6C445" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="98" fill="url(#pstg)"/>${pstStar(30, 50, 8, "#F6C445")}${pstStar(170, 44, 6, "#fff")}${pstStar(168, 150, 8, "#F6C445")}${pstStar(34, 156, 5, "#fff")}<svg x="40" y="38" width="120" height="120" viewBox="0 0 120 120">${pstCup("#0f1633", "#F6C445", "#F28CB1")}</svg></svg>`; }
+function posterHTML(give, t){
+  const A = (awardGroups().find(([k]) => k === give) || [give, []])[1], L = A.filter(a => !a.g), G = A.filter(a => a.g);
+  const months = [...new Set(A.map(a => a.dt.slice(0, 7)))].sort(), period = months.length > 1 ? ymLab(months[0]).replace("월", "") + "~" + ymLab(months[months.length - 1]) : ymLab(months[0] || give);
+  const ms = [...new Set(L.map(a => a.m))].sort((a, b) => b - a), tot = L.length + G.length * 1.7;
+  const nm = tot <= 9 ? 44 : tot <= 15 ? 38 : tot <= 22 ? 30 : 23, hero = tot <= 9 ? 84 : tot <= 15 ? 74 : tot <= 22 ? 54 : 38;
+  const sub = [L.length ? `책을 꾸준히 읽어 독서진단 ${[...ms].sort((a, b) => a - b).join("·")}권 고개를 넘었어요.` : "", G.length ? "독서노트가 리드인 우수작으로 뽑혔어요." : ""].filter(Boolean).join("<br>");
+  const grp = ms.map(m => `<div class="pst-grp"><span class="pst-tag">🏅 독서진단 ${m}권</span><div class="pst-names">${L.filter(a => a.m === m).map(a => `<span>${esc(a.s["이름"])}</span>`).join("")}</div></div>`).join("")
+    + (G.length ? `<div class="pst-grp"><span class="pst-tag g">📒 독서노트 우수작</span><div class="pst-names">${G.map(a => `<span>${esc(a.s["이름"])}<small>『${esc(a.book)}』</small></span>`).join("")}</div></div>` : "");
+  return `<div class="pst ${t}" style="--nm:${nm}px;--hero:${hero}mm">${pstDeco(t)}${pstHero(t)}<div class="pst-ttl">${esc(period)} 독서왕</div><div class="pst-sub">${sub}</div><div class="pst-grps">${grp}</div><div class="pst-end">모두 진심으로 축하합니다! 🎉</div><div class="pst-ac">리드인 독서논술 장검점</div></div>`; }
+function posterPick(give){
+  const old = document.getElementById("pstPick"); if (old) old.remove();
+  const cur = store.get("pstTheme", "t1"), w = document.createElement("div"); w.id = "pstPick";
+  w.innerHTML = `<div class="pk-box"><div class="pk-hd"><b>📋 독서왕 게시물 · 마음에 드는 디자인을 눌러 주세요</b><button class="awb" data-pstclose="1">닫기</button></div><div class="pk-grid">${PST_THEMES.map(([t, lab]) => `<button class="pk-card ${t === cur ? "on" : ""}" data-pst="${give}|${t}"><div class="pk-thumb">${posterHTML(give, t)}</div><span>${lab}</span></button>`).join("")}</div><p class="pk-tip">누르면 바로 인쇄 창이 떠요 · A4 세로 한 장 · 인쇄 창에서 ‘배경 그래픽’에 체크해 주세요</p></div>`;
+  document.body.appendChild(w);
+  w.querySelectorAll(".pk-thumb").forEach(d => { d.firstElementChild.style.transform = "scale(" + d.clientWidth / d.firstElementChild.offsetWidth + ")"; }); }
+function printPoster(give, t){
+  store.set("pstTheme", t);
+  const pk = document.getElementById("pstPick"); if (pk) pk.remove();
+  const old = document.getElementById("printArea"); if (old) old.remove();
+  const box = document.createElement("div"); box.id = "printArea"; box.className = "pcert pposter"; box.innerHTML = posterHTML(give, t);
+  document.body.appendChild(box);
+  const pg = document.createElement("style"); pg.id = "pgCert"; pg.textContent = "@page{size:A4 portrait;margin:0}"; document.head.appendChild(pg);
+  document.body.classList.add("ptr", "ppost");
+  const done = () => { box.remove(); pg.remove(); document.body.classList.remove("ptr", "ppost"); window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  window.print(); }
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-pst],[data-pstclose]");
+  if (!a) { if (e.target.id === "pstPick") e.target.remove(); return; } e.preventDefault();
+  if (a.dataset.pstclose) { const w = document.getElementById("pstPick"); if (w) w.remove(); return; }
+  const [g, t] = a.dataset.pst.split("|"); printPoster(g, t); });
+function printAward(arg){ const [give, only] = String(arg).split("|"); if (only === "post") return posterPick(give); // only: list = 상장 명단만, post = 독서왕 게시물 (4가지 중 고르기)
   const A = (awardGroups().find(([k]) => k === give) || [give, []])[1]; if (!A.length) return;
   const L = A.filter(a => !a.g), G = A.filter(a => a.g);
   const months = [...new Set(A.map(a => a.dt.slice(0, 7)))].sort(), period = months.length > 1 ? ymLab(months[0]).replace("월", "") + "~" + ymLab(months[months.length - 1]) : ymLab(months[0]);
