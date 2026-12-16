@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오늘 할 일 · 장검점</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#7a4b0c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 오늘 할 일 (2026-12-16 원장님: 선생님께 그날 할 일 알리기. 카톡만으로 부족해서, 도서추천 앱과 따로 떨어진 앱) */
+:root{--bg:#f7f1e3;--card:#fffdf7;--ink:#3b2a12;--ink2:#7a6542;--line:#e8dcc2;--brown:#7a4b0c;--gold:#c08a1e;--red:#c0392b;--green:#2f7d4a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",sans-serif;font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 80px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:6px 0 14px}
+h1{font-family:"IBM Plex Sans KR",sans-serif;font-size:27px;margin:0;letter-spacing:-.5px}
+.date{color:var(--ink2);font-weight:700;font-size:15px}
+.who{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink2)}
+.who input{width:110px;border:1.5px solid var(--line);border-radius:10px;padding:5px 9px;background:#fff}
+.msg{border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14.5px}
+.msg.err{background:#fde8e4;color:#8a2416}.msg.info{background:#fff3d6;color:#6b4a0c}
+.add{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;margin-bottom:18px}
+.add textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:17px;resize:none;background:#fff;min-height:52px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer;color:var(--ink2);font-weight:600}
+.chip.on{background:var(--brown);border-color:var(--brown);color:#fff}
+.addrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.addrow input[type=date]{border:1.5px solid var(--line);border-radius:999px;padding:4px 10px;background:#fff;font-size:14px}
+.go{background:var(--brown);color:#fff;border:0;border-radius:12px;padding:10px 22px;font-weight:800;font-size:16px;cursor:pointer}
+.go:disabled{opacity:.5}
+h2{font-family:"IBM Plex Sans KR",sans-serif;font-size:19px;margin:20px 0 8px;display:flex;align-items:center;gap:8px}
+h2 small{font-size:14px;color:var(--ink2);font-weight:600}
+.item{display:flex;align-items:flex-start;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 12px 12px 12px;margin-bottom:8px}
+.item.late{border-color:#e8a89c;background:#fff8f5}
+.item.done{background:#f4f1ea;border-color:#e6e0d2}
+.item.done .tx{color:#9a8f7a;text-decoration:line-through}
+.item.wait{opacity:.6}
+.ck{flex:none;width:46px;height:46px;border-radius:14px;border:2.5px solid var(--gold);background:#fff;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff}
+.item.done .ck{background:var(--green);border-color:var(--green)}
+.body{flex:1;min-width:0}
+.tx{font-size:17.5px;font-weight:600;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--ink2);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 10px}
+.late-tag{background:var(--red);color:#fff;border-radius:999px;padding:0 8px;font-weight:700}
+.done-tag{color:var(--green);font-weight:700}
+.del{flex:none;border:0;background:none;color:#b9ab8c;font-size:20px;cursor:pointer;padding:4px 6px}
+.empty{color:var(--ink2);padding:14px 4px;font-size:15px}
+.later .item{padding:9px 12px}.later .tx{font-size:15.5px}
+.foot{margin-top:24px;font-size:12.5px;color:#a3916c;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="empty">불러오는 중…</p></div>
+<script>
+(function () {
+const API = "https://script.google.com/macros/s/AKfycbw0TdOsWJ5m_lrOkm7-9tlgchYizgrZCizWQUYfAcPJlOrELR2bKViMgPWO-OYHpnQB/exec";
+// 열람 열쇠: 도서추천 앱과 같은 열쇠. 이 기기에서 도서추천 앱을 연 적이 있으면 그대로 씀, 아니면 #k=… 주소로 한 번 열기
+let KEY = new URLSearchParams(location.hash.slice(1)).get("k");
+try { if (KEY) localStorage.setItem("bookapp:key", KEY); else KEY = localStorage.getItem("bookapp:key"); } catch (e) {}
+if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const WD = ["일", "월", "화", "수", "목", "금", "토"];
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const todayStr = () => ymd(new Date());
+const dLab = s => { const d = new Date(s + "T00:00:00"); return (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + WD[d.getDay()] + ")"; };
+const dayDiff = (a, b) => Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 864e5);
+const hm = s => String(s || "").slice(11, 16);
+
+let DATA = ls.get("todo:cache", null), err = "", busy = 0, addDate = "", tag = "";
+const QUICK = ["문해력 첫 수업", "레벨 승급", "코스 바꾸기", "독서판 바꾸기", "상담 전화", "교재 준비", "결석 보강"];
+
+// 구글 요청: 읽기는 6초 안에 답이 없으면 한 번 더 보내 먼저 온 답을 씀. 저장은 한 번만 (두 번 저장 막기)
+const one = (fn, args, signal) => fetch(API, { method: "POST", signal, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn, args: [KEY, ...args] }) }).then(r => r.json()).then(d => { if (!d.ok) throw Object.assign(new Error(d.error), { final: true }); return d.data; });
+function call(fn, args) {
+  if (fn !== "todoGet") { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 60000); return one(fn, args, ac.signal).finally(() => clearTimeout(tm)).catch(e => { throw e.name === "AbortError" ? new Error("구글 시트가 응답하지 않아요") : e; }); }
+  return new Promise((res, rej) => { let done = false, n = 0, fails = 0; const cs = [];
+    const end = (f, v) => { if (done) return; done = true; cs.forEach(c => c.abort()); f(v); };
+    const fire = () => { if (done || n >= 2) return; n++; const ac = new AbortController(); cs.push(ac); one(fn, args, ac.signal).then(v => end(res, v), e => { fails++; if (e.final) return end(rej, e); if (n < 2) fire(); else if (fails >= 2) end(rej, e); }); };
+    fire(); setTimeout(fire, 6000); setTimeout(() => end(rej, new Error("구글 시트가 응답하지 않아요")), 40000); });
+}
+const take = d => { DATA = d; ls.set("todo:cache", d); err = ""; };
+function load() { if (!KEY || busy) return; call("todoGet", []).then(d => { if (!busy) { take(d); render(); } }).catch(e => { err = "새 목록을 불러오지 못했어요: " + (e.message || e) + " (잠시 뒤 다시 해 볼게요)"; render(); }); }
+function who() { const w = ($("#who") && $("#who").value.trim()) || ls.get("bookapp:who", ""); return w; }
+function save(fn, args, optimistic) {
+  busy++; if (optimistic) optimistic(); render();
+  return call(fn, args).then(d => { take(d); }).catch(e => { err = "저장하지 못했어요: " + (e.message || e) + " — 다시 눌러 주세요."; }).finally(() => { busy--; render(); if (!busy) setTimeout(load, 300); });
+}
+
+function itemHTML(it, today) {
+  const done = !!it.doneAt, late = !done && it.date < today, n = late ? dayDiff(it.date, today) : 0;
+  return `<div class="item ${done ? "done" : ""} ${late ? "late" : ""} ${it.wait ? "wait" : ""}">
+    <button class="ck" data-ck="${esc(it.id)}" aria-label="${done ? "안 했어요로 되돌리기" : "했어요"}">${done ? "✓" : ""}</button>
+    <div class="body"><div class="tx">${esc(it.text)}</div>
+      <div class="meta">${late ? `<span class="late-tag">${n === 1 ? "어제" : n + "일 전"}부터</span>` : ""}${done ? `<span class="done-tag">✓ ${esc(it.doneBy)} ${esc(hm(it.doneAt))}</span>` : ""}<span>${esc(it.by || "")} ${esc(String(it.at || "").slice(5, 10).replace("-", "/"))} ${esc(hm(it.at))} 씀</span></div></div>
+    <button class="del" data-del="${esc(it.id)}" aria-label="지우기">✕</button></div>`;
+}
+function render() {
+  const app = $("#app"), today = todayStr(), focused = document.activeElement && document.activeElement.id === "txt";
+  const keep = $("#txt") ? $("#txt").value : "";
+  if (!KEY) { app.innerHTML = `<header><h1>📌 오늘 할 일</h1></header><p class="msg info">처음 한 번은 원장님께 받은 전체 주소(#k=… 포함)로 열어 주세요. 이 기기에서 도서추천 앱을 연 적이 있으면 바로 열려요.</p>`; return; }
+  const items = (DATA && DATA.items) || [];
+  const now = items.filter(it => it.date <= today && !it.doneAt).sort((a, b) => a.date.localeCompare(b.date) || String(a.at).localeCompare(String(b.at)));
+  const doneToday = items.filter(it => it.doneAt && String(it.doneAt).slice(0, 10) === today).sort((a, b) => String(b.doneAt).localeCompare(String(a.doneAt)));
+  const later = items.filter(it => it.date > today && !it.doneAt).sort((a, b) => a.date.localeCompare(b.date));
+  const laterG = {}; later.forEach(it => (laterG[it.date] = laterG[it.date] || []).push(it));
+  const tomorrow = ymd(new Date(Date.now() + 864e5));
+  if (!addDate || addDate < today) addDate = today;
+  app.innerHTML = `<header><div><div class="date">${esc(dLab(today))}</div><h1>📌 오늘 할 일</h1></div>
+      <label class="who">이름 <input id="who" placeholder="예: 원장님" value="${esc(ls.get("bookapp:who", ""))}"></label></header>
+    ${err ? `<p class="msg err">${esc(err)}</p>` : ""}${!DATA ? `<p class="msg info">목록을 불러오는 중이에요…</p>` : ""}
+    <div class="add"><textarea id="txt" rows="2" placeholder="선생님께 알릴 일을 적어 주세요 (예: 김○○ 오늘 문해력 첫 수업)"></textarea>
+      <div class="chips">${QUICK.map(q => `<button class="chip ${tag === q ? "on" : ""}" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+      <div class="addrow"><div class="chips" style="margin:0"><button class="chip ${addDate === today ? "on" : ""}" data-day="${today}">오늘</button><button class="chip ${addDate === tomorrow ? "on" : ""}" data-day="${tomorrow}">내일</button><input type="date" id="day" value="${esc(addDate)}" min="${today}"></div>
+        <button class="go" id="add">올리기</button></div></div>
+    <h2>오늘 할 일 <small>${now.length ? now.length + "가지 남았어요" : ""}</small></h2>
+    ${now.map(it => itemHTML(it, today)).join("") || `<p class="empty">${DATA ? "남은 일이 없어요 👏" : ""}</p>`}
+    ${doneToday.length ? `<h2>✓ 오늘 한 일 <small>${doneToday.length}가지</small></h2>${doneToday.map(it => itemHTML(it, today)).join("")}` : ""}
+    ${later.length ? `<div class="later"><h2>📅 다가오는 일</h2>${Object.entries(laterG).map(([d, L]) => `<div class="date" style="margin:10px 2px 6px">${esc(dLab(d))}</div>${L.map(it => itemHTML(it, today)).join("")}`).join("")}</div>` : ""}
+    <p class="foot">${DATA && DATA.at ? "불러온 시각 " + esc(hm(DATA.at)) + " · " : ""}1분마다 새로 불러와요 · 했어요는 누가 언제 했는지 남아요</p>`;
+  if (keep) $("#txt").value = keep; if (focused) $("#txt").focus();
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const today = todayStr();
+  if (b.dataset.q !== undefined) { const t = $("#txt"), q = b.dataset.q; tag = tag === q ? "" : q;
+    if (tag) { if (!t.value.includes(q)) t.value = (t.value.trim() ? t.value.trim() + " · " : "") + q + ": "; } render(); const t2 = $("#txt"); t2.focus(); t2.setSelectionRange(t2.value.length, t2.value.length); return; }
+  if (b.dataset.day) { addDate = b.dataset.day; render(); return; }
+  if (b.id === "add") { const text = $("#txt").value.trim().replace(/[:·]\s*$/, "").trim(); if (!text) { $("#txt").focus(); return; }
+    if (!who()) { alert("위 '이름' 칸에 이름을 먼저 적어 주세요."); $("#who").focus(); return; }
+    const d = addDate || today; $("#txt").value = ""; tag = "";
+    save("todoAdd", [text, d, who()], () => { DATA = DATA || { items: [] }; DATA.items = [...DATA.items, { id: "wait" + Date.now(), date: d, text, by: who(), at: "", wait: true }]; }); return; }
+  if (b.dataset.ck) { const it = ((DATA && DATA.items) || []).find(x => x.id === b.dataset.ck); if (!it || it.wait) return;
+    if (!who()) { alert("위 '이름' 칸에 이름을 먼저 적어 주세요. 누가 했는지 남아요."); $("#who").focus(); return; }
+    const on = !it.doneAt; if (!on && !confirm("'안 했어요'로 되돌릴까요?")) return;
+    const stamp = new Date(), at = ymd(stamp) + " " + String(stamp.getHours()).padStart(2, "0") + ":" + String(stamp.getMinutes()).padStart(2, "0");
+    save("todoDone", [it.id, on, who()], () => { it.doneAt = on ? at : ""; it.doneBy = on ? who() : ""; it.wait = true; }); return; }
+  if (b.dataset.del) { const it = ((DATA && DATA.items) || []).find(x => x.id === b.dataset.del); if (!it || it.wait) return;
+    if (!confirm(`이 할 일을 지울까요?\n\n${it.text}`)) return;
+    save("todoDel", [it.id, who()], () => { DATA.items = DATA.items.filter(x => x !== it); }); return; }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "who") ls.set("bookapp:who", e.target.value.trim());
+  if (e.target.id === "day" && e.target.value) { addDate = e.target.value; render(); } });
+document.addEventListener("keydown", e => { if (e.target.id === "txt" && e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("#add").click(); } });
+render(); load();
+setInterval(() => { if (!document.hidden && !(document.activeElement && document.activeElement.id === "txt" && $("#txt").value)) load(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+})();
+</script>
+</body>
+</html>
