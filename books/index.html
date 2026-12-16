@@ -576,18 +576,36 @@ label{font-size:13px;font-weight:500;color:var(--ink-2);display:block;margin-bot
   const pill = (m, btn) => { let p = document.getElementById("datapill"); if (!m) { if (p) p.remove(); return; }
     if (!p) { p = document.createElement(btn ? "button" : "div"); p.id = "datapill"; document.body.appendChild(p); }
     p.style.cssText = "position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9998;padding:8px 14px;border:0;border-radius:20px;font:600 13px sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.2);" + (btn ? "background:#2f6f4f;color:#fff;cursor:pointer" : "background:#fff;color:#555");
-    p.textContent = m; if (btn) p.onclick = () => location.reload(); };
-  let started = false, cached = null;
+    p.textContent = m; if (btn) p.onclick = swap; };
+  let started = false, cached = null, lastGet = 0, waiting = false;
   const start = (d) => { started = true; window.APP_DATA = d; const m = document.getElementById("loadmsg"); if (m) m.remove();
-    const s = document.createElement("script"); s.textContent = document.getElementById("app-main").textContent; document.body.appendChild(s); };
+    const s = document.createElement("script"); s.textContent = document.getElementById("app-main").textContent; document.body.appendChild(s);
+    // 새 자료로 바꾼 뒤에는 보던 자리(스크롤)로 돌아감
+    let y = 0; try { y = Number(sessionStorage.getItem("bookapp:scroll") || 0); sessionStorage.removeItem("bookapp:scroll"); } catch (e) {}
+    if (y > 0) { [300, 1500, 4000].forEach((ms) => setTimeout(() => window.scrollTo(0, y), ms)); } };
+  // 2026-12-16 원장님: 어제 진단한 책이 추천에 그대로 떠 있음 → '새 자료가 왔어요' 띠를 안 누르면 예전 자료가 계속 보였음.
+  // 이제 새 자료가 오면 보던 학생·탭 그대로 저절로 새 자료로 바꿔 보여 줌. 글을 쓰는 중이면 띠만 보여 주고, 다 쓰면(칸에서 나오면) 바꿈.
+  // 같은 기기에서 2분 안에 또 바꿔야 하면 저절로 바꾸지 않고 띠만 보여 줌(되풀이 새로고침 막기).
+  const typing = () => { const a = document.activeElement; return !!a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && !/^(checkbox|radio|button)$/i.test(a.type)) || a.isContentEditable); };
+  const recentSwap = () => { try { return Date.now() - Number(sessionStorage.getItem("bookapp:swap") || 0) < 120000; } catch (e) { return false; } };
+  function swap() { try { sessionStorage.setItem("bookapp:swap", String(Date.now())); } catch (e) {} if (window.bookappKeepView) window.bookappKeepView(); location.reload(); }
+  const offer = () => { if (typing() || recentSwap()) { pill("새 자료가 왔어요 · 눌러서 새로 보기", true); waiting = true; } else swap(); };
+  document.addEventListener("focusout", () => setTimeout(() => { if (waiting && !typing() && !recentSwap()) swap(); }, 800));
+  const fresh = (t) => { lastGet = Date.now(); const d = JSON.parse(t);
+    if (d && d.ok === false) { if (/열람 주소/.test(d.error)) { try { localStorage.removeItem("bookapp:key"); } catch (e) {} cacheDel(); } throw Object.assign(new Error(d.error), { bad: true }); }
+    return d; };
+  // 앱을 켜 둔 채로 지낼 때: 다른 앱에 갔다 돌아오면(10분 넘었을 때) 새 자료가 있는지 다시 봄
+  const recheck = () => { if (!started || waiting || !navigator.onLine || Date.now() - lastGet < 10 * 60 * 1000) return; lastGet = Date.now();
+    load(1).then((t) => { fresh(t); if (t === cached) return; return cachePut(t).then(() => { cached = t; offer(); }); }).catch(() => {}); };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") recheck(); });
+  setInterval(recheck, 30 * 60 * 1000);
   cacheGet().then((t) => { if (!t || started) return; try { const d = JSON.parse(t); cached = t; start(d); pill("최신 자료 확인 중…"); } catch (e) {} });
   load(1)
     .then((t) => {
-      const d = JSON.parse(t);
-      if (d && d.ok === false) { if (/열람 주소/.test(d.error)) { try { localStorage.removeItem("bookapp:key"); } catch (e) {} cacheDel(); } throw Object.assign(new Error(d.error), { bad: true }); }
-      cachePut(t);
-      if (!started) return start(d);
-      if (t === cached) pill(""); else pill("새 자료가 왔어요 · 눌러서 새로 보기", true);
+      const d = fresh(t);
+      if (!started) { cached = t; cachePut(t); return start(d); }
+      if (t === cached) return pill("");
+      return cachePut(t).then(() => { cached = t; pill(""); offer(); });
     })
     .catch((e) => {
       if (started && !e.bad) return pill("지금은 새 자료를 못 받아서, 이 기기에 저장된 자료로 보여요");
@@ -909,6 +927,8 @@ function stuStats(s){
 
 let view = { name: "home", sid: null, tab: "info", filter: store.get("filter", "all") };
 try { const b = JSON.parse(sessionStorage.getItem("bookapp:back") || "null"); if (b) { view = Object.assign(view, b); sessionStorage.removeItem("bookapp:back"); } } catch {}
+// 2026-12-16: 인터넷판에서 새 자료로 저절로 바꿀 때, 보던 학생·탭·스크롤을 그대로 다시 열기 위해 씀
+window.bookappKeepView = () => { try { sessionStorage.setItem("bookapp:back", JSON.stringify(view)); sessionStorage.setItem("bookapp:scroll", String(window.scrollY || 0)); } catch {} };
 function go(v){ view = Object.assign({}, view, v); render(); window.scrollTo(0,0); }
 
 function header(){
