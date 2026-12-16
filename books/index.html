@@ -1829,7 +1829,7 @@ const since = d => { const m = String(d || "").match(/^(\d{4})\.(\d{2})\.(\d{2})
   const y = Math.floor(mo / 12), r = mo % 12; return (y ? y + "년 " : "") + (r ? r + "개월" : y ? "" : "1개월 미만"); };
 function trainLine(id){ // 학생 화면 맨 위 한 줄
   const r = TRN && TRN.get(String(id)); if (!r) return "";
-  const parts = [r["재미있는 책읽기"] && "재미있는 책읽기 " + r["재미있는 책읽기"].split(" (")[0], r["읽기트레이닝"] && "읽트 " + r["읽기트레이닝"], r["독해트레이닝"] && "독트 " + r["독해트레이닝"],
+  const parts = [r["재미있는 책읽기"] && "재미있는 책읽기 " + r["재미있는 책읽기"].split(" (")[0], r["읽기트레이닝"] && "읽트 " + r["읽기트레이닝"], r["독해트레이닝"] && "독트 " + r["독해트레이닝"], r["읽쓰문해력"] && "문해력 " + r["읽쓰문해력"],
     r["듣기트레이닝"] && "듣기 " + r["듣기트레이닝"], r["비문학트레이닝"] && "비문학 " + r["비문학트레이닝"]].filter(Boolean);
   return `<div class="row small" style="gap:6px;margin-top:8px"><span class="chip c-info">🗺 ${esc(r["리드인 시작일"])} 시작 · ${esc(since(r["리드인 시작일"]))}</span>${parts.map(p=>`<span class="chip c-plain">${esc(p)}</span>`).join("")}${r["확인할 것"]?`<span class="chip c-tbd">${esc(r["확인할 것"])}</span>`:""}</div>`;
 }
@@ -1842,10 +1842,10 @@ function printTrain(){
   const old = document.getElementById("printArea"); if (old) old.remove();
   const box = document.createElement("div"); box.id = "printArea"; box.className = "ptrain";
   box.innerHTML = `<h2>리드인·트레이닝 현황</h2><div class="pmeta">${esc(anyR["수집일"]||"")} 기준 · ${list.length}명${tOnly?" · 확인할 것만":""}${tq?" · 검색: "+esc(tq):""} · 리드인 장검점</div>
-  <table><thead><tr><th>이름</th><th>학년</th><th>리드인 시작</th><th>레벨·코스</th><th>재미있는 책읽기</th><th>읽기트레이닝</th><th>독해트레이닝</th><th>듣기</th><th>비문학</th><th>확인할 것</th></tr></thead><tbody>
+  <table><thead><tr><th>이름</th><th>학년</th><th>리드인 시작</th><th>레벨·코스</th><th>재미있는 책읽기</th><th>읽기트레이닝</th><th>독해트레이닝</th><th>문해력</th><th>듣기</th><th>비문학</th><th>확인할 것</th></tr></thead><tbody>
   ${list.map(({ s, r }) => `<tr><td class="nm">${esc(s["이름"])}</td><td>${esc(r["학년"]||"")}</td><td>${esc(r["리드인 시작일"]||"")}<span class="sm">${esc(since(r["리드인 시작일"]))}</span></td><td>${esc(lc(s))}</td>
-    <td>${esc(r["재미있는 책읽기"]||"")}</td><td>${esc(r["읽기트레이닝"]||"")}</td><td>${esc(r["독해트레이닝"]||"")}</td><td>${esc(r["듣기트레이닝"]||"")}</td><td>${esc(r["비문학트레이닝"]||"")}</td><td class="warn">${esc(r["확인할 것"]||"")}</td></tr>`).join("")}
-  </tbody></table><div class="pmeta">읽트·독트: 지금 하는 권 (대기 = 미리 넣은 라이선스) · 듣기는 단계만 · 신규 무료 오픈은 하는 것으로 치지 않아요</div>`;
+    <td>${esc(r["재미있는 책읽기"]||"")}</td><td>${esc(r["읽기트레이닝"]||"")}</td><td>${esc(r["독해트레이닝"]||"")}</td><td>${esc(r["읽쓰문해력"]||"")}</td><td>${esc(r["듣기트레이닝"]||"")}</td><td>${esc(r["비문학트레이닝"]||"")}</td><td class="warn">${esc(r["확인할 것"]||"")}</td></tr>`).join("")}
+  </tbody></table><div class="pmeta">읽트·독트: 지금 하는 권 (대기 = 미리 넣은 라이선스) · 문해력: 마지막 학습 권·강·차시 (날짜) · 듣기는 단계만 · 신규 무료 오픈은 하는 것으로 치지 않아요</div>`;
   document.body.appendChild(box);
   const pg = document.createElement("style"); pg.id = "pgTrain"; pg.textContent = "@page{size:A4 landscape;margin:9mm}"; document.head.appendChild(pg);
   document.body.classList.add("ptr");
@@ -1857,11 +1857,11 @@ document.addEventListener("click", e => { if (e.target.closest && e.target.close
 function trainRows(){
   const list = trainList();
   return `<p class="small muted" style="margin:0 0 8px">${list.length}명 · 이름을 누르면 학생 화면으로 가요</p>
-  <div class="tablewrap" style="overflow-x:auto"><table class="trn"><thead><tr><th>이름</th><th>학년</th><th>리드인 시작</th><th>레벨·코스</th><th>재미있는 책읽기</th><th>읽기트레이닝</th><th>독해트레이닝</th><th>듣기</th><th>비문학</th><th>확인할 것</th></tr></thead><tbody>
+  <div class="tablewrap" style="overflow-x:auto"><table class="trn"><thead><tr><th>이름</th><th>학년</th><th>리드인 시작</th><th>레벨·코스</th><th>재미있는 책읽기</th><th>읽기트레이닝</th><th>독해트레이닝</th><th>문해력</th><th>듣기</th><th>비문학</th><th>확인할 것</th></tr></thead><tbody>
   ${list.map(({ s, r }) => `<tr><td><button class="linkbtn" data-open="${esc(s["리드인 학생번호"])}">${esc(s["이름"])}</button></td><td>${esc(r["학년"]||"")}</td>
     <td class="num">${esc(r["리드인 시작일"]||"")}<div class="tiny muted">${esc(since(r["리드인 시작일"]))}</div></td>
     <td>${esc(LV(s["레벨"]))}${String(s["코스"])>"0"?" "+esc(s["코스"])+"코스":""}${BELL.has(String(s["리드인 학생번호"]))?" 🔔":""}</td>
-    <td>${esc(r["재미있는 책읽기"]||"")}</td><td>${esc(r["읽기트레이닝"]||"")}</td><td>${esc(r["독해트레이닝"]||"")}</td><td>${esc(r["듣기트레이닝"]||"")}</td><td>${esc(r["비문학트레이닝"]||"")}</td>
+    <td>${esc(r["재미있는 책읽기"]||"")}</td><td>${esc(r["읽기트레이닝"]||"")}</td><td>${esc(r["독해트레이닝"]||"")}</td><td>${esc(r["읽쓰문해력"]||"")}</td><td>${esc(r["듣기트레이닝"]||"")}</td><td>${esc(r["비문학트레이닝"]||"")}</td>
     <td class="warn">${esc(r["확인할 것"]||"")}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function homeTrain(){
@@ -1875,7 +1875,7 @@ function homeTrain(){
       <label class="row" style="gap:4px"><input type="checkbox" id="tOnly" ${tOnly?"checked":""}> 확인할 것만 (${nChk}명)</label>
       <button type="button" class="btn" id="tPrint" style="margin-left:auto">🖨 인쇄</button></div>
     <div id="tlist">${trainRows()}</div>
-    <p class="note" style="margin-top:10px">읽트·독트: 지금 하는 권 (대기 = 미리 넣은 라이선스) · 듣기는 단계만 · 신규 무료 오픈은 하는 것으로 치지 않아요 · 한국사는 넣지 않아요</p>
+    <p class="note" style="margin-top:10px">읽트·독트: 지금 하는 권 (대기 = 미리 넣은 라이선스) · 문해력: 마지막 학습 권·강·차시 (날짜) · 듣기는 단계만 · 신규 무료 오픈은 하는 것으로 치지 않아요 · 한국사는 넣지 않아요</p>
   </div></div>`;
 }
 document.addEventListener("input", e => { if (e.target.id === "tq") { tq = e.target.value; const n = document.getElementById("tlist"); if (n) n.innerHTML = trainRows(); } });
