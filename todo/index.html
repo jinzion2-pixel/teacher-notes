@@ -46,6 +46,9 @@ h2 small{font-size:14px;color:var(--ink2);font-weight:600}
 .late-tag{background:var(--red);color:#fff;border-radius:999px;padding:0 8px;font-weight:700}
 .done-tag{color:var(--green);font-weight:700}
 .del{flex:none;border:0;background:none;color:#b9ab8c;font-size:20px;cursor:pointer;padding:4px 6px}
+.item.edit{border-color:var(--gold);background:#fff8e6}
+.item.edit textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;font-size:17px;resize:none;background:#fff}
+.item.edit input[type=date]{border:1.5px solid var(--line);border-radius:999px;padding:4px 10px;background:#fff;font-size:14px}
 .empty{color:var(--ink2);padding:14px 4px;font-size:15px}
 .later .item{padding:9px 12px}.later .tx{font-size:15.5px}
 .foot{margin-top:24px;font-size:12.5px;color:#a3916c;text-align:center}
@@ -70,7 +73,7 @@ const dLab = s => { const d = new Date(s + "T00:00:00"); return (d.getMonth() + 
 const dayDiff = (a, b) => Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 864e5);
 const hm = s => String(s || "").slice(11, 16);
 
-let DATA = ls.get("todo:cache", null), err = "", busy = 0, addDate = "", tag = "";
+let DATA = ls.get("todo:cache", null), err = "", busy = 0, addDate = "", tag = "", editId = ""; // editId: 고치는 중인 할 일
 const QUICK = ["문해력 첫 수업", "레벨 승급", "코스 바꾸기", "독서판 바꾸기", "상담 전화", "교재 준비", "결석 보강"];
 
 // 구글 요청: 읽기는 6초 안에 답이 없으면 한 번 더 보내 먼저 온 답을 씀. 저장은 한 번만 (두 번 저장 막기)
@@ -83,7 +86,8 @@ function call(fn, args) {
     fire(); setTimeout(fire, 6000); setTimeout(() => end(rej, new Error("구글 시트가 응답하지 않아요")), 40000); });
 }
 const take = d => { DATA = d; ls.set("todo:cache", d); err = ""; };
-function load() { if (!KEY || busy) return; call("todoGet", []).then(d => { if (!busy) { take(d); render(); } }).catch(e => { err = "새 목록을 불러오지 못했어요: " + (e.message || e) + " (잠시 뒤 다시 해 볼게요)"; render(); }); }
+// 고치는 중에는 새 목록으로 다시 그리지 않음
+function load() { if (!KEY || busy || editId) return; call("todoGet", []).then(d => { if (!busy && !editId) { take(d); render(); } }).catch(e => { err = "새 목록을 불러오지 못했어요: " + (e.message || e) + " (잠시 뒤 다시 해 볼게요)"; render(); }); }
 function who() { const w = ($("#who") && $("#who").value.trim()) || ls.get("bookapp:who", ""); return w; }
 function save(fn, args, optimistic) {
   busy++; if (optimistic) optimistic(); render();
@@ -91,12 +95,14 @@ function save(fn, args, optimistic) {
 }
 
 function itemHTML(it, today) {
+  if (editId === it.id) return `<div class="item edit"><div class="body"><textarea id="etx" rows="2">${esc(it.text)}</textarea>
+      <div class="addrow"><input type="date" id="eday" value="${esc(it.date)}"><span><button class="chip" data-ecancel="1">취소</button> <button class="go" data-esave="${esc(it.id)}">고친 내용 저장</button></span></div></div></div>`;
   const done = !!it.doneAt, late = !done && it.date < today, n = late ? dayDiff(it.date, today) : 0;
   return `<div class="item ${done ? "done" : ""} ${late ? "late" : ""} ${it.wait ? "wait" : ""}">
     <button class="ck" data-ck="${esc(it.id)}" aria-label="${done ? "안 했어요로 되돌리기" : "했어요"}">${done ? "✓" : ""}</button>
     <div class="body"><div class="tx">${esc(it.text)}</div>
       <div class="meta">${late ? `<span class="late-tag">${n === 1 ? "어제" : n + "일 전"}부터</span>` : ""}${done ? `<span class="done-tag">✓ ${esc(it.doneBy)} ${esc(hm(it.doneAt))}</span>` : ""}<span>${esc(it.by || "")} ${esc(String(it.at || "").slice(5, 10).replace("-", "/"))} ${esc(hm(it.at))} 씀</span></div></div>
-    <button class="del" data-del="${esc(it.id)}" aria-label="지우기">✕</button></div>`;
+    <button class="del" data-edit="${esc(it.id)}" aria-label="고치기">✏️</button><button class="del" data-del="${esc(it.id)}" aria-label="지우기">✕</button></div>`;
 }
 function render() {
   const app = $("#app"), today = todayStr(), focused = document.activeElement && document.activeElement.id === "txt";
@@ -136,9 +142,16 @@ document.addEventListener("click", e => {
     save("todoAdd", [text, d, who()], () => { DATA = DATA || { items: [] }; DATA.items = [...DATA.items, { id: "wait" + Date.now(), date: d, text, by: who(), at: "", wait: true }]; }); return; }
   if (b.dataset.ck) { const it = ((DATA && DATA.items) || []).find(x => x.id === b.dataset.ck); if (!it || it.wait) return;
     if (!who()) { alert("위 '이름' 칸에 이름을 먼저 적어 주세요. 누가 했는지 남아요."); $("#who").focus(); return; }
-    const on = !it.doneAt; if (!on && !confirm("'안 했어요'로 되돌릴까요?")) return;
+    const on = !it.doneAt; // 다시 누르면 바로 풀림 (2026-12-16 원장님)
     const stamp = new Date(), at = ymd(stamp) + " " + String(stamp.getHours()).padStart(2, "0") + ":" + String(stamp.getMinutes()).padStart(2, "0");
     save("todoDone", [it.id, on, who()], () => { it.doneAt = on ? at : ""; it.doneBy = on ? who() : ""; it.wait = true; }); return; }
+  if (b.dataset.edit) { const it = ((DATA && DATA.items) || []).find(x => x.id === b.dataset.edit); if (!it || it.wait) return; editId = it.id; render(); const t = $("#etx"); t.focus(); t.setSelectionRange(t.value.length, t.value.length); return; }
+  if (b.dataset.ecancel) { editId = ""; render(); return; }
+  if (b.dataset.esave) { const it = ((DATA && DATA.items) || []).find(x => x.id === b.dataset.esave); if (!it) return;
+    const text = $("#etx").value.trim(), d = $("#eday").value || it.date; if (!text) { $("#etx").focus(); return; }
+    if (!who()) { alert("위 '이름' 칸에 이름을 먼저 적어 주세요."); $("#who").focus(); return; }
+    editId = ""; if (text === it.text && d === it.date) { render(); return; }
+    save("todoEdit", [it.id, text, d, who()], () => { it.text = text; it.date = d; it.wait = true; }); return; }
   if (b.dataset.del) { const it = ((DATA && DATA.items) || []).find(x => x.id === b.dataset.del); if (!it || it.wait) return;
     if (!confirm(`이 할 일을 지울까요?\n\n${it.text}`)) return;
     save("todoDel", [it.id, who()], () => { DATA.items = DATA.items.filter(x => x !== it); }); return; }
