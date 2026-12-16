@@ -99,6 +99,10 @@ textarea{min-height:96px;resize:vertical}
 .exfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
 .exmore{font:inherit;font-size:13px;border:1px solid var(--line,#ddd);background:#fff;border-radius:99px;padding:6px 12px;min-height:34px;cursor:pointer;white-space:nowrap}
 .exbad{font-size:13px;color:#a33;margin:6px 0 2px}
+.del.edit{color:var(--accent);font-weight:700;text-decoration:none;font-size:13px;padding:4px 2px}
+.note textarea{margin-top:6px;min-height:80px}
+.editbar{display:flex;gap:8px;margin-top:8px}
+.editbar .chip{min-height:38px}
 </style>
 </head>
 <body>
@@ -146,6 +150,8 @@ const Mock = (() => {
       lenses: ["격려","칭찬","관찰","성장"], students:S, moments:["집중 잘할 때","글밥 많은 책 읽을 때","90·100점 기념","질문했을 때","독서노트 열심히 쓸 때","레벨·코스 올라갈 때","기특한 모든 순간"], kinds:["어려운 책","어휘 공부","시트지 공부","대화 후 상승","독서노트","아이가 한 말","읽기·독해 트레이닝","기타"], reportKind:"리포트 한마디", requests: reqs.map(r => ({...r, done: r.ids.filter(id => notes.some(n => n.req === r.id && n.sid === id))})), recent: notes.slice().reverse() }),
     getStudent: id => ({ books:[{title:"가상 책 1",level:"3",genre:"문학",hist:"60→85",date:"2026-12-01"},{title:"가상 책 2",level:"3",genre:"과학",hist:"70",date:"2026-11-28"}], notes: notes.filter(n => n.sid === id).reverse() }),
     addNote: n => { const s = S.find(x => x.id === n.sid); notes.push({ id:"n"+Date.now(), time:"2026-12-02 21:40", sid:n.sid, name:s.name, teacher:n.teacher, kind:n.kind, book:n.book||"", text:n.text, req:n.req||"", lens:n.lens||"" }); return {id:1}; },
+    updateNote: (id, text) => { const n = notes.find(x => x.id === id); if (!n) throw new Error("기록을 찾을 수 없어요."); n.text = text; return n; },
+    updatePhotoMemo: (id, memo) => { const x = photos.find(p => p.id === id); if (!x) throw new Error("사진을 찾을 수 없어요."); x.memo = memo; const { _img, ...o } = x; return o; },
     deleteNote: id => { const i = notes.findIndex(n => n.id === id); if (i >= 0) notes.splice(i, 1); return true; },
     addRequest: r => { reqs.unshift({ id:"R"+Date.now(), time:"방금", title:r.title, guide:r.guide, due:r.due, ids:r.ids, done:[] }); return {}; },
     updateRequest: r => { const x = reqs.find(q => q.id === r.id); Object.assign(x, { title: r.title, guide: r.guide, due: r.due, ids: r.ids }); return { id: r.id }; },
@@ -225,11 +231,29 @@ function campaignBanner() {
   const due = c.due ? ` · ${+c.due.slice(5, 7)}/${+c.due.slice(8, 10)}까지` : "";
   return h("div", { class: "banner" }, h("b", {}, "🎄 " + c.title), h("div", {}, `아이마다 한마디 ${c.target}개${c.photo ? ` + 사진 ${c.photo}장` : ""}씩 모아요${due}`), h("div", { class: "bar" }, h("i", { style: `width:${Math.round((INIT.students.length - left) / Math.max(1, INIT.students.length) * 100)}%` })), h("small", {}, left ? `아직 ${left}명 남았어요 — 🔴 아이부터 부탁드려요 💚` : "모든 아이 다 모았어요! 고맙습니다 🎉"));
 }
+// 기록 한 줄. '고치기'를 누르면 그 자리에서 글을 고쳐 저장 (2026-12-16). 고치기 전 글은 시트 '고친기록' 칸에 남음.
 function noteItem(n, onDel) {
-  return h("div", { class: "note" },
-    h("div", { class: "h" }, n.lens ? h("span", { class: "lens have" }, n.lens) : null, h("span", { class: "tag" + (n.kind === INIT.reportKind ? " r" : "") }, n.kind), n.book ? h("span", {}, "📖 " + n.book) : null, h("span", {}, n.time + " · " + n.teacher),
-      onDel ? h("button", { class: "del", onclick: onDel }, "지우기") : null),
-    h("p", {}, n.text));
+  const box = h("div", { class: "note" });
+  const draw = (editing) => {
+    const head = h("div", { class: "h" }, n.lens ? h("span", { class: "lens have" }, n.lens) : null, h("span", { class: "tag" + (n.kind === INIT.reportKind ? " r" : "") }, n.kind), n.book ? h("span", {}, "📖 " + n.book) : null, h("span", {}, n.time + " · " + n.teacher),
+      editing ? null : h("button", { class: "del edit", onclick: () => draw(true) }, "✏️ 고치기"),
+      onDel && !editing ? h("button", { class: "del", style: "margin-left:10px", onclick: onDel }, "지우기") : null);
+    if (!editing) { box.replaceChildren(head, h("p", {}, n.text)); return; }
+    const ta = h("textarea", {}); ta.value = n.text;
+    const save = h("button", { class: "chip on", onclick: async () => {
+      const t = ta.value.trim();
+      if (!t) return toast("내용을 적어 주세요");
+      if (t === n.text) return draw(false);
+      if (!askName()) return;
+      save.disabled = true; save.textContent = "저장 중…";
+      try { const r = await call("updateNote", n.id, t, me); n.text = (r && r.text) || t; toast("고쳤어요 💚"); draw(false); }
+      catch (e) { toast("못 고쳤어요: " + (e.message || e)); save.disabled = false; save.textContent = "고친 글 저장"; }
+    } }, "고친 글 저장");
+    box.replaceChildren(head, ta, h("div", { class: "editbar" }, save, h("button", { class: "chip", onclick: () => draw(false) }, "취소")));
+    ta.focus();
+  };
+  draw(false);
+  return box;
 }
 
 // ---------- 기록하기 ----------
@@ -483,12 +507,34 @@ function openPhoto(p, onChange) {
   const img = h("img", { alt: p.moment });
   photoSrc(p.id).then(s => { if (s) img.src = s; });
   const close = () => box.remove();
+  const memoBox = h("div");
+  // 사진 밑 메모: 보기 ↔ 고치기 (2026-12-16)
+  const drawMemo = (editing) => {
+    if (!editing) {
+      memoBox.replaceChildren(p.memo ? h("p", { style: "margin:6px 0 0;white-space:pre-wrap" }, p.memo) : h("p", { class: "muted", style: "margin:6px 0 0" }, "메모 없음"),
+        h("button", { class: "del edit", style: "margin-left:0", onclick: () => drawMemo(true) }, p.memo ? "✏️ 메모 고치기" : "✏️ 메모 쓰기"));
+      return;
+    }
+    const inp = h("input", { type: "text", placeholder: "한 줄 메모 예) 처음으로 200쪽 책 끝까지 읽은 날!", maxlength: "300" }); inp.value = p.memo || "";
+    const save = h("button", { class: "chip on", onclick: async () => {
+      const t = inp.value.trim();
+      if (t === (p.memo || "")) return drawMemo(false);
+      if (!t && !confirm("메모를 비울까요?")) return;
+      if (!askName()) return;
+      save.disabled = true; save.textContent = "저장 중…";
+      try { const r = await call("updatePhotoMemo", p.id, t, me); p.memo = r ? r.memo : t; toast("메모를 고쳤어요 💚"); drawMemo(false); }
+      catch (e) { toast("못 고쳤어요: " + (e.message || e)); save.disabled = false; save.textContent = "저장"; }
+    } }, "저장");
+    memoBox.replaceChildren(h("div", { style: "margin-top:8px" }, inp), h("div", { class: "editbar" }, save, h("button", { class: "chip", onclick: () => drawMemo(false) }, "취소")));
+    inp.focus();
+  };
+  drawMemo(false);
   const box = h("div", { class: "viewer", onclick: e => { if (e.target === box) close(); } },
     h("div", { class: "vcard" }, img,
-      h("div", { class: "vinfo" },
+      h("div", { class: "vinfo", style: "overflow:auto" },
         h("b", {}, `${p.star ? "⭐ " : ""}${MOMENT_ICON[p.moment] || "📷"} ${p.moment}`),
         h("div", { class: "muted" }, `${p.name} · ${p.time} · ${p.teacher}`),
-        p.memo ? h("p", { style: "margin:6px 0 0" }, p.memo) : null,
+        memoBox,
         h("div", { class: "row", style: "margin-top:10px" },
           h("button", { class: "del", style: "margin-left:0", onclick: async () => { if (!confirm("이 사진을 지울까요? (원장님 드라이브 휴지통으로 가요)")) return; await call("deletePhoto", p.id); toast("지웠어요"); close(); onChange && onChange(); } }, "지우기"),
           h("button", { class: "chip", onclick: close }, "닫기")))));
