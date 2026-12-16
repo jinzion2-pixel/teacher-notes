@@ -431,13 +431,13 @@ label{font-size:13px;font-weight:500;color:var(--ink-2);display:block;margin-bot
 .pst.t4 .pst-ac{background:#F6C445;color:#1F2A55;border:2.5px solid #0f1633;box-shadow:1.2mm 1.2mm 0 #0f1633;font-size:16px;padding:4px 22px}
 .pst.t2 .pst-names span,.pst.t3 .pst-names span,.pst.t4 .pst-names span{font-size:calc(var(--nm) * .9)}
 /* 학원 상장 인쇄 (2026-12-16) */
-.ct{position:relative;width:210mm;height:297mm;overflow:hidden;background:#fff;color:#333;font-family:"Gowun Batang","Batang",serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;transform-origin:0 0}
+.ct{position:relative;width:210mm;height:297mm;overflow:hidden;background:#fff;color:#333;font-family:"Nanum Myeongjo","Batang",serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;transform-origin:0 0}
 .ct-bg{position:absolute;left:0;top:0;width:100%;height:100%}
-.ct-ttl{position:absolute;left:0;right:0;top:101.7mm;transform:translateY(-50%);text-align:center;font-family:"Song Myung","Gowun Batang",serif;line-height:1;white-space:nowrap;letter-spacing:.03em}
-.ct-nm{position:absolute;right:45mm;top:139.6mm;transform:translateY(-50%);font-weight:700;line-height:1;white-space:pre}
+.ct-ttl{position:absolute;left:0;right:0;top:101.7mm;transform:translateY(-50%);text-align:center;font-family:"Gowun Batang","Batang",serif;font-weight:400;line-height:1;white-space:nowrap;letter-spacing:.04em}
+.ct-nm{position:absolute;right:45mm;top:139.6mm;transform:translateY(-50%);font-weight:800;line-height:1;white-space:pre}
 .ct-body{position:absolute;left:12mm;right:12mm;top:162.3mm;text-align:center;line-height:13.4mm;letter-spacing:.12em;white-space:nowrap}
 .ct-date{position:absolute;left:0;right:0;top:239mm;transform:translateY(-50%);text-align:center;font-size:7.4mm;line-height:1;white-space:pre}
-.ct-ac{position:absolute;right:41mm;top:254mm;transform:translateY(-50%);font-size:10mm;line-height:1;letter-spacing:.02em}
+.ct-ac{position:absolute;right:41mm;top:254mm;transform:translateY(-50%);font-family:"Gowun Batang","Batang",serif;font-size:10mm;line-height:1;letter-spacing:.02em}
 #printArea.pcimg{display:none}
 @media print{#certPick{display:none!important}#printArea.pcimg{display:block}.pcimg .ct{height:296mm;break-after:page}.pcimg .ct:last-child{break-after:auto}}
 #certPick{position:fixed;inset:0;z-index:9999;background:rgba(40,28,10,.55);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -1684,15 +1684,15 @@ document.addEventListener("click", e => { const m = e.target.closest && e.target
 const CERT_BG = "cert-frame.png";
 let CERT = { give: "", rows: [], date: "" };
 const certToday = () => { const d = new Date(); return `${d.getFullYear()}년  ${d.getMonth() + 1}월  ${d.getDate()}일`; };
-function certFonts(){ if (document.getElementById("certFont")) return; const l = document.createElement("link"); l.id = "certFont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Song+Myung&display=swap"; document.head.appendChild(l); }
+function certFonts(){ if (document.getElementById("certFont")) return; const l = document.createElement("link"); l.id = "certFont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400&family=Nanum+Myeongjo:wght@400;800&display=swap"; document.head.appendChild(l); }
 function certRow(a){
-  if (!a) return { on: true, name: "", title: "리드인 독서왕", body: "위 학생은 권의 책을 읽어\n다른 사람들에게 모범이 되었기에\n이를 높게 평가하여 이 상장을 수여합니다." };
-  if (a.g) return { on: !a.done, name: a.s["이름"], title: "독서노트 우수상", body: `위 학생은 『${a.book}』 독서노트가\n리드인 우수작으로 뽑혀 모범이 되었기에\n이를 높게 평가하여 이 상장을 수여합니다.` };
-  return { on: !a.done, name: a.s["이름"], title: "리드인 독서왕", body: `위 학생은 ${a.m}권의 책을 읽어\n다른 사람들에게 모범이 되었기에\n이를 높게 평가하여 이 상장을 수여합니다.` }; }
+  if (!a) return { on: true, name: "", title: "독서 우수상", body: "위 학생은 리드인에서 우수한 독서능력이\n인정되어 레벨로 승급하였기에\n이 상을 주어 칭찬합니다. 앞으로도 올바른\n독서를 하여 지혜롭고 훌륭한\n청소년이 되길 바랍니다." };
+  if (a.g) return { on: !a.done, name: a.s["이름"], title: "독서노트 우수상", body: `위 학생은 리드인에서 쓴 『${a.book}』\n독서노트가 우수작으로 뽑혔기에\n이 상을 주어 칭찬합니다. 앞으로도 올바른\n독서를 하여 지혜롭고 훌륭한\n청소년이 되길 바랍니다.` };
+  return { on: !a.done, name: a.s["이름"], title: "독서 우수상", body: `위 학생은 리드인에서 꾸준히 책을 읽어\n독서진단 ${a.m}권을 달성하였기에\n이 상을 주어 칭찬합니다. 앞으로도 올바른\n독서를 하여 지혜롭고 훌륭한\n청소년이 되길 바랍니다.` }; }
 function certHTML(r, date){
   const lines = String(r.body).split("\n").map(s => s.trim()).filter(Boolean), mx = Math.max(12, ...lines.map(s => s.length));
-  const nm = [...String(r.name).replace(/\s/g, "")].join("　"), t = String(r.title).trim();
-  return `<div class="ct"><img class="ct-bg" src="${CERT_BG}" alt=""><div class="ct-ttl" style="font-size:${Math.min(19, 128 / Math.max(1, t.length))}mm">${esc(t)}</div><div class="ct-nm" style="font-size:${nm.length > 9 ? 9 : 11}mm">${esc(nm)}</div><div class="ct-body" style="font-size:${Math.min(8, 165 / (mx * 1.12)).toFixed(2)}mm">${lines.map(esc).join("<br>")}</div><div class="ct-date">${esc(date)}</div><div class="ct-ac">리드인 장검점</div></div>`; }
+  const nm = "성\u2002명\u3000\u3000" + [...String(r.name).replace(/\s/g, "")].join("\u2002"), t = String(r.title).trim();
+  return `<div class="ct"><img class="ct-bg" src="${CERT_BG}" alt=""><div class="ct-ttl" style="font-size:${Math.min(19, 128 / Math.max(1, t.length))}mm">${esc(t)}</div><div class="ct-nm" style="font-size:${nm.length > 14 ? 8 : 9.5}mm">${esc(nm)}</div><div class="ct-body" style="font-size:${Math.min(8, 165 / (mx * 1.12)).toFixed(2)}mm;${lines.length > 3 ? "top:" + (162.3 - (lines.length - 3) * 4) + "mm;line-height:" + Math.min(13.4, 62 / lines.length) + "mm" : ""}">${lines.map(esc).join("<br>")}</div><div class="ct-date">${esc(date)}</div><div class="ct-ac">리드인 장검점</div></div>`; }
 function certPick(give){
   certFonts(); const old = document.getElementById("certPick"); if (old) old.remove();
   if (give !== null) CERT = { give, rows: ((awardGroups().find(([k]) => k === give) || [give, []])[1]).map(certRow), date: CERT.date || certToday() };
@@ -1717,7 +1717,7 @@ async function printCerts(){
   const done = () => { box.remove(); pg.remove(); document.body.classList.remove("ptr", "ppost"); window.removeEventListener("afterprint", done); };
   window.addEventListener("afterprint", done);
   const txt = rows.map(r => r.title + r.name + r.body).join("") + CERT.date + "리드인장검점";
-  await Promise.race([Promise.all([document.fonts.load('40px "Song Myung"', txt), document.fonts.load('40px "Gowun Batang"', txt), document.fonts.load('700 40px "Gowun Batang"', txt), ...[...box.querySelectorAll("img")].map(im => im.decode().catch(() => {}))]).catch(() => {}), new Promise(r => setTimeout(r, 5000))]);
+  await Promise.race([Promise.all([document.fonts.load('40px "Gowun Batang"', txt), document.fonts.load('40px "Nanum Myeongjo"', txt), document.fonts.load('800 40px "Nanum Myeongjo"', txt), ...[...box.querySelectorAll("img")].map(im => im.decode().catch(() => {}))]).catch(() => {}), new Promise(r => setTimeout(r, 5000))]);
   window.print(); }
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-certopen],[data-certclose],[data-certadd],[data-certgo]");
   if (!a) { if (e.target.id === "certPick") e.target.remove(); return; } e.preventDefault();
