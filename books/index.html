@@ -811,11 +811,12 @@ for (const [pid, p] of Object.entries(PATCH)) {
 const students = tbl(D["학생요약"]);
 const diag = tbl(D["진단기록"]);
 const recent = tbl(D["최근10권"]);
-// 원장님이 뺀 진단 기록 (오류로 보이는 것). 리드인에서 다시 받아 와도 앱에서는 빠짐. 독서노트 기록은 그대로 둠.
-// 2026-12-17 김도훈 「전쟁과 평화」 11/02 80점: 읽은 시간 3분(학년 평균의 4%)
-const DROP_REC = [{ sid: "1000300409", bid: "1093", rid: "51413901" }];
-for (let i = diag.length - 1; i >= 0; i--) { const r = diag[i]; if (r["구분"] === "진단" && DROP_REC.some(x => String(r["결과 ID"]) === x.rid)) diag.splice(i, 1); }
-for (let i = recent.length - 1; i >= 0; i--) { const r = recent[i]; if (DROP_REC.some(x => String(r["리드인 학생번호"]) === x.sid && String(r["리드인 도서ID"]) === x.bid)) recent.splice(i, 1); }
+// 원장님이 뺀 진단 기록 (오류로 보이는 것, 리드인 결과 번호). 리드인에서 다시 받아 와도 앱에서는 빠짐. 독서노트 기록은 그대로 둠.
+// 2026-12-17: 읽은 시간이 학년 평균의 4%였던 진단 1건
+const DROP_REC = ["51413901"];
+{ const pairs = new Set(diag.filter(r => DROP_REC.includes(String(r["결과 ID"]))).map(r => r["리드인 학생번호"] + "|" + r["리드인 도서ID"]));
+  for (let i = diag.length - 1; i >= 0; i--) if (diag[i]["구분"] === "진단" && DROP_REC.includes(String(diag[i]["결과 ID"]))) diag.splice(i, 1);
+  for (let i = recent.length - 1; i >= 0; i--) if (pairs.has(recent[i]["리드인 학생번호"] + "|" + recent[i]["리드인 도서ID"])) recent.splice(i, 1); }
 const books = tbl(D["전체도서목록"]);
 // 원장님이 따로 뺀 책 (2026-12-17 시장 나들이): 시트·자료에 아직 없어도 모든 학생 추천·찾기에서 빠지게
 const BAN_MORE = { "시장나들이": "추천 제외(원장님 2026-12-17)" };
@@ -1293,7 +1294,6 @@ function recommend(s){
   }
   // 원장님이 직접 넣은 책 (2026-12-10 이선유 → 2026-12-14 원장님: "독서판까진 아니어도 내가 고른 책을 넣고 싶어"):
   // 학생 화면 '원장님이 고른 책 넣기' 칸에서 넣고 뺌(공용 저장 pin:학생번호). 추천 목록 맨 위에 붙임. 이미 읽은 책은 저절로 빠짐
-  const pinned = pinTitles(id).map(t =빠짐
   const pinned = pinTitles(id).map(t => bookOf(t)).filter(b => b && !readOf(b, read));
   const top = ordered.filter(b => !pinned.includes(b));
   const avail = top.length, fill = new Map();
@@ -2363,4 +2363,9 @@ document.addEventListener("input", e => {
     store.set(`${e.target.id === "repTalk" ? "rtalk" : "rtrain"}:${id}:${ym}`, e.target.value);
     if (store.get(`report:${id}:${ym}`, null) === null) { const s = students.find(x => x["리드인 학생번호"] === id); ta.value = reportAuto(s, ym, { talk: store.get(`rtalk:${id}:${ym}`, ""), train: store.get(`rtrain:${id}:${ym}`, "") }).text; } return; }
   if (e.target.id === "goal" || e.target.id === "cheer") { store.set(e.target.id + ":" + id, e.target.value); const p = document.querySelector(e.target.id==="goal"?".paper .ph h3":".paper .cheer"); if (p) p.textContent = e.target.value; }
-}
+});
+render();
+})();
+</script>
+</body>
+</html>
