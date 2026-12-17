@@ -710,6 +710,9 @@ const students = tbl(D["학생요약"]);
 const diag = tbl(D["진단기록"]);
 const recent = tbl(D["최근10권"]);
 const books = tbl(D["전체도서목록"]);
+// 원장님이 따로 뺀 책 (2026-12-17 시장 나들이): 시트·자료에 아직 없어도 모든 학생 추천·찾기에서 빠지게
+const BAN_MORE = { "시장나들이": "추천 제외(원장님 2026-12-17)" };
+for (const b of books) { const k = String(b["도서명"] || "").replace(/\s/g, ""); if (BAN_MORE[k] && !String(b["비고"] || "").startsWith("추천 제외")) b["비고"] = BAN_MORE[k]; }
 const norm = s => String(s || "").replace(/^\[(구판|개정)\]/, "").replace(/\(.*?\)/g, "").replace(/\[.*?\]/g, "").replace(/[\s·,.!?~'"\-:_]/g, "").toLowerCase();
 // 속도(2026-12-14): 책 이름으로 찾기 — 전체 도서를 매번 훑지 않고 처음 한 번 만든 목록에서 찾음 (같은 이름이면 앞의 책, 전과 같음)
 const BOOKN = new Map(); for (const b of books) { const k = norm(b["도서명"]); if (!BOOKN.has(k)) BOOKN.set(k, b); }
@@ -1279,7 +1282,7 @@ function pinHits(id){
   const hits = books.filter(b => norm(b["도서명"]).includes(q)).sort((a, b) => (norm(a["도서명"]) === q ? -1 : 0) - (norm(b["도서명"]) === q ? -1 : 0)).slice(0, 10);
   if (!hits.length) return `<p class="small muted" style="margin:6px 0 0">‘${esc(pinQ)}’ 이름의 책이 도서 목록에 없어요.</p>`;
   return hits.map(b => { const t = b["도서명"], lvB = String(b["레벨"]).replace("레벨", "");
-    const act = readOf(b, read) ? `<span class="muted">이미 읽은 책</span>` : have.has(norm(t)) ? `<span class="muted">넣었어요</span>` : `<button class="btn small" data-pinadd="${esc(t)}">넣기</button>`;
+    const act = readOf(b, read) ? `<span class="muted">이미 읽은 책</span>` : String(b["비고"] || "").startsWith("추천 제외") ? `<span class="muted">추천 제외 책</span>` : have.has(norm(t)) ? `<span class="muted">넣었어요</span>` : `<button class="btn small" data-pinadd="${esc(t)}">넣기</button>`;
     return `<div class="row between small" style="padding:7px 0;border-bottom:1px solid #eee;gap:8px"><span>${esc(t)} <span class="muted">${esc(lvB ? LV(lvB) : "")} · ${esc(b["장르"] || "")}${b["구분"] === "진로" ? " · 진로" : ""}</span></span>${act}</div>`; }).join("");
 }
 // 이미 읽은 책 (2026-12-17 원장님): 추천 목록의 '📕 이미 읽었어요'로 넣은 책. 되돌리기 가능
