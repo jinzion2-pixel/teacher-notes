@@ -153,7 +153,9 @@ const firstVal = (F, k) => (F.ther[k] || F.gen[k] || { avg: null }).avg;
 function best(s, keys){ const F = firstStats(s); return keys.map(k => [k, firstVal(F, k)]).filter(x => x[1] !== null).sort((a, b) => b[1] - a[1]); }
 
 // 3코스 이동 목표 권수 (원장님 확정 2026-12-02): 이해도 70% 이상인 책만 셈
+const T3 = {}; // 앱이 넘긴 3코스 목표 권수 (그룹별 20/28/36, 2026-12-17)
 function course3Target(s){
+  const t = T3[String(s["리드인 학생번호"])]; if (t) return t;
   const g = num(s["학년"]), lv = num(s["레벨"]);
   if (g !== null && lv !== null && g >= 5 && lv <= g - 2) return 30;
   if (g !== null && lv !== null && lv === g) return 50;
@@ -324,7 +326,7 @@ function sheet(s, to, fromOverride, md){
 const q = new URLSearchParams(location.search).get("m");
 let jobs = [];
 // 네 번째 칸 w = 3코스 집중관리 '자신감 목록' 안내문 (2026-12-17). 예) ?m=학생번호:3::w (옮기기 전), ?m=학생번호:3:2:w (이미 옮김)
-if (q) jobs = q.split(",").map(x => x.split(":")).map(([id, to, fr, md]) => [students.find(s => String(s["리드인 학생번호"]) === id), to, fr || "", md || ""]).filter(([s, to]) => s && COURSE[to]);
+if (q) jobs = q.split(",").map(x => x.split(":")).map(([id, to, fr, md, tg]) => { if (Number(tg) > 0) T3[id] = Number(tg); return [students.find(s => String(s["리드인 학생번호"]) === id), to, fr || "", md || ""]; }).filter(([s, to]) => s && COURSE[to]);
 else for (const c of ["1","2","3"]) { const s = students.find(s => String(s["코스"]) === c); if (s) jobs.push([s, String(Number(c) + 1)]); }
 document.getElementById("info").textContent = q ? `코스 이동 안내문 ${jobs.length}장` : `견본 ${jobs.length}장 (각 코스에서 한 명씩 다음 코스로 가정)`;
 document.getElementById("out").innerHTML = jobs.length ? jobs.map(([s, to, fr, md]) => sheet(s, to, fr, md)).join("") : `<p class="empty">안내문을 만들 학생이 없습니다.</p>`;

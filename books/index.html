@@ -812,10 +812,11 @@ const students = tbl(D["학생요약"]);
 const diag = tbl(D["진단기록"]);
 const recent = tbl(D["최근10권"]);
 // 원장님이 뺀 진단 기록 (오류로 보이는 것, 리드인 결과 번호). 리드인에서 다시 받아 와도 앱에서는 빠짐. 독서노트 기록은 그대로 둠.
-// 2026-12-17: 읽은 시간이 학년 평균의 4%였던 진단 1건
-const DROP_REC = ["51413901"];
+// 2026-12-17: 읽은 시간이 학년 평균의 4%·7%·9%였던 진단 3건 (갱신 때 알린 것 중 원장님이 뺀 것)
+const DROPPED = {}; // 학생번호 → 뺀 기록의 책 (점수만 빠지고 읽은 책으로는 남음: 다시 추천 안 함, 독서판 완독 그대로)
+const DROP_REC = ["51413901", "52699928", "52951577"];
 { const pairs = new Set(diag.filter(r => DROP_REC.includes(String(r["결과 ID"]))).map(r => r["리드인 학생번호"] + "|" + r["리드인 도서ID"]));
-  for (let i = diag.length - 1; i >= 0; i--) if (diag[i]["구분"] === "진단" && DROP_REC.includes(String(diag[i]["결과 ID"]))) diag.splice(i, 1);
+  for (let i = diag.length - 1; i >= 0; i--) if (diag[i]["구분"] === "진단" && DROP_REC.includes(String(diag[i]["결과 ID"]))) { const d = diag[i]; (DROPPED[d["리드인 학생번호"]] ||= []).push({ t: d["도서명"], d: String(d["일시"]).slice(0, 10) }); diag.splice(i, 1); }
   for (let i = recent.length - 1; i >= 0; i--) if (pairs.has(recent[i]["리드인 학생번호"] + "|" + recent[i]["리드인 도서ID"])) recent.splice(i, 1); }
 const books = tbl(D["전체도서목록"]);
 // 원장님이 따로 뺀 책 (2026-12-17 시장 나들이): 시트·자료에 아직 없어도 모든 학생 추천·찾기에서 빠지게
@@ -885,6 +886,8 @@ const inMove = id => BELL.has(String(id)) || manualOf(id) === "move";
 // 3코스 이동 목표 권수 (원장님 확정 2026-12-02, notice.html과 같음): 현재 레벨 3코스 책 중 70% 이상인 책만 셈
 // 2026-12-15 원장님: 우리 학원 아이들 중간값 28권 기준 — 잘하는 20 · 안정적인 28 · 집중관리 36 (그 전 30·40·50은 학년 기준)
 function course3Target(s){ const g = groupOf(String(s["리드인 학생번호"])); return ({ top: 20, stable: 28, focus: 36 })[g] || 28; }
+// 안내문 3코스 목표 권수를 앱과 같게 (2026-12-17 원장님: 36권으로 맞춰) → 안내문 주소 다섯째 칸으로 넘김
+function target3Of(id){ const s = students.find(x => String(x["리드인 학생번호"]) === String(id)); return s ? course3Target(s) : ""; }
 function c3Panel(s){
   const fitN = recommend(s).fitN || 0; // 약한 두 영역에서 딱 맞는 책 권수 (2026-12-17)
   const c = course3Info(s), tgt = course3Target(s), P = { "어휘":"어휘 — 낱말 뜻 알기", "사실":"사실 — 내용 정확히 확인", "추론":"추론 — 숨은 뜻 짐작", "비판":"비판 — 내 생각으로 판단" };
@@ -910,7 +913,7 @@ function move3Of(s){ const c = String(s["코스"]); if (c!=="1" && c!=="2" || St
   const R = recommend(s); return R.easyLeft!==null && R.easyLeft <= MOVE3_EASY ? R.easyLeft : null; }
 function move3Panel(s){ const n = move3Of(s); if (n===null) return ""; const id = String(s["리드인 학생번호"]), c = String(s["코스"]);
   return `<div class="panel c3conf"><b>🔁 3코스로 옮겨도 좋아요</b> — 집중관리 아이라, ${c}코스에 이 아이가 편하게 읽을 책(이 학생 예상 점수가 평소 초독 점수만큼, 70점까지 나오는 책)이 ${n ? n + "권밖에" : "더"} 안 남았어요. 권수가 모자라도 3코스로 옮겨 여러 장르의 쉬운 책(자신감 목록)으로 읽어요. 옮기는 건 원장님이 리드인에서 해 주세요.
-    <div class="row small" style="gap:6px;margin-top:6px"><a class="btn small" style="text-decoration:none" target="_blank" href="notice.html?m=${esc(id)}:3::w">🖨 ${c}→3코스 안내문</a></div></div>`; }
+    <div class="row small" style="gap:6px;margin-top:6px"><a class="btn small" style="text-decoration:none" target="_blank" href="notice.html?m=${esc(id)}:3::w:${target3Of(id)}">🖨 ${c}→3코스 안내문</a></div></div>`; }
 // 3코스: 어사추비 중 지금 읽고 있는 테라피(현재 레벨에서 3코스일 때 처음 진단한 책)와 약한 영역(초독 기준)
 function course3Info(s){
   const id = String(s["리드인 학생번호"]), lv = String(s["레벨"]), F = firstStats(s), A = F.acad;
@@ -1037,7 +1040,7 @@ function shortNote(s, R){
   if (R.avail + nf >= base) return nf ? `<div class="panel shortp"><p style="margin:0">조건에 맞는 안 읽은 책이 ${R.avail}권이라, 이번에 빼 두었던 책 <b>${nf}권</b>을 뒤에 더 넣었어요. 책 이름 아래에 왜 빼 두었던 책인지 적었어요.</p></div>` : "";
   const id = String(s["리드인 학생번호"]), c = num(R.course), ex = R.excluded;
   const gone = [`이미 읽은 책 ${ex.read}권`, ex.notOwned ? `학원에 없는 책 ${ex.notOwned}권` : "", ex.easy ? `이 아이에게 쉬운 책 ${ex.easy}권` : ""].filter(Boolean).join(", ");
-  const move = c === 1 || c === 2 ? `<p><b>이 코스 책을 거의 다 읽었어요. ${c + 1}코스로 옮길 때예요.</b>${BELL.has(id) ? " 리드인에도 다음 코스 종이 떴어요 🔔" : ""}</p><a class="btn small" style="text-decoration:none" target="_blank" href="notice.html?m=${esc(id)}:${c + 1}:${c}">🖨 ${c}→${c + 1}코스 안내문</a>`
+  const move = c === 1 || c === 2 ? `<p><b>이 코스 책을 거의 다 읽었어요. ${c + 1}코스로 옮길 때예요.</b>${BELL.has(id) ? " 리드인에도 다음 코스 종이 떴어요 🔔" : ""}</p><a class="btn small" style="text-decoration:none" target="_blank" href="notice.html?m=${esc(id)}:${c + 1}:${c}${c + 1 === 3 ? "::" + target3Of(id) : ""}">🖨 ${c}→${c + 1}코스 안내문</a>`
     : c === 3 ? `<p><b>이 레벨 3코스 책을 거의 다 읽었어요.</b> 4코스로 옮길지 원장님이 정해 주세요.</p>`
     : c === 4 ? `<p><b>이 레벨 진로 책을 거의 다 읽었어요. 승급할 때예요.</b> 레벨 올리기는 원장님이 확인해 주세요.</p>` : "";
   return `<div class="panel shortp"><h3>책이 모자라요 — 안 읽은 ${esc(LV(R.lv))} ${esc(CNAME[R.course] || "")} 책이 ${R.avail ? R.avail + "권뿐이에요" : "하나도 없어요"}</h3>
@@ -1137,8 +1140,8 @@ function studentView(s){
     ${refreshBox(s)}</div>
     <div class="row"><div><div class="courses">${["1","2","3","4"].map(c=>`<span class="${c===course?"cur":""}">${c}코스</span>`).join("")}</div>
       ${(()=>{ const c = num(course); if (c===null || c < 1) return ""; const a = []; // 코스 이동 안내문 인쇄 (notice.html, 원장님 2026-12-04)
-        if (c <= 3) a.push(`<a class="btn small ${inMove(id)&&c<=2?"primary":""}" style="text-decoration:none" target="_blank" href="notice.html?m=${esc(id)}:${c+1}:${c}">🖨 ${c}→${c+1}코스 안내문</a>`);
-        if (c >= 2) a.push(`<a class="btn small" style="text-decoration:none" target="_blank" href="notice.html?m=${esc(id)}:${c}:${c-1}${c===3&&groupOf(id)==="focus"?":w":""}" title="리드인에서 이미 코스를 옮긴 경우">🖨 ${c-1}→${c}코스 안내문 (이미 옮김)</a>`);
+        if (c <= 3) a.push(`<a class="btn small ${inMove(id)&&c<=2?"primary":""}" style="text-decoration:none" target="_blank" href="notice.html?m=${esc(id)}:${c+1}:${c}${c+1===3 ? "::" + target3Of(id) : ""}">🖨 ${c}→${c+1}코스 안내문</a>`);
+        if (c >= 2) a.push(`<a class="btn small" style="text-decoration:none" target="_blank" href="notice.html?m=${esc(id)}:${c}:${c-1}${c===3 ? (groupOf(id)==="focus" ? ":w:" : "::") + target3Of(id) : ""}" title="리드인에서 이미 코스를 옮긴 경우">🖨 ${c-1}→${c}코스 안내문 (이미 옮김)</a>`);
         return `<div class="row small" style="gap:6px;margin-top:6px">${a.join("")}</div>`; })()}</div>
     <div><select id="grp"><option value="auto" ${!manualOf(id)?"selected":""}>자동: ${esc(GROUPS.find(x=>x[0]===autoGroup(s).g)[1])}</option>${GROUPS.map(([k,l])=>`<option value="${k}" ${manualOf(id)===k?"selected":""}>직접: ${l}</option>`).join("")}</select>
     <div class="small muted" style="margin-top:4px;max-width:340px">자동 분류 근거: ${esc(autoGroup(s).why || "—")}${inMove(id)?`<br>🔔 코스·레벨 전환 대상에도 들어가 있어요${BELL.has(String(id))?" (리드인 다음 코스 가능 표시)":" (직접 지정)"}`:""}</div></div></div></div></details>
@@ -1171,6 +1174,7 @@ function studentView(s){
 function readSet(id){
   const set = new Set();
   for (const d of (byStu[id]||[])) set.add(norm(d["도서명"]));
+  for (const x of (DROPPED[id]||[])) set.add(norm(x.t));
   // 2026-12-17 원장님 (김시현 「긴긴밤」): Readin 기록은 없지만 이미 읽은 책 — 공용 저장 read:학생번호 (책 이름 목록). 다른 판도 같이 뺌
   for (const t of (store.get("read:" + id, []) || [])) { set.add(norm(t)); const b = bookOf(t); if (b) { set.add(norm(b["도서명"])); const g = norm(b["같은 책 묶음(구판·개정판)"]); if (g) set.add(g); } }
   return set;
@@ -1499,10 +1503,10 @@ function savedBoardView(s, R){
   const id = String(s["리드인 학생번호"]), h = HIST[id], last = histLast(id);
   const show = (view.boardVer && h.find(x => x.ver === view.boardVer)) || last, old = show !== last;
   const onBoard = new Set(show.books.map(b => norm(b.t)));
-  const readSet = new Set((byStu[id]||[]).map(d => norm(d["도서명"])));
+  const readSet = new Set([...(byStu[id]||[]).map(d => norm(d["도서명"])), ...(DROPPED[id]||[]).map(x => norm(x.t))]);
   const cand = [...R.list, ...(R.more||[])].filter((b,i,a) => a.indexOf(b) === i && !onBoard.has(norm(b["도서명"])));
   // 완독 (원장님 2026-12-07): 아이가 리드인에서 진단한 책은 독서판에 저절로 완독 표시(첫 진단 날짜), 기록에도 남김. 완독한 책은 바꿀 수 없음
-  const doneOf = t => { const f = (firstDiag[id]||[]).find(d => norm(d["도서명"]) === norm(t)); return f ? String(f["일시"]).slice(0,10) : ""; };
+  const doneOf = t => { const f = (firstDiag[id]||[]).find(d => norm(d["도서명"]) === norm(t)); if (f) return String(f["일시"]).slice(0,10); const x = (DROPPED[id]||[]).find(x => norm(x.t) === norm(t)); return x ? x.d : ""; };
   const newDone = old ? [] : show.books.map((b,i) => [b,i]).filter(([b]) => !b.done && doneOf(b.t));
   if (newDone.length && !autoSaving[id]) { autoSaving[id] = true;
     histSave(s, { kind: "완독 (리드인 진단)", change: newDone.map(([b,i]) => `${i+1}번 ${b.t} 완독 ${doneOf(b.t)}`).join(", "), books: show.books.map(b => (!b.done && doneOf(b.t)) ? { ...b, done: doneOf(b.t), reading: false } : b), goal: show.goal, cheer: show.cheer })
