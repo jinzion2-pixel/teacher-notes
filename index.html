@@ -152,6 +152,7 @@ const Mock = (() => {
     addNote: n => { const s = S.find(x => x.id === n.sid); notes.push({ id:"n"+Date.now(), time:"2026-12-02 21:40", sid:n.sid, name:s.name, teacher:n.teacher, kind:n.kind, book:n.book||"", text:n.text, req:n.req||"", lens:n.lens||"" }); return {id:1}; },
     updateNote: (id, text) => { const n = notes.find(x => x.id === id); if (!n) throw new Error("기록을 찾을 수 없어요."); n.text = text; return n; },
     updatePhotoMemo: (id, memo) => { const x = photos.find(p => p.id === id); if (!x) throw new Error("사진을 찾을 수 없어요."); x.memo = memo; const { _img, ...o } = x; return o; },
+    updatePhotoMoment: (id, moment) => { const x = photos.find(p => p.id === id); if (!x) throw new Error("사진을 찾을 수 없어요."); x.moment = moment; const { _img, ...o } = x; return o; },
     deleteNote: id => { const i = notes.findIndex(n => n.id === id); if (i >= 0) notes.splice(i, 1); return true; },
     addRequest: r => { reqs.unshift({ id:"R"+Date.now(), time:"방금", title:r.title, guide:r.guide, due:r.due, ids:r.ids, done:[] }); return {}; },
     updateRequest: r => { const x = reqs.find(q => q.id === r.id); Object.assign(x, { title: r.title, guide: r.guide, due: r.due, ids: r.ids }); return { id: r.id }; },
@@ -529,11 +530,33 @@ function openPhoto(p, onChange) {
     inp.focus();
   };
   drawMemo(false);
+  // 어떤 순간: 보기 ↔ 고치기 (2026-12-17 원장님). 고른 순간을 다시 누르면 해제되고 다른 순간을 고를 수 있음
+  const title = h("b"), momentBox = h("div");
+  const drawTitle = () => { title.textContent = `${p.star ? "⭐ " : ""}${MOMENT_ICON[p.moment] || "📷"} ${p.moment || "순간 없음"}`; };
+  const drawMoment = (editing) => {
+    drawTitle();
+    if (!editing) { momentBox.replaceChildren(h("button", { class: "del edit", style: "margin-left:0", onclick: () => drawMoment(true) }, "✏️ 순간 고치기")); return; }
+    let pick = p.moment || "";
+    const chips = h("div", { class: "chips", style: "margin-top:8px" });
+    const drawChips = () => chips.replaceChildren(...(INIT.moments || []).map(k => h("button", { class: "chip" + (pick === k ? " on" : ""), onclick: () => { pick = pick === k ? "" : k; drawChips(); } }, (MOMENT_ICON[k] || "📷") + " " + k)));
+    drawChips();
+    const save = h("button", { class: "chip on", onclick: async () => {
+      if (!pick) return toast("어떤 순간인지 골라 주세요");
+      if (pick === p.moment) return drawMoment(false);
+      if (!askName()) return;
+      save.disabled = true; save.textContent = "저장 중…";
+      try { const r = await call("updatePhotoMoment", p.id, pick, me); p.moment = r ? r.moment : pick; toast("순간을 고쳤어요 💚"); drawMoment(false); onChange && onChange(); }
+      catch (e) { toast("못 고쳤어요: " + (e.message || e)); save.disabled = false; save.textContent = "저장"; }
+    } }, "저장");
+    momentBox.replaceChildren(chips, h("div", { class: "editbar" }, save, h("button", { class: "chip", onclick: () => drawMoment(false) }, "취소")));
+  };
+  drawMoment(false);
   const box = h("div", { class: "viewer", onclick: e => { if (e.target === box) close(); } },
     h("div", { class: "vcard" }, img,
       h("div", { class: "vinfo", style: "overflow:auto" },
-        h("b", {}, `${p.star ? "⭐ " : ""}${MOMENT_ICON[p.moment] || "📷"} ${p.moment}`),
+        title,
         h("div", { class: "muted" }, `${p.name} · ${p.time} · ${p.teacher}`),
+        momentBox,
         memoBox,
         h("div", { class: "row", style: "margin-top:10px" },
           h("button", { class: "del", style: "margin-left:0", onclick: async () => { if (!confirm("이 사진을 지울까요? (원장님 드라이브 휴지통으로 가요)")) return; await call("deletePhoto", p.id); toast("지웠어요"); close(); onChange && onChange(); } }, "지우기"),
@@ -554,7 +577,7 @@ function renderPhoto() {
   const card = h("div", { class: "card" }, h("h2", {}, "📸 기특한 순간 사진 올리기"),
     h("p", { class: "muted", style: "margin:-4px 0 0" }, "사진은 원장님 구글 드라이브에만 저장되고, 선생님들은 앱에서 같이 볼 수 있어요."));
   card.append(h("label", { class: "t" }, "학생"), studentPicker(s => { P.stu = s; renderPhoto(); }, P.stu));
-  card.append(h("label", { class: "t" }, "어떤 순간인가요?"), h("div", { class: "chips" }, (INIT.moments || []).map(k => h("button", { class: "chip" + (P.moment === k ? " on" : ""), onclick: () => { P.moment = k; renderPhoto(); } }, (MOMENT_ICON[k] || "📷") + " " + k))));
+  card.append(h("label", { class: "t" }, "어떤 순간인가요?"), h("div", { class: "chips" }, (INIT.moments || []).map(k => h("button", { class: "chip" + (P.moment === k ? " on" : ""), onclick: () => { P.moment = P.moment === k ? "" : k; renderPhoto(); } }, (MOMENT_ICON[k] || "📷") + " " + k))));
   const cam = h("input", { type: "file", accept: "image/*", capture: "environment" });
   const gal = h("input", { type: "file", accept: "image/*", multiple: true });
   cam.onchange = () => addFiles(cam.files); gal.onchange = () => addFiles(gal.files);
