@@ -947,6 +947,8 @@ function stuStats(s){
 
 let view = { name: "home", sid: null, tab: "info", filter: store.get("filter", "all") };
 try { const b = JSON.parse(sessionStorage.getItem("bookapp:back") || "null"); if (b) { view = Object.assign(view, b); sessionStorage.removeItem("bookapp:back"); } } catch {}
+// '오늘 할 일' 앱에서 학생 이름을 누르면 ?s=학생번호 로 열림 → 그 학생 화면 (2026-12-16)
+try { const sq = new URLSearchParams(location.search).get("s"); if (sq && /^\d{6,}$/.test(sq)) { view = Object.assign(view, { name: "student", sid: sq, tab: "rec" }); history.replaceState(null, "", location.pathname); } } catch {}
 // 2026-12-16: 인터넷판에서 새 자료로 저절로 바꿀 때, 보던 학생·탭·스크롤을 그대로 다시 열기 위해 씀
 window.bookappKeepView = () => { try { sessionStorage.setItem("bookapp:back", JSON.stringify(view)); sessionStorage.setItem("bookapp:scroll", String(window.scrollY || 0)); } catch {} };
 function go(v){ view = Object.assign({}, view, v); render(); window.scrollTo(0,0); }
