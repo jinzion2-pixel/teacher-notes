@@ -679,7 +679,7 @@ const LV = v => String(v) === "0" ? "기초" : v + "레벨";
 const num = v => { const n = parseFloat(String(v).replace(/[,%]/g, "")); return isNaN(n) ? null : n; };
 // 공용 설정 (2026-12-07 원장님: "어디서 보든 똑같게"): 그룹 직접 지정·이해도 안정·추천 체크·권수·독서판 목표/응원 문구·월말 리포트 글은
 // 구글 시트 '앱설정' 탭에 저장해서 노트북 파일 앱·인터넷판·다른 기기가 같은 값을 봄 (바뀐 기록은 '앱설정기록' 탭). 열쇠가 없는 화면만 이 기기에 저장.
-const SHARED_RE = /^(group|stable|sel|cnt|goal|cheer|report|rtalk|rtrain|pin|file|award):/; // award: 생일·상장 준비 표시 (2026-12-15) // file: 학생 파일에 넣은 책 (2026-12-14)
+const SHARED_RE = /^(group|stable|sel|cnt|goal|cheer|report|rtalk|rtrain|pin|file|award|read):/; // read: Readin 기록 없이 이미 읽은 책 (2026-12-17) // award: 생일·상장 준비 표시 (2026-12-15) // file: 학생 파일에 넣은 책 (2026-12-14)
 let SHARED = null, sharedOn = false, sharedErr = "";
 const sharedPend = {}, sharedEarly = {}; let sharedTimer = null; // sharedEarly: 공용 설정을 받아 오기 전에 바꾼 값 (받아 온 뒤 공용으로 올림, 2026-12-14)
 function sharedFlush(){ sharedTimer = null; const ent = Object.entries(sharedPend); if (!ent.length) return; ent.forEach(([k]) => delete sharedPend[k]);
@@ -1045,6 +1045,8 @@ function studentView(s){
 function readSet(id){
   const set = new Set();
   for (const d of (byStu[id]||[])) set.add(norm(d["도서명"]));
+  // 2026-12-17 원장님 (김시현 「긴긴밤」): Readin 기록은 없지만 이미 읽은 책 — 공용 저장 read:학생번호 (책 이름 목록). 다른 판도 같이 뺌
+  for (const t of (store.get("read:" + id, []) || [])) { set.add(norm(t)); const b = bookOf(t); if (b) { set.add(norm(b["도서명"])); const g = norm(b["같은 책 묶음(구판·개정판)"]); if (g) set.add(g); } }
   return set;
 }
 function recommend(s){
@@ -1191,11 +1193,11 @@ function recView(s){
     <label class="row small" style="margin-top:8px;gap:6px;display:flex"><input type="checkbox" id="stable" ${R.stable?"checked":""}> 이 학생은 이해도가 안정적임 (1~4레벨 지표 없는 책 포함 · 기준 수치 미정이라 직접 표시)</label></div>`;
   return `<div class="stack">${boardBanner(s)}${filePanel(s)}
   ${shortNote(s, R)}<div class="tablewrap"><table class="rect"><thead><tr><th style="width:34px"></th><th>도서명</th><th>장르</th><th>테라피</th><th>구분</th><th class="r">평균 이해도</th>${R.exp?`<th class="r">이 학생 예상</th>`:""}<th class="r">쪽수</th><th>비고</th></tr></thead><tbody>
-  ${R.list.map((b,i)=>{ const on = sel ? sel.includes(b["도서명"]) : i < (num(R.lv)<=2?12:9); return `<tr><td><input type="checkbox" class="pick" data-t="${esc(b["도서명"])}" ${on?"checked":""}></td><td>${esc(b["도서명"])}${R.pinned&&R.pinned.includes(b)?` <span class="chip c-tbd">원장님이 넣은 책</span>`:""}${R.fill&&R.fill.has(b)?`<span class="filltag">${FILLWHY[R.fill.get(b)]}</span>`:""}${(o=>o.length?`<span class="ftag">📁 ${esc(o.join(", "))} 파일에 있음</span>`:"")(fileOthers(b["도서명"], id))}${fileOf(id).some(x=>norm(x.t)===norm(b["도서명"]))?`<span class="ftag" style="background:#e3f1e6;color:#23683a">📁 이 아이 파일에 있음</span>`:`<button class="fbtn" data-fin="${esc(b["도서명"])}">📁 넣었어요</button>`}</td><td>${R.weakG&&R.weakG.includes(b["장르"])?`<span class="chip c-warn">${esc(b["장르"])}</span>`:esc(b["장르"])}</td><td>${R.weak&&R.weak.includes(b["테라피 영역"])?`<span class="chip c-warn">${esc(b["테라피 영역"])}</span>`:esc(b["테라피 영역"])}</td><td>${esc(b["구분"])}${b["진로영역"]?" · "+esc(b["진로영역"]):""}</td><td class="r num">${num(b["평균 이해도"])?esc(b["평균 이해도"]):"<span class='chip c-tbd'>지표 없음</span>"}</td>${R.exp?`<td class="r num">${R.exp(b)??"—"}</td>`:""}<td class="r num">${b["쪽수(서점·1~3레벨)"]?esc(b["쪽수(서점·1~3레벨)"])+"쪽":"—"}</td><td class="small muted">${esc(b["비고"])}</td></tr>`; }).join("") || `<tr><td colspan="9" class="muted">조건에 맞는 책이 없습니다.</td></tr>`}
+  ${R.list.map((b,i)=>{ const on = sel ? sel.includes(b["도서명"]) : i < (num(R.lv)<=2?12:9); return `<tr><td><input type="checkbox" class="pick" data-t="${esc(b["도서명"])}" ${on?"checked":""}></td><td>${esc(b["도서명"])}${R.pinned&&R.pinned.includes(b)?` <span class="chip c-tbd">원장님이 넣은 책</span>`:""}${R.fill&&R.fill.has(b)?`<span class="filltag">${FILLWHY[R.fill.get(b)]}</span>`:""}${(o=>o.length?`<span class="ftag">📁 ${esc(o.join(", "))} 파일에 있음</span>`:"")(fileOthers(b["도서명"], id))}${fileOf(id).some(x=>norm(x.t)===norm(b["도서명"]))?`<span class="ftag" style="background:#e3f1e6;color:#23683a">📁 이 아이 파일에 있음</span>`:`<button class="fbtn" data-fin="${esc(b["도서명"])}">📁 넣었어요</button>`}</td><td>${R.weakG&&R.weakG.includes(b["장르"])?`<span class="chip c-warn">${esc(b["장르"])}</span>`:esc(b["장르"])}</td><td>${R.weak&&R.weak.includes(b["테라피 영역"])?`<span class="chip c-warn">${esc(b["테라피 영역"])}</span>`:esc(b["테라피 영역"])}</td><td>${esc(b["구분"])}${b["진로영역"]?" · "+esc(b["진로영역"]):""}</td><td class="r num">${num(b["평균 이해도"])?esc(b["평균 이해도"]):"<span class='chip c-tbd'>지표 없음</span>"}</td>${R.exp?`<td class="r num">${R.exp(b)??"—"}</td>`:""}<td class="r num">${b["쪽수(서점·1~3레벨)"]?esc(b["쪽수(서점·1~3레벨)"])+"쪽":"—"}</td><td class="small muted">${esc(b["비고"])} <button class="btn small" data-readadd="${esc(b["도서명"])}" style="white-space:nowrap">📕 이미 읽었어요</button></td></tr>`; }).join("") || `<tr><td colspan="9" class="muted">조건에 맞는 책이 없습니다.</td></tr>`}
   </tbody></table></div>
   <p class="note">추천 ${R.list.length}권${R.pinned.length ? ` (원장님이 넣은 책 ${R.pinned.length}권 포함)` : ""}${R.fill.size ? ` · 모자라서 빼 두었던 책 ${R.fill.size}권을 채웠어요` : ""}. 체크한 책으로 ‘독서판 만들기’ 탭에서 독서판을 만듭니다.</p>
   <div><button class="btn primary" data-tab="board">체크한 책으로 독서판 만들기</button></div>
-  ${pinBox(s)}
+  ${pinBox(s)}${readBox(id)}
   <details class="dirmore"><summary>이 목록을 어떻게 골랐는지 보기</summary>${dirHtml}</details></div>`;
 }
 // 기초 책 (2026-12-15 원장님): 기초(레벨 0) 책은 도서관리표에 없어서, 리드인에서 받은 '이 아이가 아직 진단하지 않은 기초 책'을 모두 보여 줌
@@ -1277,6 +1279,22 @@ function pinHits(id){
     const act = readOf(b, read) ? `<span class="muted">이미 읽은 책</span>` : have.has(norm(t)) ? `<span class="muted">넣었어요</span>` : `<button class="btn small" data-pinadd="${esc(t)}">넣기</button>`;
     return `<div class="row between small" style="padding:7px 0;border-bottom:1px solid #eee;gap:8px"><span>${esc(t)} <span class="muted">${esc(lvB ? LV(lvB) : "")} · ${esc(b["장르"] || "")}${b["구분"] === "진로" ? " · 진로" : ""}</span></span>${act}</div>`; }).join("");
 }
+// 이미 읽은 책 (2026-12-17 원장님): 추천 목록의 '📕 이미 읽었어요'로 넣은 책. 되돌리기 가능
+function readBox(id){
+  const L = store.get("read:" + id, []) || []; if (!L.length) return "";
+  return `<div class="panel"><h3 style="margin:0 0 4px">📕 Readin 기록 없이 읽은 책</h3>
+    <p class="small muted" style="margin:0 0 8px">학원 밖에서 읽었거나 기록이 빠진 책이에요. 추천·독서판·파일에서 빠져요. 노트북·패드 어디서 봐도 같아요.</p>
+    <div class="row small" style="gap:6px;flex-wrap:wrap">${L.map(t => `<span class="chip c-tbd" style="display:inline-flex;align-items:center;gap:6px">${esc(t)}<button class="btn small" data-readdel="${esc(t)}">되돌리기</button></span>`).join("")}</div></div>`;
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest && e.target.closest("[data-readadd],[data-readdel]"); if (!t) return;
+  const id = view.sid, L = store.get("read:" + id, []) || [], s = students.find(x => String(x["리드인 학생번호"]) === String(id)), nm = s ? s["이름"] : "이 학생";
+  if (t.dataset.readadd) { const v = t.dataset.readadd;
+    if (!confirm(`『${v}』을(를) ${nm} 학생이 이미 읽은 책으로 표시할까요?\n추천 목록에서 빠지고, 다른 판도 같이 빠져요.`)) return;
+    if (!L.some(x => norm(x) === norm(v))) store.set("read:" + id, [...L, v]); }
+  else { const v = t.dataset.readdel; if (!confirm(`『${v}』을(를) 다시 추천 목록에 넣을까요?`)) return;
+    const left = L.filter(x => x !== v); store.set("read:" + id, left.length ? left : null); }
+  render(); });
 function pinBox(s){
   const id = s["리드인 학생번호"], mine = pinTitles(id), read = readSet(id);
   return `<div class="panel"><h3 style="margin:0 0 4px">📌 원장님이 고른 책 넣기</h3>
