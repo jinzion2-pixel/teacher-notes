@@ -134,6 +134,9 @@ h1{font-size:24px}h2{font-size:22px}h3{font-size:18px}
 .hometabs button{font-size:18px}
 .tabs button.on{color:var(--accent)}
 .kicker{font-size:13.5px;color:var(--ink-2)}
+.c3conf{margin-top:10px;padding:10px 12px;border-radius:10px;background:#eef7ee;border:1px solid #cfe5cf;font-size:14px;line-height:1.55}
+.panel.c3conf{margin-top:0}
+.c3ready{margin-top:6px;padding:8px 10px;border-radius:8px;background:#fff7e0;border:1px solid #f0d890}
 /* 첫 화면: 지금 준비해야 할 아이 (할 일 목록) */
 .need{border:2px solid var(--low);background:#fff}
 .need>h3{font-size:22px;margin:0 0 2px}
@@ -877,6 +880,7 @@ const inMove = id => BELL.has(String(id)) || manualOf(id) === "move";
 // 2026-12-15 원장님: 우리 학원 아이들 중간값 28권 기준 — 잘하는 20 · 안정적인 28 · 집중관리 36 (그 전 30·40·50은 학년 기준)
 function course3Target(s){ const g = groupOf(String(s["리드인 학생번호"])); return ({ top: 20, stable: 28, focus: 36 })[g] || 28; }
 function c3Panel(s){
+  const foc = groupOf(String(s["리드인 학생번호"]))==="focus";
   const c = course3Info(s), tgt = course3Target(s), P = { "어휘":"어휘 — 낱말 뜻 알기", "사실":"사실 — 내용 정확히 확인", "추론":"추론 — 숨은 뜻 짐작", "비판":"비판 — 내 생각으로 판단" };
   const max = Math.max(1, ...c.reading.map(r=>r.n));
   return `<div class="panel"><div class="row between"><h3 style="margin:0">3코스 어사추비 테라피</h3><span class="chip c-plain num">현재 레벨 3코스 ${c.total}권 · 처음 읽어 70% 이상 ${c.pass}권 · 4코스 이동 목표 70% 이상 ${tgt}권</span></div>
@@ -887,9 +891,20 @@ function c3Panel(s){
     <div><div class="kicker">약한 영역 (초독 기준 · 현재 레벨 전체)</div>
       <div class="bars">${c.rank.map(r=>barRow(r.t, r.avg, r.acad, null, c.weak.some(w=>w.t===r.t)?"var(--warn)":"var(--accent)", r.n)).join("") || `<p class="muted small">아직 기록이 없어요.</p>`}</div>
       ${c.weak.length?`<div class="row small" style="gap:6px;margin-top:8px">${c.weak.map(w=>`<span class="chip c-warn">보완 · ${esc(P[w.t])}</span>`).join("")}</div>`:""}
-      <p class="note" style="margin:6px 0 0">낮은 순서. 권수가 적은 영역은 가볍게 보세요. 추천 15권은 약한 두 영역을 3 : 2로 섞어 고릅니다.</p></div>
-  </div></div>`;
+      <p class="note" style="margin:6px 0 0">낮은 순서. 권수가 적은 영역은 가볍게 보세요. ${foc ? "집중관리 아이라 지금은 참고로만 보여 드려요." : "추천 15권은 약한 두 영역을 3 : 2로 섞어 고릅니다."}</p></div>
+  </div>${foc ? `<div class="c3conf"><b>🌱 자신감 목록으로 읽고 있어요</b> — 집중관리 아이라 추천 15권은 어사추비 대신 문학·인문·사회·과학·예술 여러 장르에서 쉬운 책부터 골라요.${c3Ready(s) ? `<div class="c3ready">✨ 3코스에서 최근 5권을 모두 처음 읽고 70% 이상 받았어요. 자신감이 붙었어요. 원장님이 보시고 괜찮으면, 위 '학생 정보 · 코스 · 이해도 그룹 더 보기'에서 그룹을 <b>직접: 안정적인 학생</b>으로 바꿔 주세요. 그러면 추천이 약한 영역 목록(3 : 2)으로 바뀌어요. (4코스 목표도 36권 → 28권이 돼요)</div>` : `<div class="small muted" style="margin-top:4px">3코스에서 최근 5권을 모두 처음 읽고 70% 이상 받으면, 약한 영역 목록으로 바꿔도 좋다고 여기에 알려 드려요.</div>`}</div>` : ""}</div>`;
 }
+// 3코스 집중관리: 3코스에서 처음 진단한 최근 5권이 모두 70% 이상이면 자신감이 붙은 것으로 봄 (원장님 2026-12-17)
+function c3Ready(s){ const id = String(s["리드인 학생번호"]), lv = String(s["레벨"]);
+  const rows = (firstDiag[id]||[]).filter(d => String(d["학생 코스"])==="3" && String(d["도서 레벨"])===lv).slice(-5);
+  return rows.length === 5 && rows.every(d => num(d["점수"]) >= 70); }
+// 1·2코스 집중관리: 편하게 읽을 책(예상 점수 ≥ 평소 초독, 최대 70)이 5권 이하로 남으면 권수가 모자라도 3코스로 옮겨도 좋다고 알려 줌 (원장님 2026-12-17)
+const MOVE3_EASY = 5;
+function move3Of(s){ const c = String(s["코스"]); if (c!=="1" && c!=="2" || String(s["레벨"])==="0" || groupOf(String(s["리드인 학생번호"]))!=="focus") return null;
+  const R = recommend(s); return R.easyLeft!==null && R.easyLeft <= MOVE3_EASY ? R.easyLeft : null; }
+function move3Panel(s){ const n = move3Of(s); if (n===null) return ""; const id = String(s["리드인 학생번호"]), c = String(s["코스"]);
+  return `<div class="panel c3conf"><b>🔁 3코스로 옮겨도 좋아요</b> — 집중관리 아이라, ${c}코스에 이 아이가 편하게 읽을 책(이 학생 예상 점수가 평소 초독 점수만큼, 70점까지 나오는 책)이 ${n ? n + "권밖에" : "더"} 안 남았어요. 권수가 모자라도 3코스로 옮겨 여러 장르의 쉬운 책(자신감 목록)으로 읽어요. 옮기는 건 원장님이 리드인에서 해 주세요.
+    <div class="row small" style="gap:6px;margin-top:6px"><a class="btn small" style="text-decoration:none" target="_blank" href="notice.html?m=${esc(id)}:3::w">🖨 ${c}→3코스 안내문</a></div></div>`; }
 // 3코스: 어사추비 중 지금 읽고 있는 테라피(현재 레벨에서 3코스일 때 처음 진단한 책)와 약한 영역(초독 기준)
 function course3Info(s){
   const id = String(s["리드인 학생번호"]), lv = String(s["레벨"]), F = firstStats(s), A = F.acad;
@@ -1117,11 +1132,11 @@ function studentView(s){
     <div class="row"><div><div class="courses">${["1","2","3","4"].map(c=>`<span class="${c===course?"cur":""}">${c}코스</span>`).join("")}</div>
       ${(()=>{ const c = num(course); if (c===null || c < 1) return ""; const a = []; // 코스 이동 안내문 인쇄 (notice.html, 원장님 2026-12-04)
         if (c <= 3) a.push(`<a class="btn small ${inMove(id)&&c<=2?"primary":""}" style="text-decoration:none" target="_blank" href="notice.html?m=${esc(id)}:${c+1}:${c}">🖨 ${c}→${c+1}코스 안내문</a>`);
-        if (c >= 2) a.push(`<a class="btn small" style="text-decoration:none" target="_blank" href="notice.html?m=${esc(id)}:${c}:${c-1}" title="리드인에서 이미 코스를 옮긴 경우">🖨 ${c-1}→${c}코스 안내문 (이미 옮김)</a>`);
+        if (c >= 2) a.push(`<a class="btn small" style="text-decoration:none" target="_blank" href="notice.html?m=${esc(id)}:${c}:${c-1}${c===3&&groupOf(id)==="focus"?":w":""}" title="리드인에서 이미 코스를 옮긴 경우">🖨 ${c-1}→${c}코스 안내문 (이미 옮김)</a>`);
         return `<div class="row small" style="gap:6px;margin-top:6px">${a.join("")}</div>`; })()}</div>
     <div><select id="grp"><option value="auto" ${!manualOf(id)?"selected":""}>자동: ${esc(GROUPS.find(x=>x[0]===autoGroup(s).g)[1])}</option>${GROUPS.map(([k,l])=>`<option value="${k}" ${manualOf(id)===k?"selected":""}>직접: ${l}</option>`).join("")}</select>
     <div class="small muted" style="margin-top:4px;max-width:340px">자동 분류 근거: ${esc(autoGroup(s).why || "—")}${inMove(id)?`<br>🔔 코스·레벨 전환 대상에도 들어가 있어요${BELL.has(String(id))?" (리드인 다음 코스 가능 표시)":" (직접 지정)"}`:""}</div></div></div></div></details>
-  ${course==="3"?c3Panel(s):""}
+  ${course==="3"?c3Panel(s):move3Panel(s)}
   <div class="tabs">${(modeOf(id).k==="board" ? [["board","📚 독서판"],["rec","추천 15권"]] : [["rec", String(s["레벨"])==="0" ? "📗 안 읽은 기초 책" : isCareer(s) ? "🧭 진로 선택 도서" : modeOf(id).k==="sel" ? "📌 넣은 책 · 추천" : "추천 15권"]].concat(isCareer(s) || String(s["레벨"])==="0" ? [] : [["board","독서판 만들기"]])).concat([["info","학습 상태"],["report","📝 월말 리포트"],["promo","🎓 승급 리포트"]]).map(([k,l])=>`<button class="${view.tab===k?"on":""}" data-tab="${k}">${l}</button>`).join("")}</div>
   ${view.tab==="info"?`
   <div class="grid2">
@@ -1200,7 +1215,21 @@ function recommend(s){
       if (best < 0) return out; const b = bks[best].list[at[best]++]; seen.add(b); out.push(b); took[best]++; } };
   const lvN = num(lv) || 1;
   let weak = [], weakG = [], mixInfo = null, prevG = null;
-  if (course==="3"){
+  // 2026-12-17 원장님: 집중관리 아이는 3코스에서 어사추비보다 더 쉬운 책으로 자신감을 쌓으며 읽기 힘을 키움 → '자신감 목록'
+  // 약한 테라피 3:2 대신 문학·인문·사회·과학·예술을 한 바퀴씩 돌며, 바퀴마다 이 학생 예상 점수가 높은 책부터 놓음
+  const conf = course==="3" && g==="focus";
+  if (conf){
+    const gOrd = GEN.map(k=>[k, F.gen[k] ? F.gen[k].avg : null]).sort((a,b)=>(b[1]??-1)-(a[1]??-1)).map(x=>x[0]);
+    const lists = gOrd.map(gn=>[...pool.filter(b=>b["장르"]===gn).sort(key), ...noInd.filter(b=>b["장르"]===gn)]).filter(l=>l.length);
+    const mixed = [], ex = b => exp(b) ?? -1;
+    for (let r = 0; ; r++){ const row = lists.map(l=>l[r]).filter(Boolean); if (!row.length) break; row.sort((a,b)=>ex(b)-ex(a)); mixed.push(...row); }
+    const seen = new Set(mixed);
+    ordered = [...mixed, ...ordered.filter(b=>!seen.has(b))];
+    mixInfo = gOrd.filter(gn=>pool.concat(noInd).some(b=>b["장르"]===gn)).join("·");
+  }
+  // 1·2코스 집중관리: 이 코스에 이 학생 예상 점수가 평소 초독(최대 70)만큼 나오는 안 읽은 책이 몇 권 남았는지 (5권 이하면 3코스로 옮겨도 좋다고 알려 줌)
+  const easyLeft = g==="focus" && (course==="1" || course==="2") ? withInd.filter(b=>(exp(b) ?? 0) >= Math.min(70, base ?? 70)).length : null;
+  if (course==="3" && !conf){
     // 리드인 기준: 어사추비 중 부족한 테라피 2개, 테라피1(둘 중 이해도 높은 쪽) 3권 : 테라피2(낮은 쪽) 2권
     const rec4 = THER.map(k=>[k,F.ther[k].avg]).filter(x=>x[1]!==null).sort((a,b)=>b[1]-a[1]);
     weak = rec4.slice(-2).map(x=>x[0]);
@@ -1265,7 +1294,7 @@ function recommend(s){
   if (avail < 15 && multiOk) for (const [b, why] of [...held.filter(x => x[1] === "noind"), ...held.filter(x => x[1] === "multi")]) { if (avail + fill.size >= 15) break; if (!pinned.includes(b)) fill.set(b, why); }
   const list = [...pinned, ...top.slice(0, 15), ...fill.keys()];
   const more = top.slice(0, BOARD_MAX12); // 1·2코스 독서판을 더 늘릴 때 이어서 넣을 책 (같은 순서)
-  return { list, more, pinned, avail, fill, excluded, cand: cand.length, g, stable, course, lv, weak, weakG, base, lvAvg, exp, path, prevG, mixInfo };
+  return { list, more, pinned, avail, fill, excluded, cand: cand.length, g, stable, course, lv, weak, weakG, base, lvAvg, exp, path, prevG, mixInfo, conf, easyLeft };
 }
 function careerView(s){
   const id = String(s["리드인 학생번호"]), L = careerBooks(id), left = L.filter(x => !x.done).length, inF = t => fileOf(id).some(x => norm(x.t) === norm(t));
@@ -1291,7 +1320,8 @@ function recView(s){
     <li>${R.lv>=5?"5레벨 이상이라 지표 없는 책도 후보에 넣었습니다.":(R.stable?"이해도 안정으로 표시되어 지표 없는 책도 후보에 넣었습니다.":`지표 없는 책 ${R.excluded.noIndicator}권은 ‘이해도 안정’ 표시 전까지 뺐습니다.`)}</li>
     ${R.prevG?`<li>${esc(R.course)}코스: 리드인 추천테라피 비율(${esc(LV(R.lv))} ${esc(R.mixInfo)})대로 장르를 섞었습니다. ${R.prevG.by==="prev"?`앞 레벨(${esc(LV(R.prevG.lv))}) 초독 평균이 높은 장르를 우선했습니다 — ${R.prevG.rows.map(r=>`${esc(r.g)} ${r.avg!==null?r.avg+"%("+r.n+"권)":"기록 없음"}`).join(" · ")}.`:R.prevG.by==="default"?`앞 레벨 기록이 없어 리드인 기본값(1~3레벨 인문, 4레벨 이상 문학 우선)을 따랐습니다.`:`비율이 같은 과학·예술은 앞 레벨(${esc(LV(R.prevG.lv))}) 초독 평균이 높은 쪽을 먼저 넣었습니다 — ${R.prevG.rows.map(r=>`${esc(r.g)} ${r.avg!==null?r.avg+"%("+r.n+"권)":"기록 없음"}`).join(" · ")}.`} 각 장르 안에서는 위 난이도 순서이고, 한 장르 책이 모자라면 다른 장르로 채웁니다.</li>`:""}
     ${R.course==="4"&&R.mixInfo?`<li>4코스: 리드인 추천테라피 기준(진로 계열마다 1권)대로 계열을 돌아가며 한 권씩 놓았습니다. 후보 — ${esc(R.mixInfo)}. 한 계열 책이 모자라면 다른 계열로 채웁니다.</li>`:""}
-    ${R.course==="3"?`<li>3코스: ${R.weak.length?`리드인 추천테라피 기준대로 부족한 테라피 2개를 ${esc(R.mixInfo)} 비율로 섞었습니다(앞쪽이 둘 중 이해도가 높은 테라피).`:"테라피 기록이 없어 테라피 우선순위 없이 골랐습니다."}${R.weakG.length?` 각 테라피 안에서는 배경지식이 필요한 장르(${esc(R.weakG.join("·"))}) 책을 먼저 두었습니다.`:""}</li>
+    ${R.conf?`<li>3코스 · 자신감 목록 (집중관리): 약한 테라피를 3 : 2로 고르지 않고, 여러 장르(${esc(R.mixInfo||"")})를 한 바퀴씩 돌며 바퀴마다 이 학생 예상 점수가 높은 책부터 놓았습니다. 쉬운 책을 끝까지 읽어 내며 자신감과 읽기 힘을 먼저 키우려는 목록입니다. 약한 영역은 위 3코스 칸에 참고로만 보여 드려요.</li>`:""}
+    ${R.course==="3"&&!R.conf?`<li>3코스: ${R.weak.length?`리드인 추천테라피 기준대로 부족한 테라피 2개를 ${esc(R.mixInfo)} 비율로 섞었습니다(앞쪽이 둘 중 이해도가 높은 테라피).`:"테라피 기록이 없어 테라피 우선순위 없이 골랐습니다."}${R.weakG.length?` 각 테라피 안에서는 배경지식이 필요한 장르(${esc(R.weakG.join("·"))}) 책을 먼저 두었습니다.`:""}</li>
     `:""}
     <li>‘이 학생 예상’ = 그 책의 다른 학생 평균 이해도 + (이 학생의 그 테라피 초독 이해도 − 학원 같은 레벨 초독 평균). 그 테라피 책을 현재 레벨에서 ${RULE.minBooks}권 미만 읽었으면 전체 초독 차이로 계산합니다. 리드인 화면 이해도는 재독이 섞여 쓰지 않습니다. 참고용 계산이며, 쉽다·어렵다의 고정 점수 기준은 정하지 않았습니다.</li>
     <li>재독 점수만으로 난이도를 올리지 않습니다.</li></ul>
@@ -1334,7 +1364,7 @@ function boardGoal(s, cnt){
   const c = String(s["코스"]);
   return c === "1" ? `${cnt}권 읽고, 이야기 속 친구들과 생각 여행을 떠나 보자!`
     : c === "2" ? `${cnt}권 읽고, 세상의 궁금한 비밀을 하나씩 풀어 보자!`
-    : c === "3" ? `${cnt}권 읽고, 꼼꼼히 생각하는 힘을 키워 보자!`
+    : c === "3" ? (groupOf(String(s["리드인 학생번호"]))==="focus" ? `${cnt}권 읽고, 여러 분야 책이랑 친해져 보자!` : `${cnt}권 읽고, 꼼꼼히 생각하는 힘을 키워 보자!`)
     : c === "4" ? `${cnt}권 읽고, 여러 직업의 세계를 만나 보자!`
     : `${cnt}권 읽고, 책이랑 더 친해져 보자!`;
 }
@@ -1345,6 +1375,7 @@ function boardCheer(s, cnt){
   const L = [];
   if (course==="1") L.push(`${call}~ 이번 독서판은 재미있는 이야기책이랑 생각할 거리가 가득한 인문책이야. 내가 주인공이라면 어떻게 했을지 생각하면서 읽어 보자!`);
   else if (course==="2") L.push(`${call}~ 이번엔 사회·과학·예술 책이야. 평소에 "왜 그럴까?" 궁금했던 것들의 답이 책 속에 숨어 있어. 새로 알게 된 걸 선생님한테 하나씩 알려 줘!`);
+  else if (course==="3" && g==="focus") L.push(`${call}~ 이번 독서판에는 이야기책, 사람 이야기, 사회·과학·예술 책까지 여러 가지를 담았어. 편하게 읽히는 책부터 한 권씩 끝까지 읽어 보자!`);
   else if (course==="3") { const w = course3Info(s).weak.map(x=>x.t);
     L.push(w.length===2 ? `${call}~ 이번 책들은 ${w[0]}·${w[1]} 실력이 쑥쑥 크도록 골랐어. 한 줄 한 줄 꼼꼼히 읽을수록 문제가 쉬워지는 게 느껴질 거야!` : `${call}~ 이번 책들은 생각하는 힘이 쑥쑥 크도록 골랐어. 한 줄 한 줄 꼼꼼히 읽을수록 문제가 쉬워지는 게 느껴질 거야!`); }
   else if (course==="4") L.push(`${call}~ 4코스에 온 걸 축하해! 이번에는 책 속에서 여러 직업과 꿈을 만나 볼 거야. 한 권씩 끝날 때마다 "나라면 어떤 일을 해 보고 싶을까?" 생각해 보자!`);
@@ -1740,7 +1771,9 @@ function needBox(){
   const sNeed = students.filter(s => !isCareer(s)).map(s => ({ s, m: modeOf(s["리드인 학생번호"]) })).filter(x => x.m.k === "sel" && x.m.left <= 3).sort((a, b) => a.m.left - b.m.left);
   const cUp = students.filter(isCareer).map(s => ({ s, m: modeOf(s["리드인 학생번호"]) })).sort((a, b) => a.m.left - b.m.left);
   const tag = (t, c) => `<em style="color:${c}">${t}</em>`;
-  if (!bNeed.length && !sNeed.length && !up.length && !cUp.length) return "";
+  const m3 = students.map(s => ({ s, n: move3Of(s) })).filter(x => x.n !== null).sort((a, b) => a.n - b.n);
+  const r3 = students.filter(s => String(s["코스"])==="3" && groupOf(String(s["리드인 학생번호"]))==="focus" && c3Ready(s));
+  if (!bNeed.length && !sNeed.length && !up.length && !cUp.length && !m3.length && !r3.length) return "";
   // 디자인 B (2026-12-14): 한 줄에 한 아이 + 해야 할 단추 하나. 누르면 그 아이 화면(독서판 탭 / 넣은 책·추천 탭)으로 감
   const todo = (s, kind, st, go) => { const id = String(s["리드인 학생번호"]), nf = fileOf(id).length;
     return `<button class="todo t-${kind}" data-open="${esc(id)}"><b>${esc(s["이름"])}</b><span class="lv">${esc(LV(s["레벨"]))} · ${esc(s["코스"])}코스</span><span class="st">${st}${nf ? ` <span class="fc">· 📁 파일 ${nf}권</span>` : ""}</span><span class="go">${go}</span></button>`; };
@@ -1748,6 +1781,8 @@ function needBox(){
     ${cUp.length ? `<div class="sub2">🎓 진로 선택 도서 다 읽으면 승급</div>${cUp.map(x => todo(x.s, "up", x.m.left ? `4코스 진로 선택 도서 <em>${x.m.left}권 남음</em>` : "진로 선택 도서 <em>다 읽음 — 승급할 때예요</em>", "🧭 진로 도서 보기")).join("")}` : ""}
     ${up.length ? `<div class="sub2">🎓 이 독서판 끝나면 승급</div>${up.map(x => todo(x.s, "up", x.r.left !== undefined ? (x.r.left ? `4코스 마지막 독서판 <em>${x.r.left}권 남음</em>` : "4코스 독서판 <em>다 읽음 — 승급할 때예요</em>") : x.r.none ? "4코스 독서판 · 아직 인쇄한 판 없음" : "4코스 독서판", "📚 독서판 보기")).join("")}` : ""}
     ${bNeed.length ? `<div class="sub2">📚 새 독서판 만들 아이</div>${bNeed.map(x => todo(x.s, "board", x.r.left ? `독서판 <em>${x.r.left}권 남음</em>` : "독서판 <em>다 읽음</em>", "📚 새 판 만들기")).join("")}` : ""}
+    ${m3.length ? `<div class="sub2">🔁 3코스로 옮겨도 좋은 아이 (집중관리)</div>${m3.map(x => todo(x.s, "sel", `편하게 읽을 책 <em>${x.n}권 남음</em>`, "🔁 보기")).join("")}` : ""}
+    ${r3.length ? `<div class="sub2">🌱 약한 영역 목록으로 바꿔도 좋은 아이 (3코스 집중관리)</div>${r3.map(s => todo(s, "board", "최근 5권 모두 <em>70% 이상</em>", "🌱 보기")).join("")}` : ""}
     ${sNeed.length ? `<div class="sub2">📌 책 넣어 줄 아이</div>${sNeed.map(x => todo(x.s, "sel", x.m.left ? `선택 도서 <em>${x.m.left}권 남음</em>` : "선택 도서 <em>다 읽음</em>", "📌 책 넣기")).join("")}` : ""}</div>`;
 }
 // ===== 축하 준비 (원장님 2026-12-15): 생일·독서진단 상장 =====
