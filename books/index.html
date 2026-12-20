@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 판: 2026-12-15 레벨·코스 막대 · 이해도 그룹 · 독서판 남은 권수·4코스 승급 · 책이 모자랄 때 · 생일·상장 준비 -->
+<!-- 판: 2026-12-20 월말 리포트 🎬 함께 볼 영상 · 이전: 레벨·코스 막대 · 이해도 그룹 · 독서판 · 생일·상장 준비 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -669,7 +669,7 @@ td.g-rd{background:#f4f9f7}td.g-ip{background:#f4f7fc}td.g-mh{background:#faf5fb
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<script src="covers.js"></script>
+<script src="covers.js"></script><script src="videos.js"></script>
 <script>
 // 인터넷판: 학생 자료는 파일에 없고, 열람 열쇠(#k=…)가 있는 주소로 열 때만 구글 시트에서 불러옵니다.
 (function () {
@@ -1694,11 +1694,34 @@ function reportAuto(s, ym, extra){
   else if (c==="3") items.push(cw.length===2 ? `다음 달에는 ${cw[0]}·${cw[1]} 힘을 키우려고 고른 책을 중심으로 읽습니다.` : `다음 달에도 어휘·사실·추론·비판 힘을 골고루 키우는 책을 읽습니다.`);
   else if (c==="4") items.push(`다음 달에도 진로 책을 읽으며 궁금한 직업을 함께 찾아보겠습니다.`);
   out.push(...items.map(t => "- " + t));
-  // 가정에서 한 가지: 이번 달 가장 잘 읽은 책 이야기
-  const fav = [...R.mon].sort((a,b)=>num(b["점수"])-num(a["점수"]) || String(b["일시"]).localeCompare(String(a["일시"])))[0];
-  if (fav && num(fav["점수"]) >= 80) out.push(``, `(가정에서) ${gi}${iga(gi)} 이번 달 ${qt(fav["도서명"])}${eul(bookTitle(fav["도서명"]))} 잘 읽었어요. 저녁에 "그 책 주인공은 어땠어?" 한 번만 물어봐 주세요^^`);
-  else out.push(``, `(가정에서) 저녁에 "오늘 리드인에서 읽은 책 주인공은 어땠어?" 한 번만 물어봐 주세요^^`);
+  // 🎬 가족과 함께 보면 좋은 영상 (원장님 2026-12-19: "가정에서 물어봐 주세요"는 빼고, 이번 달 읽은 책의 영상을 추천)
+  // 목록: videos.js (글쓰기자료/책별_함께볼영상_목록_초안.md). 고르는 순서: EBS 책 이야기 영상 → 무료 유튜브 → EBS 주제 영상 → OTT 영화.
+  const vid = reportVideo(s, R);
+  if (vid.pick) { const p = vid.pick, v = p.v.replace(/\s+\([^)]*\)\s*$/, ""), bt = bookTitle(p.d["도서명"]);
+    const how = p.kind === "ott" ? `${p.where}에서 볼 수 있어요(구독이 필요해요).` : `${p.kind === "ebs" ? "EBS 공식 유튜브라 " : "유튜브에서 "}무료로 볼 수 있어요${p.len ? `(${p.len})` : ""}.`;
+    out.push(``, `🎬 가족과 함께 보면 좋은 영상`, `이번 달 읽은 ${qt(p.d["도서명"])}${eul(bt)} 영상으로도 만나 보세요. 책 내용을 떠올리며 함께 보시면 더 재미있어요^^`,
+      `- ${v}: ${how}${p.en ? " 영어 영상이라 자막 → 자동 번역 → 한국어로 보시면 돼요." : ""}`);
+    if (p.url) out.push(p.url);
+    if (p.kind === "ott") warn.push(`영상 칸의 「${v}」는 OTT 작품이라 빠질 수 있어요. 보내기 전에 ${p.where.split(/[,/]/)[0].trim()}에 아직 있는지 확인해 주세요.`);
+    if (p.note) warn.push(`영상 칸: ${p.note}`);
+    if (vid.others.length) warn.push(`영상 칸에 넣을 수 있는 다른 책: ${vid.others.map(o => `${qt(o.d["도서명"])} ${o.v.replace(/\s+\([^)]*\)\s*$/, "")}`).join(", ")}. 바꾸고 싶으면 글을 고쳐 써 주세요.`); }
+  else warn.push(vid.held.length ? `영상 칸은 뺐어요. ${vid.held.join(", ")}` : `${m}월에 읽은 책 중 영상 목록에 있는 책이 없어 영상 칸은 뺐어요.`);
   return { text: out.join("\n"), warn, R };
+}
+// 이번 달 읽은 책 → 영상 하나 고르기. 12세 이상 영화는 중학생부터, '선생님 판단'이 붙은 영상은 자동으로 넣지 않고 선생님께만 알림.
+const VIDEOS = {}; (window.BOOK_VIDEOS || []).forEach(v => { const k = norm(v.t).replace(/[「」『』()]/g, ""); (VIDEOS[k] = VIDEOS[k] || []).push(v); });
+const vidRank = v => v.kind === "ebs" && v.story ? 0 : v.kind === "yt" ? 1 : v.kind === "ebs" ? 2 : 3;
+function reportVideo(s, R){
+  const grade = +s["학년"] || 0, seen = new Set(), cand = [], held = [];
+  for (const d of R.mon) { const k = norm(d["도서명"]).replace(/[「」『』()]/g, ""); if (seen.has(k)) continue; seen.add(k);
+    for (const v of VIDEOS[k] || []) {
+      if (v.age12 && grade < 7) { held.push(`${qt(d["도서명"])} 「${v.v.replace(/\s+\([^)]*\)\s*$/, "")}」는 12세 이상이라 넣지 않았어요.`); continue; }
+      if (/판단/.test(v.note)) { held.push(`${qt(d["도서명"])} 영상은 ${v.note}이라 자동으로 넣지 않았어요.`); continue; }
+      cand.push({ ...v, d }); } }
+  cand.sort((a, b) => vidRank(a) - vidRank(b) || num(b.d["점수"]) - num(a.d["점수"]));
+  const pick = cand[0] || null, others = []; const used = new Set(pick ? [pick.b] : []);
+  for (const c of cand) if (!used.has(c.b)) { used.add(c.b); others.push(c); }
+  return { pick, others: others.slice(0, 3), held };
 }
 function reportView(s){
   const id = String(s["리드인 학생번호"]), months = reportMonths(id);
