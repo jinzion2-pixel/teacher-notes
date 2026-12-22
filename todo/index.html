@@ -84,6 +84,20 @@ h2 small{font-size:14px;color:var(--ink2);font-weight:600}
 .days input{margin:0 3px 0 0}
 .foot{margin-top:24px;font-size:12.5px;color:#a3916c;text-align:center}
 .hint{font-size:13px;color:var(--ink2);margin:6px 2px 0}
+.sc{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.sc .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sc .top b{font-size:18px}.sc .top .sp{margin-left:auto;white-space:nowrap}
+.st3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.st3 div{background:#f6efdd;border-radius:12px;padding:8px 9px;font-size:14.5px;line-height:1.45;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+.st3 div b{display:block;font-size:12.5px;color:var(--ink2)}.st3 div small{display:block;color:var(--ink2);font-size:12.5px}
+.st3 .on{background:#dcebff;box-shadow:inset 0 0 0 2px #7ba6e8;font-weight:700}.st3 .on b{color:#1f3f99}
+.tag.vac{background:#dcebff;color:#1f3f99}.tag.perm{background:#dff1df;color:#1f5e36}
+.chip.ok{background:var(--green);border-color:var(--green);color:#fff}
+.evs{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:4px 14px;margin-bottom:12px}
+.ev{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.ev:first-child{border-top:0}
+.ev .d{flex:none;width:104px;font-weight:700;color:var(--brown)}.ev.past{opacity:.5}.ev.now{background:#fff3d6;margin:0 -14px;padding:10px 14px}
+.today-sc{display:block;width:100%;text-align:left;background:#dcebff;border:2px solid #7ba6e8;border-radius:16px;padding:11px 14px;margin-bottom:14px;cursor:pointer;font-size:16px;line-height:1.55}
+.today-sc b{color:#1f3f99}
+.fl{display:block;font-size:13.5px;font-weight:700;color:var(--ink2);margin-top:10px}.fl textarea,.fl input[type=text]{display:block;width:100%;margin-top:3px;font-size:16px!important;font-weight:400;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -129,7 +143,7 @@ function call(fn, args) {
 const take = d => { DATA = d; ls.set("todo:cache", d); err = ""; };
 const editing = () => editId || memoId || ruleEdit || confEdit || (document.activeElement && /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName) && document.activeElement.value);
 let gen = 0; // 저장할 때마다 1 올림: 저장 전에 보낸 목록 요청이 늦게 와서 새 내용을 덮지 않게
-function load() { if (!KEY || busy || editing()) return; const g = gen; call("todoGet", []).then(d => { if (g === gen && !busy && !editing()) { take(d); render(); } }).catch(e => { err = "새 목록을 불러오지 못했어요: " + (e.message || e) + " (잠시 뒤 다시 해 볼게요)"; render(); }); }
+function load() { if (!KEY || busy || editing()) return; const g = gen; call("todoGet", []).then(d => { if (g === gen && !busy && !editing()) { take(d); render(); } }).catch(e => { err = "새 목록을 불러오지 못했어요: " + (e.message || e) + " (잠시 뒤 다시 해 볼게요)"; if (confEdit && confEdit.k === "sched") readSc(); render(); }); }
 function who() { return (($("#who") && $("#who").value.trim()) || ls.get("bookapp:who", "")).trim(); }
 function needWho() { if (who()) return false; alert("맨 위 '이름' 칸에 이름을 먼저 적어 주세요. 누가 했는지 남아요."); const w = $("#who"); if (w) w.focus(); return true; }
 function save(fn, args, optimistic) {
@@ -188,7 +202,7 @@ function viewToday(today) {
   const tomorrow = ymd(new Date(Date.now() + 864e5));
   if (!addDate || addDate < today) addDate = today;
   const routG = {}; rout.forEach(it => (routG[it.to || "모두"] = routG[it.to || "모두"] || []).push(it));
-  return `${workBar(today)}
+  return `${workBar(today)}${scToday(today)}
     <div class="box"><textarea id="txt" rows="2" placeholder="선생님께 알릴 일을 적어 주세요 (예: 김○○ 오늘 문해력 첫 수업)"></textarea>
       <div class="chips">${QUICK.map(q => `<button class="chip ${tag === q ? "on" : ""}" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
       <div class="row"><div class="chips" style="margin:0"><button class="chip ${addDate === today ? "on" : ""}" data-day="${today}">오늘</button><button class="chip ${addDate === tomorrow ? "on" : ""}" data-day="${tomorrow}">내일</button><input type="date" id="day" value="${esc(addDate)}" min="${today}"></div>
@@ -240,16 +254,76 @@ function viewHist(today) {
     ${Object.entries(G).map(([d, L]) => `<div class="sub">${esc(dLab(d))} · ${L.length}가지</div><div class="list">${L.map(it => `<div class="li"><div class="grow"><b>${linkify(it.text)}</b><div class="meta"><span class="done-tag">✓ ${esc(it.doneBy)} ${esc(hm(it.doneAt))}</span>${it.to ? `<span class="tag to">→ ${esc(it.to)}</span>` : ""}${it.rule ? '<span class="tag rule">🔁</span>' : ""}</div>${it.memo ? `<div class="memo">💬 ${esc(it.memo)}</div>` : ""}</div></div>`).join("")}</div>`).join("") || '<p class="empty">아직 한 일이 없어요</p>'}
     <p class="hint">지난 45일 동안 한 일이 보여요. 오래된 기록은 구글 시트 '할일' 탭에 그대로 남아 있어요.</p>`;
 }
+// ── 시간표 변경 (2026-12-22 원장님: 방학 전·방학 중·방학 후를 한곳에, 아이별 + 날짜별, 바뀌는 날은 할 일 칸에도)
+// 구글 '할일설정' 탭의 sched 한 줄에 저장. 결석·며칠짜리 변경은 넣지 않음 (원장님이 출석부에 표시)
+const scheds = () => (Array.isArray(conf().sched) ? conf().sched : []).filter(s => s && s.name && !s.hid);
+let scView = ls.get("todo:scview", "kid"), scErr = "";
+const mdLab = s => { const d = new Date(s + "T00:00:00"); return (d.getMonth() + 1) + "/" + d.getDate() + " (" + WD[d.getDay()] + ")"; };
+const isD = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
+const scStage = (s, t) => isD(s.from) && t < s.from ? 0 : !isD(s.from) ? 0 : s.kind !== "perm" && isD(s.until) && t >= s.until ? 2 : 1;
+function scEvents() { const E = [];
+  scheds().forEach(s => { if (s.kind === "ask") return; (s.days || []).forEach(x => { if (isD(x.d) && x.t) E.push({ d: x.d, n: s.name, t: x.t }); });
+    if (s.kind === "vac" && isD(s.until)) E.push({ d: s.until, n: s.name, t: "방학 끝, " + String(s.after || "원래 시간으로").replace(/\n/g, ", ") }); });
+  return E.sort((a, b) => a.d.localeCompare(b.d) || a.n.localeCompare(b.n, "ko")); }
+function scToday(today) { // 할 일 칸 맨 위: 오늘 바뀌는 아이 + 3일 안에 시작하는데 요일 변경을 아직 안 한 아이
+  const ev = scEvents().filter(x => x.d === today);
+  const reg = scheds().filter(s => s.kind !== "ask" && s.wd && !s.reg && isD(s.from) && dayDiff(today, s.from) <= 3);
+  const back = scheds().filter(s => s.kind === "vac" && s.wd && !s.back && isD(s.until) && dayDiff(today, s.until) <= 3);
+  if (!ev.length && !reg.length && !back.length) return "";
+  return `<button class="today-sc" data-tab="sched">${ev.length ? `<b>🗓 오늘 시간표가 바뀌어요</b><br>${ev.map(x => esc(x.n + ": " + x.t)).join("<br>")}` : ""}${ev.length && (reg.length || back.length) ? "<br>" : ""}${reg.length ? `<b>요일 변경 등록이 남았어요</b><br>${reg.map(s => esc(s.name + " (" + mdLab(s.from) + "부터)")).join("<br>")}` : ""}${reg.length && back.length ? "<br>" : ""}${back.length ? `<b>요일을 원래대로 돌려 주세요</b><br>${back.map(s => esc(s.name + " (" + mdLab(s.until) + "부터)")).join("<br>")}` : ""}</button>`; }
+function scForm() { const s = confEdit.v, k = s.kind;
+  return `<div class="box"><b>${s.id ? "시간표 변경 고치기" : "시간표 변경 더하기"}</b>
+    <label class="fl">아이 이름<input type="text" id="scn" maxlength="30" value="${esc(s.name)}"></label>
+    <div class="chips">${[["vac", "방학 동안만"], ["perm", "계속 변경"], ["ask", "아직 미정"]].map(([v, l]) => `<button class="chip ${k === v ? "on" : ""}" data-sckind="${v}">${l}</button>`).join("")}</div>
+    ${k === "ask" ? "" : `<label class="fl">방학 전 시간<textarea id="scb" rows="2" placeholder="예: 월·목 4:40">${esc(s.before)}</textarea></label>
+    <label class="fl">${k === "perm" ? "바뀐 시간" : "방학 중 시간"}<textarea id="scm" rows="2" placeholder="예: 월~금 2:30">${esc(s.during)}</textarea></label>
+    ${k === "vac" ? `<label class="fl">방학 후 시간<textarea id="sca" rows="2" placeholder="예: 원래대로">${esc(s.after)}</textarea></label>` : ""}
+    <div class="chips"><span>바뀌는 첫날</span><input type="date" id="scf" value="${esc(s.from)}">${k === "vac" ? `<span>개학 후 첫날</span><input type="date" id="scu" value="${esc(s.until)}">` : ""}</div>
+    ${k === "vac" ? '<p class="hint">개학 날짜를 모르면 비워 두세요. 나중에 적어도 돼요.</p>' : ""}
+    <div class="days" style="margin-top:8px"><label><input type="checkbox" id="scw" ${s.wd ? "checked" : ""}>요일이 바뀌어서 요일 변경 등록이 필요해요</label></div>
+    <div class="fl">날짜별로 챙길 일 (그날 할 일 칸에도 보여요)</div>
+    ${s.days.map((x, i) => `<div class="row"><input type="date" data-scd="${i}" value="${esc(x.d)}"><input type="text" data-sct="${i}" value="${esc(x.t)}" placeholder="예: 2:30 시작" style="flex:1;min-width:150px"><button class="ib" data-scdel="${i}" aria-label="이 날짜 빼기">✕</button></div>`).join("")}
+    <button class="chip" data-scadd="1" style="margin-top:8px">＋ 날짜 더하기</button>`}
+    <label class="fl">메모<input type="text" id="sco" maxlength="200" value="${esc(s.note)}"></label>
+    ${scErr ? `<p class="msg err" style="margin:10px 0 0">${esc(scErr)}</p>` : ""}
+    <div class="row"><button class="chip" data-ccancel="1">취소</button><button class="go sm" data-scsave="1">${busy ? "저장하는 중…" : "저장"}</button></div></div>`; }
+function scCard(s, today) { const st = scStage(s, today), perm = s.kind === "perm";
+  const act = `<span class="sp"><button class="ib" data-scedit="${esc(s.id)}" aria-label="고치기">✏️</button><button class="ib" data-schid="${esc(s.id)}" aria-label="지우기">✕</button></span>`;
+  if (s.kind === "ask") return `<div class="sc"><div class="top"><b>${linkify(s.name)}</b><span class="tag off">아직 미정</span>${act}</div>${s.note ? `<div>${esc(s.note)}</div>` : ""}</div>`;
+  const ck = (f, l, v) => `<button class="chip ${v ? "ok" : ""}" data-scck="${f}|${esc(s.id)}">${v ? "✓ " : "☐ "}${l}${v ? " · " + esc(v.by) : ""}</button>`;
+  return `<div class="sc"><div class="top"><b>${linkify(s.name)}</b><span class="tag ${perm ? "perm" : "vac"}">${perm ? "계속 변경" : "방학 동안만"}</span>${act}</div>
+    <div class="st3"><div class="${st === 0 ? "on" : ""}"><b>방학 전</b>${esc(s.before)}</div><div class="${st === 1 ? "on" : ""}"><b>방학 중</b>${esc(s.during)}<small>${isD(s.from) ? esc(mdLab(s.from)) + "부터" : "시작 날짜 미정"}</small></div><div class="${st === 2 ? "on" : ""}"><b>방학 후</b>${esc(perm ? s.during : s.after || "원래대로")}<small>${perm ? "바뀐 시간 그대로" : isD(s.until) ? esc(mdLab(s.until)) + "부터" : "개학하면"}</small></div></div>
+    ${s.note ? `<div class="hint" style="margin:0 0 6px">${esc(s.note)}</div>` : ""}
+    <div class="chips" style="margin:0">${s.wd ? ck("reg", "요일 변경 등록", s.reg) + (perm ? "" : ck("back", "개학 후 되돌림", s.back)) : '<span class="hint" style="margin:0">요일은 그대로예요</span>'}</div></div>`; }
+function viewSched(today) {
+  if (confEdit && confEdit.k === "sched") return scForm();
+  const S = scheds().slice().sort((a, b) => String(a.from || "9").localeCompare(String(b.from || "9")) || a.name.localeCompare(b.name, "ko")), A = S.filter(s => s.kind === "ask"), M = S.filter(s => s.kind !== "ask"), E = scEvents(), un = M.filter(s => s.kind === "vac" && !isD(s.until));
+  return `<div class="row" style="margin:0 0 12px"><div class="chips" style="margin:0"><button class="chip ${scView === "kid" ? "on" : ""}" data-scv="kid">아이별로 보기</button><button class="chip ${scView === "day" ? "on" : ""}" data-scv="day">날짜별로 보기</button></div><button class="go sm" data-scnew="1">＋ 더하기</button></div>
+    ${!S.length ? `<p class="empty">${DATA ? "적힌 시간표 변경이 없어요" : ""}</p>` : ""}
+    ${scView === "kid" ? M.map(s => scCard(s, today)).join("") : `<div class="evs">${E.map(x => `<div class="ev ${x.d < today ? "past" : x.d === today ? "now" : ""}"><span class="d">${esc(mdLab(x.d))}</span><span><b>${linkify(x.n)}</b> ${esc(x.t)}</span></div>`).join("")}${un.length ? `<div class="ev"><span class="d">개학하면</span><span>${un.map(s => `<b>${linkify(s.name)}</b> ${esc(String(s.after || "원래대로").replace(/\n/g, ", "))}`).join("<br>")}</span></div>` : ""}</div>`}
+    ${A.length ? `<h2>확인할 아이</h2>${A.map(s => scCard(s, today)).join("")}` : ""}
+    <p class="hint">결석이나 며칠만 바뀌는 일정은 출석부에 표시해요. 여기에서 고쳐도 구글 시간표는 저절로 바뀌지 않아요.</p>`;
+}
+function readSc() { const s = confEdit.v, g = id => $("#" + id); if (g("scn")) s.name = g("scn").value.trim(); if (g("scb")) s.before = g("scb").value.trim(); if (g("scm")) s.during = g("scm").value.trim(); if (g("sca")) s.after = g("sca").value.trim();
+  if (g("scf")) s.from = g("scf").value; if (g("scu")) s.until = g("scu").value; if (g("scw")) s.wd = g("scw").checked; if (g("sco")) s.note = g("sco").value.trim();
+  s.days.forEach((x, i) => { const d = $(`[data-scd="${i}"]`), t = $(`[data-sct="${i}"]`); if (d) x.d = d.value; if (t) x.t = t.value.trim(); }); }
+// 저장: 다른 기기가 방금 고친 것을 덮지 않게, 구글에서 새 목록을 읽고 그 아이 것만 바꿔 넣음
+function saveSched(change) { if (busy) return Promise.resolve(false); busy++; gen++; scErr = ""; render(); let ok = false;
+  return call("todoGet", []).then(d => { const L = d.conf && Array.isArray(d.conf.sched) ? d.conf.sched : []; const v = change(JSON.parse(JSON.stringify(L)));
+    if (JSON.stringify(v).length > 40000) throw new Error("적힌 내용이 너무 많아요. 지난 것을 지워 주세요"); return call("todoConfSet", ["sched", v, who()]); })
+    .then(d => { take(d); ok = true; }).catch(e => { const m = "저장하지 못했어요: " + (e.message || e) + " — 다시 눌러 주세요."; if (confEdit) scErr = m; else err = m; })
+    .finally(() => { busy--; if (ok) confEdit = null; render(); }).then(() => ok); }
+
 function render() {
   const app = $("#app"), today = todayStr(), act = document.activeElement, actId = act && act.id;
   const kept = {}; ["txt", "memo", "etx", "rtx"].forEach(id => { const el = $("#" + id); if (el && el.value) kept[id] = el.value; }); // 다시 그려도 쓰던 글은 그대로
   if (!KEY) { app.innerHTML = `<header><h1>📌 오늘 할 일</h1></header><p class="msg info">처음 한 번은 원장님께 받은 전체 주소(#k=… 포함)로 열어 주세요. 이 기기에서 도서추천 앱을 연 적이 있으면 바로 열려요.</p>`; return; }
-  const TABS = [["today", "📌 할 일"], ["rule", "🔁 반복·루틴"], ["manual", "📖 매뉴얼"], ["hist", "📜 지난 기록"], ["tch", "👩‍🏫 선생님"]];
+  const TABS = [["today", "📌 할 일"], ["sched", "🗓 시간표 변경"], ["rule", "🔁 반복·루틴"], ["manual", "📖 매뉴얼"], ["hist", "📜 지난 기록"], ["tch", "👩‍🏫 선생님"]];
   app.innerHTML = `<header><div><div class="date">${esc(dLab(today))}</div><h1>📌 오늘 할 일</h1></div>
       <label class="who">이름 <input id="who" list="tlist" placeholder="예: 원장님" value="${esc(ls.get("bookapp:who", ""))}"><datalist id="tlist">${["원장님", ...teachers().map(t => t.name)].map(n => `<option value="${esc(n)}">`).join("")}</datalist></label></header>
     <nav class="tabs">${TABS.map(([k, l]) => `<button class="${tab === k ? "on" : ""}" data-tab="${k}">${l}</button>`).join("")}</nav>
     ${err ? `<p class="msg err">${esc(err)}</p>` : ""}${!DATA ? `<p class="msg info">목록을 불러오는 중이에요…</p>` : ""}
-    ${tab === "today" ? viewToday(today) : tab === "rule" ? viewRules() : tab === "manual" ? viewManuals() : tab === "hist" ? viewHist(today) : viewTeachers()}
+    ${tab === "today" ? viewToday(today) : tab === "sched" ? viewSched(today) : tab === "rule" ? viewRules() : tab === "manual" ? viewManuals() : tab === "hist" ? viewHist(today) : viewTeachers()}
     <p class="foot">${DATA && DATA.at ? "불러온 시각 " + esc(hm(DATA.at)) + " · " : ""}1분마다 새로 불러와요${STU ? " · 파란 이름을 누르면 도서추천 앱에서 열려요" : ""}</p>`;
   Object.entries(kept).forEach(([id, v]) => { const el = $("#" + id); if (el) el.value = v; });
   if (actId && $("#" + actId)) { const el = $("#" + actId); el.focus(); }
@@ -318,10 +392,26 @@ document.addEventListener("click", e => {
   if (D.csave) { readConf(); if (needWho()) return; const k = confEdit.k;
     const v = k === "manuals" ? confEdit.v.filter(m => m.t && /^https?:\/\//.test(m.u)) : confEdit.v.filter(t => t.name).map(t => ({ name: t.name, hours: Object.fromEntries(Object.entries(t.hours).filter(([, x]) => x)) }));
     confEdit = null; save("todoConfSet", [k, v, who()], () => { DATA.conf = { ...(DATA.conf || {}), [k]: v }; }); return; }
+  // ── 시간표 변경
+  if (D.scv) { scView = D.scv; ls.set("todo:scview", scView); render(); return; }
+  if (D.scnew) { scErr = ""; confEdit = { k: "sched", v: { id: "", name: "", kind: "vac", before: "", during: "", after: "원래대로", from: "", until: "", wd: false, reg: null, back: null, note: "", days: [{ d: "", t: "" }] } }; render(); $("#scn").focus(); return; }
+  if (D.scedit) { const s = scheds().find(x => x.id === D.scedit); if (!s) return; scErr = ""; confEdit = { k: "sched", v: { before: "", during: "", after: "", from: "", until: "", note: "", ...JSON.parse(JSON.stringify(s)), days: (s.days || []).map(x => ({ ...x })) } }; render(); window.scrollTo(0, 0); return; }
+  if (D.sckind) { readSc(); confEdit.v.kind = D.sckind; render(); return; }
+  if (D.scadd) { readSc(); confEdit.v.days.push({ d: "", t: "" }); render(); return; }
+  if (D.scdel) { readSc(); confEdit.v.days.splice(+D.scdel, 1); render(); return; }
+  if (D.scsave) { if (busy) return; readSc(); const s = confEdit.v; if (!s.name) { $("#scn").focus(); return; }
+    if (s.kind !== "ask" && !s.during) { scErr = "바뀐 시간을 적어 주세요."; render(); $("#scm").focus(); return; }
+    if (s.days.some(x => !x.d !== !x.t)) { scErr = "챙길 일에 날짜와 내용을 둘 다 적어 주세요."; render(); return; } if (needWho()) return;
+    const o = { ...s, id: s.id || "s" + Date.now(), days: s.days.filter(x => x.d && x.t).sort((a, b) => a.d.localeCompare(b.d)), by: who(), at: stamp() };
+    saveSched(L => { const i = L.findIndex(x => x.id === o.id); if (i < 0) L.push(o); else L[i] = { ...o, reg: L[i].reg || null, back: L[i].back || null }; return L; }); return; }
+  if (D.scck) { if (busy) return; const [f, id] = D.scck.split("|"), s = scheds().find(x => x.id === id); if (!s || needWho()) return; const on = !s[f];
+    saveSched(L => { const x = L.find(y => y.id === id); if (x) x[f] = on ? { by: who(), at: stamp() } : null; return L; }); return; }
+  if (D.schid) { if (busy) return; const s = scheds().find(x => x.id === D.schid); if (!s || !confirm(`${s.name} 시간표 변경을 목록에서 지울까요?`)) return; if (needWho()) return;
+    saveSched(L => { const x = L.find(y => y.id === s.id); if (x) x.hid = { by: who(), at: stamp() }; return L; }); return; }
   if (D.hw !== undefined) { histWho = D.hw; render(); return; }
 });
 document.addEventListener("change", e => {
-  if (e.target.id === "who") { ls.set("bookapp:who", e.target.value.trim()); render(); }
+  if (e.target.id === "who") { ls.set("bookapp:who", e.target.value.trim()); if (confEdit && confEdit.k === "sched") readSc(); render(); }
   if (e.target.id === "to") addTo = e.target.value;
   if (e.target.id === "day" && e.target.value) { addDate = e.target.value; render(); } });
 document.addEventListener("keydown", e => { if (e.key !== "Enter") return;
