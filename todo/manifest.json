@@ -6,9 +6,9 @@
   "background_color": "#f7f1e3",
   "theme_color": "#7a4b0c",
   "icons": [
-    { "src": "momu-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "momu-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "momu-mask-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "momu-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "momu-green-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "momu-green-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "momu-green-mask-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "momu-green-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
