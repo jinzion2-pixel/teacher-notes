@@ -259,7 +259,7 @@ function workBar(today, label = "오늘 근무") {
   return `<div class="work"><b>${label}</b>${on.map(([n, h]) => `<span class="t">${esc(n)}<small>${esc(h)}</small></span>`).join("") || "<span>적힌 근무가 없어요</span>"}</div>`;
 }
 function viewToday(today) {
-  const items = (DATA && DATA.items) || [], w = who(), only = mine ?? (!/원장/.test(w) && !!w);
+  const items = (DATA && DATA.items) || [], w = who(), only = !!mine;
   const mineOk = it => !only || !it.to || it.to === w;
   const order = (a, b) => (b.imp ? 1 : 0) - (a.imp ? 1 : 0) || a.date.localeCompare(b.date) || String(a.at).localeCompare(String(b.at));
   const now = items.filter(it => !it.doneAt && it.date <= today && !isRoutine(it) && mineOk(it)).sort(order);
@@ -308,10 +308,10 @@ function viewManuals() {
 }
 function viewTeachers() {
   const T = confEdit && confEdit.k === "teachers" ? confEdit.v : teachers().map(t => ({ name: t.name, hours: { ...(t.hours || {}) } }));
-  const ed = confEdit && confEdit.k === "teachers", boss = /원장/.test(who()), me = !boss && T.some(t => t.name === who());
+  const ed = confEdit && confEdit.k === "teachers", boss = /원장/.test(who());
   return `${workBar(todayStr())}<div class="box"><b>선생님 · 근무시간</b><p class="hint" ${boss ? "" : "hidden"}>요일 칸에 근무시간을 적어 주세요 (예: 14:00-19:00). 쉬는 날은 비워 두세요. 할 일을 맡길 때 이 이름이 나와요.</p>
     <div style="overflow-x:auto;margin-top:8px"><table class="tt"><tr><th>이름</th>${WORDER.map(d => `<th>${WD[d]}</th>`).join("")}${ed ? "<th></th>" : ""}</tr>
-    ${T.map((t, i) => me && t.name !== who() ? "" : `<tr><td class="nm">${ed ? `<input data-tn="${i}" value="${esc(t.name)}" placeholder="이름">` : esc(t.name)}</td>${WORDER.map(d => `<td>${ed ? `<input data-th="${i}|${d}" value="${esc((t.hours || {})[d] || "")}">` : esc((t.hours || {})[d] || "")}</td>`).join("")}${ed ? `<td><button class="ib" data-tdel="${i}">✕</button></td>` : ""}</tr>`).join("") || `<tr><td colspan="8" class="empty">아직 적힌 선생님이 없어요</td></tr>`}</table></div>
+    ${T.map((t, i) => `<tr><td class="nm">${ed ? `<input data-tn="${i}" value="${esc(t.name)}" placeholder="이름">` : esc(t.name)}</td>${WORDER.map(d => `<td>${ed ? `<input data-th="${i}|${d}" value="${esc((t.hours || {})[d] || "")}">` : esc((t.hours || {})[d] || "")}</td>`).join("")}${ed ? `<td><button class="ib" data-tdel="${i}">✕</button></td>` : ""}</tr>`).join("") || `<tr><td colspan="8" class="empty">아직 적힌 선생님이 없어요</td></tr>`}</table></div>
     <div class="row">${ed ? `<button class="chip" data-tadd="1">＋ 선생님 더하기</button><span><button class="chip" data-ccancel="1">취소</button> <button class="go sm" data-csave="1">저장</button></span>` : boss ? `<span></span><button class="go sm" data-cedit="teachers">고치기</button>` : ""}</div></div>`;
 }
 function viewHist(today) {
@@ -649,8 +649,8 @@ const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 function viewHome(today) {
   loadTT(); loadCel();
   const w = who(), boss = /원장/.test(w), off = offName(today), P = dayPlan(today), kids = new Set(P.map(x => x.n)).size, A = absOn(today).size, K = mkOn(today).length;
-  const L = items().filter(it => !it.doneAt && it.date <= today && !isRoutine(it) && (boss || !w || !it.to || it.to === w)).sort((a, b) => (b.imp ? 1 : 0) - (a.imp ? 1 : 0));
-  const R = items().filter(it => isRoutine(it) && it.date === today && (boss || !w || !it.to || it.to === w)), duty = off ? [] : onDuty(today);
+  const L = items().filter(it => !it.doneAt && it.date <= today && !isRoutine(it) && true).sort((a, b) => (b.imp ? 1 : 0) - (a.imp ? 1 : 0));
+  const R = items().filter(it => isRoutine(it) && it.date === today && true), duty = off ? [] : onDuty(today);
   const card = (k, tab2, title, num, unit, lines) => `<button class="hc ${k}" data-tab="${tab2}"><span class="hi">${ic(k)}</span><span class="hx"><span class="hk">${title}</span><span class="hn">${num}<small>${unit}</small></span><span class="hl">${lines}</span></span><span class="ha">›</span></button>`;
   return `${mkMsg ? msgBox() : ""}${offRemind(today)}${offSoon(today)}${scToday(today)}
     ${celCard(today)}
