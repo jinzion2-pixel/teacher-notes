@@ -507,6 +507,13 @@ function mkCheck(f) {
     return ""; }
 function openMk(v, today) { mkErr = ""; mkFind = ""; const o = { id: "m" + Date.now() + Math.random().toString(36).slice(2, 6), rev: 0, name: "", abs: [], mk: [], no: false, note: "", ...JSON.parse(JSON.stringify(v)) }; o.cal = ((o.abs[0] && o.abs[0].d) || (o.mk[0] && o.mk[0].d) || today).slice(0, 7); o.act = o.mk.length ? 0 : -1; mkWk = ""; if (o.mk[0] && isD(o.mk[0].d)) mkWk = addDays(o.mk[0].d, -((wdOf(o.mk[0].d) + 6) % 7)); confEdit = { k: "mk", v: o }; render(); window.scrollTo(0, 0); }
 function mkCall(fn, args, after) { if (busy) return; busy++; gen++; mkErr = ""; render(); let ok = false; call(fn, args).then(d => { take(d); ok = true; if (after) after(); }).catch(e => { const m = "저장하지 못했어요: " + (e.message || e); if (confEdit) mkErr = m; else err = m + " — 다시 눌러 주세요."; }).finally(() => { busy--; if (ok) confEdit = null; render(); }); }
+// 인쇄는 늘 새 내용으로: 앱은 열 때 전에 불러온 내용을 먼저 보여 주므로, 누를 때 다시 읽고 뽑음
+let prBusy = 0;
+async function freshPrint(fn, ds, b) { if (prBusy) return; if (busy) { alert("저장하는 중이에요. 잠시 뒤 다시 눌러 주세요."); return; } prBusy = 1; if (b) b.textContent = "새 내용 읽는 중…"; let ok = false;
+  try { const [d, t] = await Promise.race([Promise.all([call("todoGet", []), call("ttGet", [])]), new Promise((_, no) => setTimeout(() => no(new Error("늦음")), 25000))]); if (!busy) { take(d); TT = t; ttErr = ""; ttAt = Date.now(); ttMemo = {}; ls.set("todo:tt", t); ok = true; } } catch (e) {}
+  prBusy = 0; if (!editing()) render();
+  if (!ok && !confirm("인터넷이 느려서 새 내용을 읽지 못했어요.\n\n" + (DATA && DATA.at ? String(DATA.at).slice(5, 16).replace("-", "/") + "에 불러온 " : "전에 불러온 ") + "내용으로 뽑을까요? 그 뒤에 적은 결석·보강은 안 나와요.")) return;
+  fn(ds); }
 // ── 주간 출석부 (2026-12-23 원장님: 쓰시던 봄 시간표 종이 모양 그대로, 결석·보강·바뀐 시간·쉬는 날을 미리 찍음. 출석 체크는 종이에 함)
 function wkClear() { document.body.classList.remove("wkp"); const p = $("#wkpage"); if (p) p.remove(); }
 window.addEventListener("afterprint", wkClear);
@@ -637,8 +644,8 @@ document.addEventListener("click", e => {
   if (D.mkv) { clForm = sibForm = mkMsg = null; mkView = D.mkv; render(); return; }
   if (D.mkgo) { mkDay = D.mkgo; render(); return; }
   if (D.mktt) { loadTT(true); return; }
-  if (D.wkprint) { wkPrint(mkDay || today); return; }
-  if (D.mkprint) { mkPrint(mkDay || today); return; }
+  if (D.wkprint) { freshPrint(wkPrint, mkDay || today, b); return; }
+  if (D.mkprint) { freshPrint(mkPrint, mkDay || today, b); return; }
   if (D.mknew) { openMk({}, today); return; }
   if (D.mkkid) { const [n, d, id] = D.mkkid.split("|"), r = mks().find(x => id ? x.id === id : x.name === n && x.abs.some(q => q.d === d)); openMk(r || { name: n, abs: [{ d, m: classM(n, d) }] }, today); return; }
   if (D.mkedit) { const r = mks().find(x => x.id === D.mkedit); if (r) openMk(r, today); return; }
