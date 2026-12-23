@@ -126,6 +126,9 @@ const API = "https://script.google.com/macros/s/AKfycbw0TdOsWJ5m_lrOkm7-9tlgchYi
 let KEY = new URLSearchParams(location.hash.slice(1)).get("k");
 try { if (KEY) localStorage.setItem("bookapp:key", KEY); else KEY = localStorage.getItem("bookapp:key"); } catch (e) {}
 if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+// 이미 열린 화면에 전체 주소를 붙여 넣으면 브라우저가 새로 열지 않음 → 열쇠를 읽도록 직접 다시 엶
+addEventListener("hashchange", () => { if (/[#&]k=[^&\s]/.test(location.hash)) location.reload(); });
+const keyIn = s => { const m = String(s || "").match(/[#&?]k=([^&\s#]+)/); if (!m) return false; try { localStorage.setItem("bookapp:key", decodeURIComponent(m[1])); } catch (e) { return false; } location.reload(); return true; };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -505,7 +508,9 @@ function mkPrint(ds) { let el = $("#mkprint"); if (!el) { el = document.createEl
 function render() {
   const app = $("#app"), today = todayStr(), act = document.activeElement, actId = act && act.id;
   const kept = {}; ["txt", "memo", "etx", "rtx"].forEach(id => { const el = $("#" + id); if (el && el.value) kept[id] = el.value; }); // 다시 그려도 쓰던 글은 그대로
-  if (!KEY) { app.innerHTML = `<header><h1>📌 오늘 할 일</h1></header><p class="msg info">처음 한 번은 원장님께 받은 전체 주소(#k=… 포함)로 열어 주세요. 이 기기에서 도서추천 앱을 연 적이 있으면 바로 열려요.</p>`; return; }
+  if (!KEY) { if ($("#keyin")) return; app.innerHTML = `<header><h1>📌 오늘 할 일</h1></header><div class="box"><b>처음 한 번만 주소를 넣어 주세요</b><p class="hint">원장님께 받은 전체 주소를 복사해서 아래 칸에 붙여 넣고 '열기'를 누르세요.</p><textarea id="keyin" rows="4" autocomplete="off" spellcheck="false" placeholder="여기를 길게 눌러 붙여넣기" style="width:100%"></textarea><p class="msg err" id="keyerr" style="display:none;margin:8px 0 0"></p><div class="row"><button class="go" id="keygo">열기</button></div></div>`;
+    const go = () => { if (!keyIn($("#keyin").value)) { const e = $("#keyerr"); e.textContent = $("#keyin").value.trim() ? "주소가 끝까지 복사되지 않았어요. 받은 주소를 처음부터 끝까지 다시 복사해 주세요." : "주소를 먼저 붙여 넣어 주세요."; e.style.display = ""; } };
+    $("#keygo").onclick = go; $("#keyin").addEventListener("paste", () => setTimeout(() => keyIn($("#keyin").value), 50)); return; }
   const TABS = [["today", "📌 할 일"], ["mk", "🙋 결석·보강"], ["sched", "🗓 시간표 변경"], ["rule", "🔁 반복·루틴"], ["manual", "📖 매뉴얼"], ["hist", "📜 지난 기록"], ["tch", "👩‍🏫 선생님"]];
   app.innerHTML = `<header><div><div class="date">${esc(dLab(today))}</div><h1>📌 오늘 할 일</h1></div>
       <label class="who">이름 <input id="who" list="tlist" placeholder="예: 원장님" value="${esc(ls.get("bookapp:who", ""))}"><datalist id="tlist">${["원장님", ...teachers().map(t => t.name)].map(n => `<option value="${esc(n)}">`).join("")}</datalist></label></header>
