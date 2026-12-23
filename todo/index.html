@@ -540,7 +540,7 @@ function mkForm(today) { const f = confEdit.v, days = f.name ? [1, 2, 3, 4, 5].f
     ${mkErr ? `<p class="msg err" style="margin:10px 0 0">${esc(mkErr)}</p>` : ""}
     <div class="row"><button class="chip" data-ccancel="1">취소</button>${f.name ? `<button class="go" data-mksave="1">${busy ? "저장하는 중…" : "저장"}</button>` : ""}</div></div>`; }
 function viewMk(today) { loadTT(); if (confEdit && confEdit.k === "mk") return mkForm(today); const n = mks().filter(r => mkLeft(r)).length;
-  return msgBox() + `<div class="row" style="margin:0 0 12px"><div class="chips" style="margin:0"><button class="chip ${mkView === "day" ? "on" : ""}" data-mkv="day">날짜별 시간표</button><button class="chip ${mkView === "list" ? "on" : ""}" data-mkv="list">적은 목록${n ? " · 보강 남음 " + n : ""}</button><button class="chip ${mkView === "seat" ? "on" : ""}" data-mkv="seat">보강 자리</button><button class="chip ${mkView === "off" ? "on" : ""}" data-mkv="off">쉬는 날</button></div><button class="go sm" data-mknew="1">＋ 결석·보강 적기</button></div>${mkView === "day" ? mkDayView(today) : mkView === "seat" ? mkSeatView(today) : mkView === "off" ? mkOffView(today) : mkListView(today)}`; }
+  return msgBox() + (mkView === "day" && mkNew(today).length ? mkToday(today) : "") + `<div class="row" style="margin:0 0 12px"><div class="chips" style="margin:0"><button class="chip ${mkView === "day" ? "on" : ""}" data-mkv="day">날짜별 시간표</button><button class="chip ${mkView === "list" ? "on" : ""}" data-mkv="list">적은 목록${n ? " · 보강 남음 " + n : ""}</button><button class="chip ${mkView === "seat" ? "on" : ""}" data-mkv="seat">보강 자리</button><button class="chip ${mkView === "off" ? "on" : ""}" data-mkv="off">쉬는 날</button></div><button class="go sm" data-mknew="1">＋ 결석·보강 적기</button></div>${mkView === "day" ? mkDayView(today) : mkView === "seat" ? mkSeatView(today) : mkView === "off" ? mkOffView(today) : mkListView(today)}`; }
 function readMk() { const f = confEdit.v; if ($("#mknote")) f.note = $("#mknote").value.trim(); if ($("#mkno")) f.no = $("#mkno").checked; if ($("#mkfind")) mkFind = $("#mkfind").value.trim();
   f.mk.forEach((x, i) => { const d = $(`[data-mkd="${i}"]`), t = $(`[data-mkt="${i}"]`), m = $(`[data-mkm="${i}"]`); if (d) x.d = d.value; if (t) x.t = t.value; if (m) x.m = +m.value; }); }
 function mkCheck(f) {
@@ -652,9 +652,9 @@ function viewHome(today) {
   const L = items().filter(it => !it.doneAt && it.date <= today && !isRoutine(it) && (boss || !w || !it.to || it.to === w)).sort((a, b) => (b.imp ? 1 : 0) - (a.imp ? 1 : 0));
   const R = items().filter(it => isRoutine(it) && it.date === today && (boss || !w || !it.to || it.to === w)), duty = off ? [] : onDuty(today);
   const card = (k, tab2, title, num, unit, lines) => `<button class="hc ${k}" data-tab="${tab2}"><span class="hi">${ic(k)}</span><span class="hx"><span class="hk">${title}</span><span class="hn">${num}<small>${unit}</small></span><span class="hl">${lines}</span></span><span class="ha">›</span></button>`;
-  return `${mkMsg ? msgBox() : ""}${offRemind(today)}${offSoon(today)}${mkNew(today).length ? mkToday(today) : ""}${scToday(today)}
+  return `${mkMsg ? msgBox() : ""}${offRemind(today)}${offSoon(today)}${scToday(today)}
     ${celCard(today)}
-    ${card("att", "mk", "출석", off ? "쉼" : TT ? kids : "–", off ? "" : "명 수업", off ? esc(off) : `결석 ${A}명 · 보강 ${K}명`)}
+    ${card("att", "mk", "출석", off ? "쉼" : TT ? kids : "–", off ? "" : "명 수업", off ? esc(off) : `결석 ${A}명 · 보강 ${K}명` + (mkNew(today).length ? `<span class="mut">새로 적힌 것 ${mkNew(today).length}건</span>` : ""))}
     ${card("todo", "today", "오늘 할 일", DATA ? L.length : "–", "개 남음", (L.slice(0, 2).map(it => `<span>${it.imp ? "<i></i>" : ""}${esc(it.text)}</span>`).join("") || "<span>남은 일이 없어요</span>") + (R.length ? `<span class="mut">루틴 ${R.filter(x => x.doneAt).length}/${R.length}</span>` : ""))}
     ${card("work", "tch", "선생님 근무", off ? "쉼" : duty.length, off ? "" : "명 근무", off ? esc(off) : duty.map(([n, h]) => `<span class="${n === w ? "me" : ""}">${esc(n)} ${esc(h)}</span>`).join("") || "<span>적힌 근무가 없어요</span>")}`;
 }
