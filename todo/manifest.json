@@ -1,6 +1,6 @@
 {
-  "name": "오늘 할 일 · 장검점",
-  "short_name": "오늘 할 일",
+  "name": "모무 비서 · 장검점",
+  "short_name": "모무 비서",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f7f1e3",

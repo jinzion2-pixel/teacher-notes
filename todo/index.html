@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>오늘 할 일 · 장검점</title>
+<title>모무 비서 · 장검점</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="momu-192.png">
 <link rel="apple-touch-icon" href="momu-180.png">
@@ -509,11 +509,11 @@ function mkPrint(ds) { let el = $("#mkprint"); if (!el) { el = document.createEl
 function render() {
   const app = $("#app"), today = todayStr(), act = document.activeElement, actId = act && act.id;
   const kept = {}; ["txt", "memo", "etx", "rtx"].forEach(id => { const el = $("#" + id); if (el && el.value) kept[id] = el.value; }); // 다시 그려도 쓰던 글은 그대로
-  if (!KEY) { if ($("#keyin")) return; app.innerHTML = `<header><h1>📌 오늘 할 일</h1></header><div class="box"><b>처음 한 번만 주소를 넣어 주세요</b><p class="hint">원장님께 받은 전체 주소를 복사해서 아래 칸에 붙여 넣고 '열기'를 누르세요.</p><textarea id="keyin" rows="4" autocomplete="off" spellcheck="false" placeholder="여기를 길게 눌러 붙여넣기" style="width:100%"></textarea><p class="msg err" id="keyerr" style="display:none;margin:8px 0 0"></p><div class="row"><button class="go" id="keygo">열기</button></div></div>`;
+  if (!KEY) { if ($("#keyin")) return; app.innerHTML = `<header><h1><img src="momu-192.png" alt="" style="width:1.5em;height:1.5em;border-radius:30%;vertical-align:-.38em;margin-right:.3em">모무 비서</h1></header><div class="box"><b>처음 한 번만 주소를 넣어 주세요</b><p class="hint">원장님께 받은 전체 주소를 복사해서 아래 칸에 붙여 넣고 '열기'를 누르세요.</p><textarea id="keyin" rows="4" autocomplete="off" spellcheck="false" placeholder="여기를 길게 눌러 붙여넣기" style="width:100%"></textarea><p class="msg err" id="keyerr" style="display:none;margin:8px 0 0"></p><div class="row"><button class="go" id="keygo">열기</button></div></div>`;
     const go = () => { if (!keyIn($("#keyin").value)) { const e = $("#keyerr"); e.textContent = $("#keyin").value.trim() ? "주소가 끝까지 복사되지 않았어요. 받은 주소를 처음부터 끝까지 다시 복사해 주세요." : "주소를 먼저 붙여 넣어 주세요."; e.style.display = ""; } };
     $("#keygo").onclick = go; $("#keyin").addEventListener("paste", () => setTimeout(() => keyIn($("#keyin").value), 50)); return; }
   const TABS = [["today", "📌 할 일"], ["mk", "🙋 결석·보강"], ["sched", "🗓 시간표 변경"], ["rule", "🔁 반복·루틴"], ["manual", "📖 매뉴얼"], ["hist", "📜 지난 기록"], ["tch", "👩‍🏫 선생님"]];
-  app.innerHTML = `<header><div><div class="date">${esc(dLab(today))}</div><h1>📌 오늘 할 일</h1></div>
+  app.innerHTML = `<header><div><div class="date">${esc(dLab(today))}</div><h1><img src="momu-192.png" alt="" style="width:1.5em;height:1.5em;border-radius:30%;vertical-align:-.38em;margin-right:.3em">모무 비서</h1></div>
       <label class="who">이름 <input id="who" list="tlist" placeholder="예: 원장님" value="${esc(ls.get("bookapp:who", ""))}"><datalist id="tlist">${["원장님", ...teachers().map(t => t.name)].map(n => `<option value="${esc(n)}">`).join("")}</datalist></label></header>
     <nav class="tabs">${TABS.map(([k, l]) => `<button class="${tab === k ? "on" : ""}" data-tab="${k}">${l}</button>`).join("")}</nav>
     ${err ? `<p class="msg err">${esc(err)}</p>` : ""}${!DATA ? `<p class="msg info">목록을 불러오는 중이에요…</p>` : ""}
