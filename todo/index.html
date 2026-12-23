@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="momu-green-192.png">
 <link rel="apple-touch-icon" href="momu-green-180.png">
-<meta name="theme-color" content="#7a4b0c">
+<meta name="theme-color" content="#f5f5f3">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 /* 오늘 할 일 (2026-12-16 원장님: 선생님께 그날 할 일 알리기. 카톡만으로 부족해서, 도서추천 앱과 따로 떨어진 앱)
@@ -123,6 +123,44 @@ h2 small{font-size:14px;color:var(--ink2);font-weight:600}
 .st.cls{background:#dcebff;color:#1f3f99;font-weight:700}.st.away{background:#fbdcd6;color:#a32a1a}
 .lg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--ink2);margin-top:4px}.lg i{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:4px;vertical-align:-2px}
 </style>
+<style>
+@media screen {
+:root{--bg:#f5f5f3;--card:#fff;--ink:#1d1f1e;--ink2:#6e716f;--line:#e7e7e3;--brown:#26423a;--gold:#b9bdb9;--red:#b0473a;--green:#2f6b55;--blue:#34587a}
+body{letter-spacing:-.2px}
+.wrap{max-width:640px;padding:18px 16px calc(104px + env(safe-area-inset-bottom))}
+header{align-items:center;margin:0 0 16px}
+.ttl{display:flex;align-items:center;gap:10px}.ttl img{width:40px;height:40px;border-radius:12px}
+h1{font-size:22px;font-weight:700;line-height:1.2}.date{font-size:12.5px;font-weight:500}
+.hr{display:flex;align-items:center;gap:8px}.who span{display:none}.who input{width:92px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px;text-align:center}
+.mbtn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabs{gap:2px;background:#ececea;border-radius:12px;padding:3px;margin:0 0 16px}
+.tabs button{flex:1;border:0;background:none;border-radius:9px;padding:7px 8px;font-size:14px;font-weight:600}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
+.bar button{flex:1;max-width:130px;border:0;background:none;color:#a2a5a3;font-size:11.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0}
+.bar button.on{color:var(--brown)}.bar svg{width:23px;height:23px}
+.hc{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 18px;margin-bottom:12px;cursor:pointer;box-shadow:0 1px 2px rgba(20,30,25,.04)}
+.hi{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center}.hi svg{width:22px;height:22px}
+.hc.att .hi{background:#e9f0ed;color:#2f6b55}.hc.todo .hi{background:#f4efe4;color:#8a6a2f}.hc.work .hi{background:#eaeff5;color:#34587a}
+.hx{flex:1;min-width:0;display:block}.hk{display:block;font-size:13.5px;font-weight:600;color:var(--ink2)}
+.hn{display:block;font-size:30px;font-weight:700;line-height:1.25;letter-spacing:-1px}.hn small{font-size:14px;font-weight:500;color:var(--ink2);margin-left:5px;letter-spacing:0}
+.hl{display:block;font-size:14px;color:#4c4f4d;margin-top:6px}.hl>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hl .mut{color:var(--ink2);font-size:13px}.hl .me{font-weight:700}
+.hl i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:2px}
+.ha{color:#c3c6c4;font-size:22px;align-self:center}
+.box,.item,.list .li,.manual,.sc,.evs,.mkbox{border-width:1px;border-color:var(--line);border-radius:16px;background:#fff}
+.item.imp{border-color:#e6c4bf;box-shadow:inset 3px 0 0 var(--red)}.item.done{background:#f8f8f6}.item.late{background:#fff}
+.ck{width:36px;height:36px;border-radius:11px;border-width:1.5px;font-size:19px}
+.tx{font-size:16px;font-weight:500}
+h2{font-size:15.5px;font-weight:700;margin:24px 0 10px}h2 small{font-size:13px;font-weight:500}
+.chip{border-width:1px;font-weight:500;font-size:13.5px;color:#4c4f4d}.chip.on{color:#fff}
+.go{font-weight:600;font-size:15px}
+.work,.msg.info,.remind,.mkbox .nw{background:#f0f3f1;border-color:var(--line)}.work{background:#fff;border:1px solid var(--line)}.work .t{background:#f0f3f1}
+.today-sc{background:#eef2f7;border-width:1px;border-color:#d5dfea}
+.tt th,.st3 div,.cd{background:#f5f5f3}.cd.cl{background:#fff}.cd.on{background:var(--red)}.st3 .on{background:#e8eef5;box-shadow:inset 0 0 0 1px #9db4cc}
+.memo{background:#f0f5f2}
+}
+</style>
 </head>
 <body>
 <div class="wrap" id="app"><p class="empty">불러오는 중…</p></div>
@@ -155,7 +193,7 @@ const MANUALS0 = [ // 운영본부 폴더의 선생님용 매뉴얼 (2026-12-16 
 const QUICK = ["문해력 첫 수업", "레벨 승급", "코스 바꾸기", "독서판 바꾸기", "상담 전화", "교재 준비", "결석 보강"];
 
 let DATA = ls.get("todo:cache", null), err = "", busy = 0;
-let tab = "today", addDate = "", tag = "", addTo = "", addImp = false, mine = ls.get("todo:mine", false);
+let tab = "home", addDate = "", tag = "", addTo = "", addImp = false, mine = ls.get("todo:mine", null);
 let editId = "", memoId = "", ruleEdit = null, confEdit = null, histWho = "";
 
 // 구글 요청: 읽기는 6초 안에 답이 없으면 한 번 더 보내 먼저 온 답을 씀. 저장은 한 번만 (두 번 저장 막기)
@@ -201,7 +239,7 @@ const linkify = s => { const e = esc(s); return STU ? e.replace(STU.re, n => `<a
 function toSelect(id, val, cls) { return `<select id="${id}" class="${cls || "sm"}"><option value="">모두</option>${teachers().map(t => `<option ${t.name === val ? "selected" : ""}>${esc(t.name)}</option>`).join("")}${val && !teachers().some(t => t.name === val) ? `<option selected>${esc(val)}</option>` : ""}</select>`; }
 function itemHTML(it, today) {
   if (editId === it.id) return `<div class="item edit"><textarea id="etx" rows="2">${esc(it.text)}</textarea>
-      <div class="row"><div class="chips" style="margin:0"><input type="date" id="eday" value="${esc(it.date)}"> 맡기기 ${toSelect("eto", it.to)} <button class="chip imp ${it.imp ? "on" : ""}" data-eimp="1">❗ 중요</button></div>
+      <div class="row"><div class="chips" style="margin:0"><input type="date" id="eday" value="${esc(it.date)}"> 맡기기 ${toSelect("eto", it.to)} <button class="chip imp ${it.imp ? "on" : ""}" data-eimp="1">중요</button></div>
       <span><button class="chip" data-ecancel="1">취소</button> <button class="go sm" data-esave="${esc(it.id)}">고친 내용 저장</button></span></div></div>`;
   const done = !!it.doneAt, late = !done && it.date < today, n = late ? dayDiff(it.date, today) : 0, hrs = it.to ? hoursOf(it.to, today) : null;
   return `<div class="item ${done ? "done" : ""} ${late ? "late" : ""} ${it.imp && !done ? "imp" : ""} ${it.wait ? "wait" : ""}">
@@ -214,13 +252,13 @@ function itemHTML(it, today) {
 }
 const onDuty = ds => teachers().map(t => [t.name, String((t.hours || {})[wdOf(ds)] || "").trim()]).filter(x => x[1]);
 function workBar(today, label = "오늘 근무") {
-  const T = teachers(); if (!T.length) return !/원장/.test(who()) ? "" : `<div class="work">👩‍🏫 선생님 근무시간을 적어 두면 여기에 오늘 근무가 보여요 → <button class="chip" data-tab="tch">선생님·근무시간 적기</button></div>`;
+  const T = teachers(); if (!T.length) return !/원장/.test(who()) ? "" : `<div class="work">선생님 근무시간을 적어 두면 여기에 오늘 근무가 보여요 → <button class="chip" data-tab="tch">선생님·근무시간 적기</button></div>`;
   const on = onDuty(today);
   return `<div class="work"><b>${label}</b>${on.map(([n, h]) => `<span class="t">${esc(n)}<small>${esc(h)}</small></span>`).join("") || "<span>적힌 근무가 없어요</span>"}</div>`;
 }
 function viewToday(today) {
-  const items = (DATA && DATA.items) || [], w = who();
-  const mineOk = it => !mine || !it.to || it.to === w;
+  const items = (DATA && DATA.items) || [], w = who(), only = mine ?? (!/원장/.test(w) && !!w);
+  const mineOk = it => !only || !it.to || it.to === w;
   const order = (a, b) => (b.imp ? 1 : 0) - (a.imp ? 1 : 0) || a.date.localeCompare(b.date) || String(a.at).localeCompare(String(b.at));
   const now = items.filter(it => !it.doneAt && it.date <= today && !isRoutine(it) && mineOk(it)).sort(order);
   const rout = items.filter(it => isRoutine(it) && it.date === today && mineOk(it)).sort((a, b) => String(a.to).localeCompare(String(b.to)) || order(a, b));
@@ -234,13 +272,13 @@ function viewToday(today) {
     <div class="box"><textarea id="txt" rows="2" placeholder="선생님께 알릴 일을 적어 주세요 (예: 김○○ 오늘 문해력 첫 수업)"></textarea>
       <div class="chips">${QUICK.map(q => `<button class="chip ${tag === q ? "on" : ""}" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
       <div class="row"><div class="chips" style="margin:0"><button class="chip ${addDate === today ? "on" : ""}" data-day="${today}">오늘</button><button class="chip ${addDate === tomorrow ? "on" : ""}" data-day="${tomorrow}">내일</button><input type="date" id="day" value="${esc(addDate)}" min="${today}"></div>
-        <div class="chips" style="margin:0">맡기기 ${toSelect("to", addTo)} <button class="chip imp ${addImp ? "on" : ""}" data-imp="1">❗ 중요</button></div>
+        <div class="chips" style="margin:0">맡기기 ${toSelect("to", addTo)} <button class="chip imp ${addImp ? "on" : ""}" data-imp="1">중요</button></div>
         <button class="go" id="add">올리기</button></div></div>
-    <h2>오늘 할 일 <small>${now.length ? now.length + "가지 남았어요" : ""}</small><span class="seg"><button class="chip ${mine ? "" : "on"}" data-mine="0">모두</button><button class="chip ${mine ? "on" : ""}" data-mine="1">내 할 일만</button></span></h2>
+    <h2>오늘 할 일 <small>${now.length ? now.length + "가지 남았어요" : ""}</small><span class="seg"><button class="chip ${only ? "" : "on"}" data-mine="0">모두</button><button class="chip ${only ? "on" : ""}" data-mine="1">내 할 일만</button></span></h2>
     ${now.map(it => itemHTML(it, today)).join("") || `<p class="empty">${DATA ? "남은 일이 없어요 👏" : ""}</p>`}
-    ${rout.length ? `<h2>☀️ 오늘 루틴 <small>${rout.filter(x => x.doneAt).length}/${rout.length}</small></h2>${Object.entries(routG).map(([n, L]) => `<div class="sub">${esc(n)}${n !== "모두" && hoursOf(n, today) ? " · " + esc(hoursOf(n, today)) : ""}</div>${L.map(it => itemHTML(it, today)).join("")}`).join("")}` : ""}
-    ${doneT.length ? `<h2>✓ 오늘 한 일 <small>${doneT.length}가지</small></h2>${doneT.map(it => itemHTML(it, today)).join("")}` : ""}
-    ${later.length ? `<h2>📅 다가오는 일</h2>${Object.entries(laterG).map(([d, L]) => `<div class="sub">${esc(dLab(d))}</div>${L.map(it => itemHTML(it, today)).join("")}`).join("")}` : ""}`;
+    ${rout.length ? `<h2>오늘 루틴 <small>${rout.filter(x => x.doneAt).length}/${rout.length}</small></h2>${Object.entries(routG).map(([n, L]) => `<div class="sub">${esc(n)}${n !== "모두" && hoursOf(n, today) ? " · " + esc(hoursOf(n, today)) : ""}</div>${L.map(it => itemHTML(it, today)).join("")}`).join("")}` : ""}
+    ${doneT.length ? `<h2>오늘 한 일 <small>${doneT.length}가지</small></h2>${doneT.map(it => itemHTML(it, today)).join("")}` : ""}
+    ${later.length ? `<h2>다가오는 일</h2>${Object.entries(laterG).map(([d, L]) => `<div class="sub">${esc(dLab(d))}</div>${L.map(it => itemHTML(it, today)).join("")}`).join("")}` : ""}`;
 }
 function ruleForm() {
   const r = ruleEdit, h = r.how || { k: "day", w: [1, 2, 3, 4, 5] }, wset = new Set(h.w || []);
@@ -249,7 +287,7 @@ function ruleForm() {
     <textarea id="rtx" rows="2" style="margin-top:8px" placeholder="예: 오픈 — 환기, 책상 정리, 출석부 펴기">${esc(r.text || "")}</textarea>
     <div class="chips">${[["day", "매일 (루틴)"], ["week", "매주"], ["month", "매달 날짜"], ["nth", "매달 몇째 주"]].map(([k, l]) => `<button class="chip ${h.k === k ? "on" : ""}" data-rk="${k}">${l}</button>`).join("")}</div>
     <div style="margin-top:8px">${h.k === "day" || h.k === "week" ? dayBoxes() : h.k === "month" ? `매달 <input type="number" id="rd" min="1" max="31" value="${esc(h.d || 1)}" style="width:70px"> 일` : `매달 <select id="rn" class="sm">${[1, 2, 3, 4].map(n => `<option value="${n}" ${+h.n === n ? "selected" : ""}>${["", "첫째", "둘째", "셋째", "넷째"][n]} 주</option>`).join("")}</select> <select id="rwd" class="sm">${WORDER.map(d => `<option value="${d}" ${+h.w === d ? "selected" : ""}>${WD[d]}요일</option>`).join("")}</select>`}</div>
-    <div class="row"><div class="chips" style="margin:0">맡기기 ${toSelect("rto", r.to)} <button class="chip imp ${r.imp ? "on" : ""}" data-rimp="1">❗ 중요</button></div>
+    <div class="row"><div class="chips" style="margin:0">맡기기 ${toSelect("rto", r.to)} <button class="chip imp ${r.imp ? "on" : ""}" data-rimp="1">중요</button></div>
       <span><button class="chip" data-rcancel="1">취소</button> <button class="go sm" data-rsave="1">저장</button></span></div>
     <p class="hint">매일 루틴은 그날만 보여요 (못 해도 다음 날로 넘어가지 않아요). 매주·매달 일은 못 하면 다음 날 '어제부터'로 남아요.</p></div>`;
 }
@@ -263,16 +301,16 @@ function viewManuals() {
   if (confEdit && confEdit.k === "manuals") return `<div class="box"><b>매뉴얼 목록 고치기</b>${confEdit.v.map((m, i) => `<div class="row"><input type="text" data-mt="${i}" value="${esc(m.t)}" placeholder="이름" style="flex:1"><input type="url" data-mu="${i}" value="${esc(m.u)}" placeholder="주소 (https://…)" style="flex:2"><button class="ib" data-mdel="${i}">✕</button></div>`).join("")}
     <div class="row"><button class="chip" data-madd="1">＋ 한 줄 더</button><span><button class="chip" data-ccancel="1">취소</button> <button class="go sm" data-csave="1">저장</button></span></div>
     <p class="hint">구글 문서 주소를 붙여 넣으세요. 선생님들이 열려면 그 문서가 선생님께 공유돼 있어야 해요.</p></div>`;
-  return `${manuals().map(m => `<a class="manual" href="${esc(m.u)}" target="_blank" rel="noopener"><span>📖</span>${esc(m.t)}</a>`).join("")}
+  return `${manuals().map(m => `<a class="manual" href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a>`).join("")}
     <button class="chip" data-cedit="manuals" style="margin-top:6px">✏️ 매뉴얼 목록 고치기</button>`;
 }
 function viewTeachers() {
   const T = confEdit && confEdit.k === "teachers" ? confEdit.v : teachers().map(t => ({ name: t.name, hours: { ...(t.hours || {}) } }));
-  const ed = confEdit && confEdit.k === "teachers";
-  return `<div class="box"><b>선생님 · 근무시간</b><p class="hint">요일 칸에 근무시간을 적어 주세요 (예: 14:00-19:00). 쉬는 날은 비워 두세요. 할 일을 맡길 때 이 이름이 나와요.</p>
+  const ed = confEdit && confEdit.k === "teachers", boss = /원장/.test(who()), me = !boss && T.some(t => t.name === who());
+  return `${workBar(todayStr())}<div class="box"><b>선생님 · 근무시간</b><p class="hint" ${boss ? "" : "hidden"}>요일 칸에 근무시간을 적어 주세요 (예: 14:00-19:00). 쉬는 날은 비워 두세요. 할 일을 맡길 때 이 이름이 나와요.</p>
     <div style="overflow-x:auto;margin-top:8px"><table class="tt"><tr><th>이름</th>${WORDER.map(d => `<th>${WD[d]}</th>`).join("")}${ed ? "<th></th>" : ""}</tr>
-    ${T.map((t, i) => `<tr><td class="nm">${ed ? `<input data-tn="${i}" value="${esc(t.name)}" placeholder="이름">` : esc(t.name)}</td>${WORDER.map(d => `<td>${ed ? `<input data-th="${i}|${d}" value="${esc((t.hours || {})[d] || "")}">` : esc((t.hours || {})[d] || "")}</td>`).join("")}${ed ? `<td><button class="ib" data-tdel="${i}">✕</button></td>` : ""}</tr>`).join("") || `<tr><td colspan="8" class="empty">아직 적힌 선생님이 없어요</td></tr>`}</table></div>
-    <div class="row">${ed ? `<button class="chip" data-tadd="1">＋ 선생님 더하기</button><span><button class="chip" data-ccancel="1">취소</button> <button class="go sm" data-csave="1">저장</button></span>` : `<span></span><button class="go sm" data-cedit="teachers">✏️ 고치기</button>`}</div></div>`;
+    ${T.map((t, i) => me && t.name !== who() ? "" : `<tr><td class="nm">${ed ? `<input data-tn="${i}" value="${esc(t.name)}" placeholder="이름">` : esc(t.name)}</td>${WORDER.map(d => `<td>${ed ? `<input data-th="${i}|${d}" value="${esc((t.hours || {})[d] || "")}">` : esc((t.hours || {})[d] || "")}</td>`).join("")}${ed ? `<td><button class="ib" data-tdel="${i}">✕</button></td>` : ""}</tr>`).join("") || `<tr><td colspan="8" class="empty">아직 적힌 선생님이 없어요</td></tr>`}</table></div>
+    <div class="row">${ed ? `<button class="chip" data-tadd="1">＋ 선생님 더하기</button><span><button class="chip" data-ccancel="1">취소</button> <button class="go sm" data-csave="1">저장</button></span>` : boss ? `<span></span><button class="go sm" data-cedit="teachers">고치기</button>` : ""}</div></div>`;
 }
 function viewHist(today) {
   const items = ((DATA && DATA.items) || []).filter(it => it.doneAt && (!histWho || it.doneBy === histWho || it.to === histWho)).sort((a, b) => String(b.doneAt).localeCompare(String(a.doneAt)));
@@ -299,7 +337,7 @@ function scToday(today) { // 할 일 칸 맨 위: 오늘 바뀌는 아이 + 3일
   const reg = scheds().filter(s => s.kind !== "ask" && s.wd && !s.reg && isD(s.from) && dayDiff(today, s.from) <= 3);
   const back = scheds().filter(s => s.kind === "vac" && s.wd && !s.back && isD(s.until) && dayDiff(today, s.until) <= 3);
   if (!ev.length && !reg.length && !back.length) return "";
-  return `<button class="today-sc" data-tab="sched">${ev.length ? `<b>🗓 오늘 시간표가 바뀌어요</b><br>${ev.map(x => esc(x.n + ": " + x.t)).join("<br>")}` : ""}${ev.length && (reg.length || back.length) ? "<br>" : ""}${reg.length ? `<b>요일 변경 등록이 남았어요</b><br>${reg.map(s => esc(s.name + " (" + mdLab(s.from) + "부터)")).join("<br>")}` : ""}${reg.length && back.length ? "<br>" : ""}${back.length ? `<b>요일을 원래대로 돌려 주세요</b><br>${back.map(s => esc(s.name + " (" + mdLab(s.until) + "부터)")).join("<br>")}` : ""}</button>`; }
+  return `<button class="today-sc" data-tab="sched">${ev.length ? `<b>오늘 시간표가 바뀌어요</b><br>${ev.map(x => esc(x.n + ": " + x.t)).join("<br>")}` : ""}${ev.length && (reg.length || back.length) ? "<br>" : ""}${reg.length ? `<b>요일 변경 등록이 남았어요</b><br>${reg.map(s => esc(s.name + " (" + mdLab(s.from) + "부터)")).join("<br>")}` : ""}${reg.length && back.length ? "<br>" : ""}${back.length ? `<b>요일을 원래대로 돌려 주세요</b><br>${back.map(s => esc(s.name + " (" + mdLab(s.until) + "부터)")).join("<br>")}` : ""}</button>`; }
 function scForm() { const s = confEdit.v, k = s.kind;
   return `<div class="box"><b>${s.id ? "시간표 변경 고치기" : "시간표 변경 더하기"}</b>
     <label class="fl">아이 이름<input type="text" id="scn" maxlength="30" value="${esc(s.name)}"></label>
@@ -331,7 +369,7 @@ function viewSched(today) {
     ${!S.length ? `<p class="empty">${DATA ? "적힌 시간표 변경이 없어요" : ""}</p>` : ""}
     ${scView === "kid" ? M.map(s => scCard(s, today)).join("") : `<div class="evs">${E.map(x => `<div class="ev ${x.d < today ? "past" : x.d === today ? "now" : ""}"><span class="d">${esc(mdLab(x.d))}</span><span><b>${linkify(x.n)}</b> ${esc(x.t)}</span></div>`).join("")}${un.length ? `<div class="ev"><span class="d">개학하면</span><span>${un.map(s => `<b>${linkify(s.name)}</b> ${esc(String(s.after || "원래대로").replace(/\n/g, ", "))}`).join("<br>")}</span></div>` : ""}</div>`}
     ${A.length ? `<h2>확인할 아이</h2>${A.map(s => scCard(s, today)).join("")}` : ""}
-    <p class="hint">결석이나 며칠만 바뀌는 일정은 🙋 결석·보강 칸에 적어요. 여기에서 고쳐도 구글 시간표는 저절로 바뀌지 않아요.</p>`;
+    <p class="hint">결석이나 며칠만 바뀌는 일정은 출석부 칸에 적어요. 여기에서 고쳐도 구글 시간표는 저절로 바뀌지 않아요.</p>`;
 }
 function readSc() { const s = confEdit.v, g = id => $("#" + id); if (g("scn")) s.name = g("scn").value.trim(); if (g("scb")) s.before = g("scb").value.trim(); if (g("scm")) s.during = g("scm").value.trim(); if (g("sca")) s.after = g("sca").value.trim();
   if (g("scf")) s.from = g("scf").value; if (g("scu")) s.until = g("scu").value; if (g("scw")) s.wd = g("scw").checked; if (g("sco")) s.note = g("sco").value.trim();
@@ -400,14 +438,14 @@ const classM = (n, ds) => sumM(dayPlan(ds).filter(x => x.n === n)) || 60;
 const mkText = r => [r.abs.length ? "결석 " + r.abs.map(x => mdLab(x.d)).join(", ") : "", r.mk.length ? "보강 " + r.mk.map(x => `${mdLab(x.d)} ${tLab(tMin(x.t))} (${x.m}분)`).join(", ") : ""].filter(Boolean).join(" → ");
 const mkNew = today => mks().filter(r => !r.seenBy && r.abs.concat(r.mk).some(x => x.d >= today));
 function mkToday(today) { const A = [...absOn(today).keys()], K = mkOn(today), N = mkNew(today); if (!A.length && !K.length && !N.length) return ""; const P = dayPlan(today);
-  return `<div class="mkbox">${A.length || K.length ? `<b>🙋 오늘 결석·보강</b>${A.map(n => `<div><span class="tag abs">결석</span> <b>${esc(n)}</b> ${P.filter(x => x.n === n).map(x => tLab(x.at)).join(", ")}</div>`).join("")}${K.map(x => `<div><span class="tag mk">보강</span> <b>${esc(x.n)}</b> ${tLab(x.s)} (${x.m}분)</div>`).join("")}` : ""}
+  return `<div class="mkbox">${A.length || K.length ? `<b>오늘 결석·보강</b>${A.map(n => `<div><span class="tag abs">결석</span> <b>${esc(n)}</b> ${P.filter(x => x.n === n).map(x => tLab(x.at)).join(", ")}</div>`).join("")}${K.map(x => `<div><span class="tag mk">보강</span> <b>${esc(x.n)}</b> ${tLab(x.s)} (${x.m}분)</div>`).join("")}` : ""}
     ${N.length ? `<div class="nw"><b>새로 적힌 것 ${N.length}건</b>${N.map(r => `<div><b>${esc(r.name)}</b> ${esc(mkText(r))}${r.note ? " · " + esc(r.note) : ""} <small>${esc(r.by)} ${esc(hm(r.at))}</small></div>`).join("")}<button class="go sm" data-mkseen="1">확인했어요</button></div>` : ""}
     <button class="chip" data-tab="mk">오늘 시간표 보기</button></div>`; }
 function mkDayRows(ds) { const A = absOn(ds), P = dayPlan(ds), K = mkOn(ds), S = {}; P.forEach(x => (S[x.s] = S[x.s] || []).push({ ...x, abs: A.has(x.n) })); K.forEach(x => { const k = Math.floor(x.s / 30) * 30; (S[k] = S[k] || []).push({ n: x.n, s: x.s, at: x.s, m: x.m, mk: 1, r: x.r }); });
   A.forEach((r, n) => { if (!P.some(x => x.n === n)) (S[0] = S[0] || []).push({ n, abs: 1, note: "" }); }); return Object.keys(S).map(Number).sort((a, b) => a - b).map(s => ({ s, L: S[s], c: s ? headAt(ds, s, 10) : 0 })); }
 function mkDayView(today) { const ds = mkDay || today, R = mkDayRows(ds), w = wdOf(ds), mon = addDays(ds, -((w + 6) % 7)), tb = TT && ttTab(ds), spring = tb && !/겨울방학/.test(tb.name);
   const ch = spring ? scheds().filter(s => s.kind !== "ask" && isD(s.from) && s.from <= ds && !(s.kind === "vac" && isD(s.until) && ds >= s.until)) : [];
-  return `<div class="row" style="margin:0 0 8px"><div class="chips" style="margin:0"><button class="chip" data-mkgo="${addDays(ds, -7)}" aria-label="지난주">◀</button>${[0, 1, 2, 3, 4].map(i => { const d = addDays(mon, i); return `<button class="chip ${d === ds ? "on" : ""} ${offName(d) ? "red" : ""}" data-mkgo="${d}">${WD[i + 1]} ${+d.slice(8)}${d === today ? " 오늘" : ""}</button>`; }).join("")}<button class="chip" data-mkgo="${addDays(ds, 7)}" aria-label="다음 주">▶</button></div><div class="chips" style="margin:0"><button class="chip" data-mkprint="1">🖨 하루 인쇄</button><button class="chip" data-wkprint="1">🖨 ${+mon.slice(5, 7)}/${+mon.slice(8)} 주 출석부</button></div></div>
+  return `<div class="row" style="margin:0 0 8px"><div class="chips" style="margin:0"><button class="chip" data-mkgo="${addDays(ds, -7)}" aria-label="지난주">◀</button>${[0, 1, 2, 3, 4].map(i => { const d = addDays(mon, i); return `<button class="chip ${d === ds ? "on" : ""} ${offName(d) ? "red" : ""}" data-mkgo="${d}">${WD[i + 1]} ${+d.slice(8)}${d === today ? " 오늘" : ""}</button>`; }).join("")}<button class="chip" data-mkgo="${addDays(ds, 7)}" aria-label="다음 주">▶</button></div><div class="chips" style="margin:0"><button class="chip" data-mkprint="1">하루 인쇄</button><button class="chip" data-wkprint="1">${+mon.slice(5, 7)}/${+mon.slice(8)} 주 출석부</button></div></div>
     <h2>${esc(dLab(ds))} <small>${spring ? "봄 시간표" : tb ? "겨울방학 시간표" : ""}</small></h2>
     ${offName(ds) || !onDuty(ds).length ? "" : workBar(ds, mdLab(ds) + " 근무 선생님")}
     ${offName(ds) ? `<div class="offbox">🔴 ${esc(offName(ds))}, 학원 쉬는 날이에요</div>` : ""}
@@ -415,7 +453,7 @@ function mkDayView(today) { const ds = mkDay || today, R = mkDayRows(ds), w = wd
     ${ch.length && !offName(ds) ? `<p class="msg info"><b>시간이 바뀐 아이</b> ${ch.map(s => esc(s.name + " " + s.during.replace(/\n/g, ", "))).join(" / ")}</p>` : ""}
     ${offName(ds) ? "" : `<p class="hint" style="margin:0 2px 8px">결석이면 아이 이름을 누르세요. 숫자는 그때 교실에 있는 아이 수예요.</p>`}
     ${R.length ? `<table class="dayt">${R.map(x => `<tr><th>${x.s ? tLab(x.s) : "그 밖"}<small class="${x.c > 15 ? "over" : ""}">${x.s ? x.c + "명" : ""}</small></th><td>${x.L.map(k => `<button class="kid ${k.abs ? "abs" : k.mk ? "mk" : ""}" data-mkkid="${esc(k.n)}|${ds}|${k.r ? k.r.id : ""}"><span>${esc(k.n)}</span>${k.abs ? " <b>결석</b>" : k.mk ? ` <b>보강 ${tLab(k.at)} (${k.m}분)</b>` : k.note ? ` <small>${esc(k.note)}</small>` : ""}${k.nw ? " <small>신규</small>" : ""}</button>`).join("")}</td></tr>`).join("")}</table>` : `<p class="empty">${TT && !offName(ds) ? "이날은 수업이 없어요" : ""}</p>`}`; }
-function mkCard(r) { const left = mkLeft(r); return `<div class="sc"><div class="top"><b>${linkify(r.name)}</b>${left ? `<span class="tag late">보강 ${left}분 남음</span>` : ""}${offMk(r, todayStr()).length ? `<span class="tag late">보강 날이 쉬는 날이에요. 다시 잡아 주세요</span>` : ""}${r.no && sumM(r.abs) > sumM(r.mk) ? '<span class="tag off">보강 안 함</span>' : ""}<span class="sp"><button class="chip" data-mom="${esc(r.id)}">💬 안내글</button><button class="ib" data-mkedit="${esc(r.id)}" aria-label="고치기">✏️</button><button class="ib" data-mkdel="${esc(r.id)}" aria-label="지우기">✕</button></span></div>
+function mkCard(r) { const left = mkLeft(r); return `<div class="sc"><div class="top"><b>${linkify(r.name)}</b>${left ? `<span class="tag late">보강 ${left}분 남음</span>` : ""}${offMk(r, todayStr()).length ? `<span class="tag late">보강 날이 쉬는 날이에요. 다시 잡아 주세요</span>` : ""}${r.no && sumM(r.abs) > sumM(r.mk) ? '<span class="tag off">보강 안 함</span>' : ""}<span class="sp"><button class="chip" data-mom="${esc(r.id)}">안내글</button><button class="ib" data-mkedit="${esc(r.id)}" aria-label="고치기">✏️</button><button class="ib" data-mkdel="${esc(r.id)}" aria-label="지우기">✕</button></span></div>
     ${r.abs.length ? `<div><span class="tag abs">결석</span> ${r.abs.map(x => esc(mdLab(x.d))).join(", ")}</div>` : ""}${r.mk.map(x => `<div><span class="tag mk">보강</span> ${esc(mdLab(x.d))} ${tLab(tMin(x.t))} (${x.m}분)</div>`).join("")}${r.note ? `<div class="hint">${esc(r.note)}</div>` : ""}
     <div class="meta"><span>${esc(r.by)} ${esc(String(r.at).slice(5, 10).replace("-", "/"))} ${esc(hm(r.at))} 씀</span>${r.seenBy ? `<span class="done-tag">✓ ${esc(r.seenBy)} ${esc(hm(r.seenAt))} 확인</span>` : "<span>아직 확인 전</span>"}</div></div>`; }
 function oftenHTML(today) { const a = addDays(today, -30), M = {}; mks().forEach(r => r.abs.forEach(x => { if (x.d > a && x.d <= today && !offName(x.d)) (M[r.name] = M[r.name] || new Set()).add(x.d); })); const L = Object.entries(M).filter(([, s]) => s.size >= 3).sort((p, q) => q[1].size - p[1].size);
@@ -466,12 +504,12 @@ function offDue(today) { const L = []; for (let i = 1; i <= 60; i++) { const d =
 const offText = L => "어머니, 안녕하세요~^^\n학원 쉬는 날 안내드려요.\n\n" + L.map(d => `▪ ${dKo(d)} ${offName(d).replace(/\(.*\)/, "")}`).join("\n") + "\n\n" + (L.length > 1 ? "이 날들은" : "이날은") + " 학원 수업이 없어요. 가족과 즐거운 시간 보내세요. 감사합니다^^";
 // 한 요일에 쉬는 날이 몰리면 함께 알림 (2026-12-23 원장님: "휴원이 한 요일로 많으면 이렇게 알려줘"): 앞뒤 5주 안에 같은 요일이 두 번 이상
 function offMany(L) { const B = {}; L.forEach(d => { for (let i = -35; i <= 35; i += 7) { const x = addDays(d, i); if (offName(x)) (B[wdOf(d)] = B[wdOf(d)] || new Set()).add(x); } }); return Object.keys(B).filter(w => B[w].size > 1).map(w => [+w, [...B[w]].sort()]); }
-const manyHTML = L => offMany(L).map(([w, X]) => `<p style="margin:8px 0 0;font-size:15.5px"><b>⚠️ ${WD[w]}요일이 ${X.length}번 쉬어요</b> (${X.map(d => esc(mdLab(d).replace(/ \(.*/, ""))).join(", ")}). ${WD[w]}요일반 어머니들께는 미리 말씀드리면 좋아요.</p>`).join("");
+const manyHTML = L => offMany(L).map(([w, X]) => `<p style="margin:8px 0 0;font-size:15.5px"><b>${WD[w]}요일이 ${X.length}번 쉬어요</b> (${X.map(d => esc(mdLab(d).replace(/ \(.*/, ""))).join(", ")}). ${WD[w]}요일반 어머니들께는 미리 말씀드리면 좋아요.</p>`).join("");
 function offYear(today) { const C = [0, 0, 0, 0, 0, 0, 0]; for (let i = 0; i < 365; i++) { const d = addDays(today, i); if (offName(d)) C[wdOf(d)]++; } const top = Math.max(...C.slice(1, 6)); return `<div class="box" style="padding:12px 16px"><b>앞으로 1년, 요일마다 쉬는 날</b><div class="chips" style="margin:8px 0 0">${[1, 2, 3, 4, 5].map(w => `<span class="chip ${C[w] === top && top > 1 ? "red" : ""}">${WD[w]} ${C[w]}일</span>`).join("")}</div></div>`; }
 function offRemind(today) { const L = offDue(today); if (!L.length) return ""; const M = {}; L.forEach(d => new Set(planRaw(d).map(x => x.n)).forEach(n => { M[n] = (M[n] || 0) + 1; })); const N = Object.keys(M).sort((a, b) => a.localeCompare(b, "ko")), W = N.filter(n => M[n] > 1);
-  return `<div class="box remind"><b>📣 어머니께 휴원 안내 보낼 때예요</b><div style="margin:6px 0">${L.map(d => `<span class="tag late" style="font-size:14.5px">${esc(mdLab(d))} ${esc(offName(d))}</span>`).join(" ")}</div>${manyHTML(L)}${N.length ? `<details><summary>이때 수업이 있는 아이 ${N.length}명${W.length ? `, 두 번 이상 쉬는 아이 ${W.length}명` : ""}</summary><p style="margin:6px 0 0;line-height:1.7">${W.length ? `<b>두 번 이상:</b> ${W.map(n => esc(n)).join(", ")}<br><b>한 번:</b> ` : ""}${N.filter(n => M[n] === 1).map(n => esc(n)).join(", ") || "없음"}</p></details>` : ""}<div class="row"><button class="chip" data-offmsg="1">💬 보낼 글 보기</button><button class="go sm" data-offtold="${L.join(",")}">${busy ? "저장하는 중…" : "✓ 보냈어요"}</button></div></div>`; }
+  return `<div class="box remind"><b>어머니께 휴원 안내 보낼 때예요</b><div style="margin:6px 0">${L.map(d => `<span class="tag late" style="font-size:14.5px">${esc(mdLab(d))} ${esc(offName(d))}</span>`).join(" ")}</div>${manyHTML(L)}${N.length ? `<details><summary>이때 수업이 있는 아이 ${N.length}명${W.length ? `, 두 번 이상 쉬는 아이 ${W.length}명` : ""}</summary><p style="margin:6px 0 0;line-height:1.7">${W.length ? `<b>두 번 이상:</b> ${W.map(n => esc(n)).join(", ")}<br><b>한 번:</b> ` : ""}${N.filter(n => M[n] === 1).map(n => esc(n)).join(", ") || "없음"}</p></details>` : ""}<div class="row"><button class="chip" data-offmsg="1">보낼 글 보기</button><button class="go sm" data-offtold="${L.join(",")}">${busy ? "저장하는 중…" : "✓ 보냈어요"}</button></div></div>`; }
 function offSoon(today) { const L = []; for (let i = 0; i <= 7; i++) { const d = addDays(today, i), n = offName(d), w = wdOf(d); if (n && w > 0 && w < 6) L.push((i === 0 ? "오늘 " : i === 1 ? "내일 " : "") + mdLab(d) + " " + n); } const Z = mks().filter(r => offMk(r, today).length);
-  return L.length || Z.length ? `<div class="msg err" style="font-size:15.5px">${L.length ? `<b>🔴 학원 쉬는 날</b> ${esc(L.join(" / "))}` : ""}${Z.length ? `${L.length ? "<br>" : ""}<b>보강을 다시 잡아 주세요</b> ${Z.map(r => esc(r.name + " " + offMk(r, today).map(x => mdLab(x.d)).join(", "))).join(" / ")}` : ""}</div>` : ""; }
+  return L.length || Z.length ? `<div class="msg err" style="font-size:15.5px">${L.length ? `<b>학원 쉬는 날</b> ${esc(L.join(" / "))}` : ""}${Z.length ? `${L.length ? "<br>" : ""}<b>보강을 다시 잡아 주세요</b> ${Z.map(r => esc(r.name + " " + offMk(r, today).map(x => mdLab(x.d)).join(", "))).join(" / ")}` : ""}</div>` : ""; }
 function mkOffView(today) { const L = []; for (let i = 0; i < 400; i++) { const d = addDays(today, i), n = offName(d); if (n && !closed().some(x => d >= x.d && d <= (isD(x.e) ? x.e : x.d))) L.push([d, n]); } const C = closed().filter(x => (isD(x.e) ? x.e : x.d) >= today).sort((a, b) => a.d.localeCompare(b.d)), f = clForm;
   return `<h2>학원에서 따로 쉬는 날</h2>${f ? `<div class="box"><div class="chips" style="margin:0"><input type="date" id="cld" value="${esc(f.d)}"><span>부터</span><input type="date" id="cle" value="${esc(f.e)}"><span>까지 (하루면 비워 두세요)</span></div><input type="text" id="cln" maxlength="30" placeholder="예: 학원 방학" value="${esc(f.n)}" style="width:100%;margin-top:8px">${clErr ? `<p class="msg err" style="margin:10px 0 0">${esc(clErr)}</p>` : ""}<div class="row"><button class="chip" data-clx="1">취소</button><button class="go sm" data-clsave="1">${busy ? "저장하는 중…" : "저장"}</button></div></div>` : '<button class="go sm" data-clnew="1">＋ 쉬는 날 더하기</button>'}
     <div class="evs" style="margin-top:12px">${C.map(x => `<div class="ev"><span class="d" style="width:auto">${esc(mdLab(x.d))}${isD(x.e) && x.e > x.d ? " ~ " + esc(mdLab(x.e)) : ""}</span><span style="flex:1"><b>${esc(x.n || "학원 쉬는 날")}</b> <small>${esc(x.by || "")}</small></span><button class="ib" data-cldel="${esc(x.id)}" aria-label="지우기">✕</button></div>`).join("") || '<p class="empty">적힌 날이 없어요</p>'}</div>
@@ -555,20 +593,39 @@ function wkPrint(ds) { if (!TT) { alert("구글 시간표를 아직 읽지 못�
 function mkPrint(ds) { wkClear(); let el = $("#mkprint"); if (!el) { el = document.createElement("div"); el.id = "mkprint"; document.body.appendChild(el); } const A = [...absOn(ds).keys()], K = mkOn(ds);
   el.innerHTML = `<h1>${esc(dLab(ds))} 시간표${offName(ds) ? " · " + esc(offName(ds)) + ", 쉬는 날" : ""}</h1>${onDuty(ds).length && !offName(ds) ? `<p><b>근무 선생님</b> ${onDuty(ds).map(([n, t]) => esc(n + " " + t)).join(", ")}</p>` : ""}<p><b>결석</b> ${A.map(esc).join(", ") || "없음"} &nbsp;&nbsp; <b>보강</b> ${K.map(x => esc(x.n) + " " + tLab(x.s) + " (" + x.m + "분)").join(", ") || "없음"}</p><table>${mkDayRows(ds).map(x => `<tr><th>${x.s ? tLab(x.s) : "그 밖"}<small>${x.s ? x.c + "명" : ""}</small></th><td>${x.L.map(k => `<span class="${k.abs ? "abs" : k.mk ? "mk" : ""}"><i></i><u>${esc(k.n)}</u>${k.abs ? " <b>결석</b>" : k.mk ? ` <b>보강 ${tLab(k.at)} ${k.m}분</b>` : k.note ? ` <small>${esc(k.note)}</small>` : ""}</span>`).join("")}</td></tr>`).join("")}</table><p class="ft">${esc(stamp())} 인쇄. 그 뒤에 바뀐 것은 앱을 봐 주세요.</p>`; document.body.classList.add("mkp"); window.print(); document.body.classList.remove("mkp"); }
 
+const ICON = { home: '<path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/>', att: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.4 2.8-5 5.5-5s4.9 1.6 5.5 5"/><path d="m15.5 11 2 2 3.5-3.8"/>', todo: '<rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/>', work: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>', book: '<path d="M5 5.5c2.5-1 5-.6 7 1 2-1.6 4.5-2 7-1v12.500c-2.500-1-5-.6-7 1-2-1.6-4.500-2-7-1z"/><path d="M12 6.500V19"/>' };
+const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+function viewHome(today) {
+  loadTT();
+  const w = who(), boss = /원장/.test(w), off = offName(today), P = dayPlan(today), kids = new Set(P.map(x => x.n)).size, A = absOn(today).size, K = mkOn(today).length;
+  const L = items().filter(it => !it.doneAt && it.date <= today && !isRoutine(it) && (boss || !w || !it.to || it.to === w)).sort((a, b) => (b.imp ? 1 : 0) - (a.imp ? 1 : 0));
+  const R = items().filter(it => isRoutine(it) && it.date === today && (boss || !w || !it.to || it.to === w)), duty = off ? [] : onDuty(today);
+  const card = (k, tab2, title, num, unit, lines) => `<button class="hc ${k}" data-tab="${tab2}"><span class="hi">${ic(k)}</span><span class="hx"><span class="hk">${title}</span><span class="hn">${num}<small>${unit}</small></span><span class="hl">${lines}</span></span><span class="ha">›</span></button>`;
+  return `${mkMsg ? msgBox() : ""}${offRemind(today)}${offSoon(today)}${mkNew(today).length ? mkToday(today) : ""}${scToday(today)}
+    ${card("att", "mk", "출석", off ? "쉼" : TT ? kids : "–", off ? "" : "명 수업", off ? esc(off) : `결석 ${A}명 · 보강 ${K}명`)}
+    ${card("todo", "today", "오늘 할 일", DATA ? L.length : "–", "개 남음", (L.slice(0, 2).map(it => `<span>${it.imp ? "<i></i>" : ""}${esc(it.text)}</span>`).join("") || "<span>남은 일이 없어요</span>") + (R.length ? `<span class="mut">루틴 ${R.filter(x => x.doneAt).length}/${R.length}</span>` : ""))}
+    ${card("work", "tch", "선생님 근무", off ? "쉼" : duty.length, off ? "" : "명 근무", off ? esc(off) : duty.map(([n, h]) => `<span class="${n === w ? "me" : ""}">${esc(n)} ${esc(h)}</span>`).join("") || "<span>적힌 근무가 없어요</span>")}`;
+}
 function render() {
   const app = $("#app"), today = todayStr(), act = document.activeElement, actId = act && act.id;
   const kept = {}; ["txt", "memo", "etx", "rtx"].forEach(id => { const el = $("#" + id); if (el && el.value) kept[id] = el.value; }); // 다시 그려도 쓰던 글은 그대로
   if (!KEY) { if ($("#keyin")) return; app.innerHTML = `<header><h1><img src="momu-green-192.png" alt="" style="width:1.5em;height:1.5em;border-radius:30%;vertical-align:-.38em;margin-right:.3em">모무 비서</h1></header><div class="box"><b>처음 한 번만 주소를 넣어 주세요</b><p class="hint">원장님께 받은 전체 주소를 복사해서 아래 칸에 붙여 넣고 '열기'를 누르세요.</p><textarea id="keyin" rows="4" autocomplete="off" spellcheck="false" placeholder="여기를 길게 눌러 붙여넣기" style="width:100%"></textarea><p class="msg err" id="keyerr" style="display:none;margin:8px 0 0"></p><div class="row"><button class="go" id="keygo">열기</button></div></div>`;
     const go = () => { if (!keyIn($("#keyin").value)) { const e = $("#keyerr"); e.textContent = $("#keyin").value.trim() ? "주소가 끝까지 복사되지 않았어요. 받은 주소를 처음부터 끝까지 다시 복사해 주세요." : "주소를 먼저 붙여 넣어 주세요."; e.style.display = ""; } };
     $("#keygo").onclick = go; $("#keyin").addEventListener("paste", () => setTimeout(() => keyIn($("#keyin").value), 50)); return; }
-  const TABS = [["today", "📌 할 일"], ["mk", "📋 출석부"], ["sched", "🗓 시간표 변경"], ["rule", "🔁 반복·루틴"], ["manual", "📖 매뉴얼"], ["hist", "📜 지난 기록"], ["tch", "👩‍🏫 선생님"]];
-  const boss = /원장/.test(who()), SHOW = boss ? TABS : TABS.filter(([k]) => ["today", "mk", "manual"].includes(k));
-  if (!SHOW.some(([k]) => k === tab)) { tab = "today"; ruleEdit = null; if (confEdit && confEdit.k !== "mk") confEdit = null; }
-  app.innerHTML = `<header><div><div class="date">${esc(dLab(today))}</div><h1><img src="momu-green-192.png" alt="" style="width:1.5em;height:1.5em;border-radius:30%;vertical-align:-.38em;margin-right:.3em">모무 비서</h1></div>
-      <label class="who">이름 <input id="who" list="tlist" placeholder="예: 원장님" value="${esc(ls.get("bookapp:who", ""))}"><datalist id="tlist">${["원장님", ...teachers().map(t => t.name)].map(n => `<option value="${esc(n)}">`).join("")}</datalist></label></header>
-    <nav class="tabs">${SHOW.map(([k, l]) => `<button class="${tab === k ? "on" : ""}" data-tab="${k}">${l}</button>`).join("")}</nav>
+  const boss = /원장/.test(who());
+  const GROUP = { att: [["mk", "출석부"], ["sched", "시간표 변경"]], todo: [["today", "할 일"], ["rule", "반복·루틴"], ["hist", "지난 기록"]], work: [["tch", "근무시간"]] };
+  const can = k => boss || ["home", "today", "mk", "manual", "tch"].includes(k);
+  if (!can(tab)) { tab = "home"; ruleEdit = null; if (confEdit && confEdit.k !== "mk") confEdit = null; }
+  const grp = Object.keys(GROUP).find(g => GROUP[g].some(([k]) => k === tab)) || tab;
+  const SUB = (GROUP[grp] || []).filter(([k]) => can(k));
+  const NAME = { home: "모무 비서", att: "출석", todo: "오늘 할 일", work: "선생님 근무", manual: "매뉴얼" };
+  const NAV = [["home", "home", "처음"], ["att", "mk", "출석"], ["todo", "today", "할 일"], ["work", "tch", "근무"]];
+  app.innerHTML = `<header><div class="ttl">${grp === "home" ? '<img src="momu-green-192.png" alt="">' : ""}<div><div class="date">${esc(dLab(today))}</div><h1>${NAME[grp]}</h1></div></div>
+      <div class="hr"><label class="who"><span>이름</span><input id="who" list="tlist" placeholder="예: 원장님" value="${esc(ls.get("bookapp:who", ""))}"><datalist id="tlist">${["원장님", ...teachers().map(t => t.name)].map(n => `<option value="${esc(n)}">`).join("")}</datalist></label><button class="mbtn" data-tab="manual" aria-label="매뉴얼">${ic("book")}</button></div></header>
+    ${SUB.length > 1 ? `<nav class="tabs">${SUB.map(([k, l]) => `<button class="${tab === k ? "on" : ""}" data-tab="${k}">${l}</button>`).join("")}</nav>` : ""}
+    <nav class="bar">${NAV.map(([g, k, l]) => `<button class="${grp === g ? "on" : ""}" data-tab="${k}">${ic(g)}<span>${l}</span></button>`).join("")}</nav>
     ${err ? `<p class="msg err">${esc(err)}</p>` : ""}${!DATA ? `<p class="msg info">목록을 불러오는 중이에요…</p>` : ""}
-    ${tab === "today" ? viewToday(today) : tab === "mk" ? viewMk(today) : tab === "sched" ? viewSched(today) : tab === "rule" ? viewRules() : tab === "manual" ? viewManuals() : tab === "hist" ? viewHist(today) : viewTeachers()}
+    ${tab === "home" ? viewHome(today) : tab === "today" ? viewToday(today) : tab === "mk" ? viewMk(today) : tab === "sched" ? viewSched(today) : tab === "rule" ? viewRules() : tab === "manual" ? viewManuals() : tab === "hist" ? viewHist(today) : viewTeachers()}
     <p class="foot">${DATA && DATA.at ? "불러온 시각 " + esc(hm(DATA.at)) + " · " : ""}1분마다 새로 불러와요${STU ? " · 파란 이름을 누르면 도서추천 앱에서 열려요" : ""}</p>`;
   Object.entries(kept).forEach(([id, v]) => { const el = $("#" + id); if (el) el.value = v; });
   if (actId && $("#" + actId)) { const el = $("#" + actId); el.focus(); }
