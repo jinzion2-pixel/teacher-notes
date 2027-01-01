@@ -128,7 +128,7 @@ body.wk1 #wkprint{width:210mm;height:296mm;padding:8mm 9mm 4mm}body.wk1 #wkprint
 @media screen {
 :root{--bg:#f5f5f3;--card:#fff;--ink:#1d1f1e;--ink2:#6e716f;--line:#e7e7e3;--brown:#26423a;--gold:#b9bdb9;--red:#b0473a;--green:#2f6b55;--blue:#34587a}
 body{letter-spacing:-.2px}
-.wrap{max-width:640px;padding:18px 16px calc(104px + env(safe-area-inset-bottom))}
+.wrap{max-width:640px;padding:18px 16px calc(112px + env(safe-area-inset-bottom))}
 header{align-items:center;margin:0 0 16px}
 .ttl{display:flex;align-items:center;gap:10px}.ttl img{width:40px;height:40px;border-radius:12px}
 h1{font-size:22px;font-weight:700;line-height:1.2}.date{font-size:12.5px;font-weight:500}
@@ -138,9 +138,11 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .tabs{gap:2px;background:#ececea;border-radius:12px;padding:3px;margin:0 0 16px}
 .tabs button{flex:1;border:0;background:none;border-radius:9px;padding:7px 8px;font-size:14px;font-weight:600}
 .tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
-.bar button{flex:1;max-width:130px;border:0;background:none;color:#a2a5a3;font-size:11.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0}
-.bar button.on{color:var(--brown)}.bar svg{width:23px;height:23px}
+/* 아래 메뉴 (2027-01-02 원장님: 더 눈에 띄고 쓰기 쉽게, 패드 세로에서 보기 좋게) */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:6px;background:#fff;border-top:1px solid #d5d9d6;box-shadow:0 -4px 18px rgba(20,40,32,.10);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.bar button{position:relative;flex:1;max-width:150px;min-height:60px;border:0;border-radius:16px;background:none;color:#3d4642;font-size:15px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:6px 0;touch-action:manipulation}
+.bar button:active{background:#e6ece9}.bar button.on{background:var(--brown);color:#fff}.bar svg{width:27px;height:27px;stroke-width:2}
+.bar em{position:absolute;top:3px;left:calc(50% + 8px);min-width:21px;padding:0 5px;border-radius:99px;background:var(--red);color:#fff;font-size:12.5px;font-style:normal;line-height:21px;text-align:center;box-shadow:0 0 0 2px #fff}
 .hc{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 18px;margin-bottom:12px;cursor:pointer;box-shadow:0 1px 2px rgba(20,30,25,.04)}
 .hi{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center}.hi svg{width:22px;height:22px}
 .hc.att .hi{background:#e9f0ed;color:#2f6b55}.hc.todo .hi{background:#f4efe4;color:#8a6a2f}.hc.work .hi{background:#eaeff5;color:#34587a}
@@ -167,6 +169,20 @@ h2{font-size:15.5px;font-weight:700;margin:24px 0 10px}h2 small{font-size:13px;f
 .today-sc{background:#eef2f7;border-width:1px;border-color:#d5dfea}
 .tt th,.st3 div,.cd{background:#f5f5f3}.cd.cl{background:#fff}.cd.on{background:var(--red)}.st3 .on{background:#e8eef5;box-shadow:inset 0 0 0 1px #9db4cc}
 .memo{background:#f0f5f2}
+}
+@media screen and (min-width:700px) and (orientation:portrait){
+.wrap{max-width:860px;padding:26px 28px calc(140px + env(safe-area-inset-bottom))}
+.ttl img{width:54px;height:54px;border-radius:16px}h1{font-size:29px}.date{font-size:16px}
+.who input{width:130px;font-size:18px;padding:10px 14px}.mbtn{width:50px;height:50px}.mbtn svg{width:26px;height:26px}
+.tabs button{font-size:18px;padding:12px 8px}
+.hc{padding:24px 24px;gap:20px}.hi{width:56px;height:56px;border-radius:17px}.hi svg{width:30px;height:30px}
+.hk{font-size:18px}.hn{font-size:38px}.hn small{font-size:18px}.hl{font-size:18px;line-height:1.6}.hl .mut{font-size:16px}
+.chip{font-size:16.5px;padding:10px 16px}.go{font-size:18px}.tx{font-size:19px}h2{font-size:19px}h2 small{font-size:16px}.foot{font-size:15px}
+.bar{gap:12px;padding:10px 24px calc(12px + env(safe-area-inset-bottom))}
+.bar button{max-width:195px;min-height:82px;border-radius:20px;font-size:20px;gap:4px}.bar svg{width:36px;height:36px}
+body .kid{font-size:20px;padding:10px 14px;margin:3px}body .kid .tg{font-size:16px}body .kid small{font-size:15px}body .dayt th{width:84px;font-size:21px}body .dayt th small{font-size:15.5px}body .dayt td{padding:9px}
+body .vseg button{font-size:18px;padding:13px 2px}body .wkbar{grid-template-columns:46px repeat(5,1fr) 46px;gap:8px}body .wkbar button{font-size:16px;padding:9px 0}body .wkbar button b{font-size:23px}body .wkbar button.nav{font-size:21px}body .addbig{font-size:20px;padding:18px}
+.bar em{font-size:16px;min-width:27px;line-height:27px;top:5px;left:calc(50% + 12px)}
 }
 </style>
 <style>
@@ -806,11 +822,12 @@ function render() {
   const grp = Object.keys(GROUP).find(g => GROUP[g].some(([k]) => k === tab)) || tab;
   const SUB = (GROUP[grp] || []).filter(([k]) => can(k));
   const NAME = { home: "모무 비서", att: "출석", todo: "오늘 할 일", work: "선생님 근무", manual: "매뉴얼", cel: "축하할 아이" };
+  const left = items().filter(it => !it.doneAt && it.date <= today && !isRoutine(it)).length; // 할 일 단추의 빨간 숫자 = 첫 화면 "오늘 할 일"과 같은 수
   const NAV = [["home", "home", "처음"], ["att", "mk", "출석"], ["todo", "today", "할 일"], ["work", "tch", "근무"]];
   app.innerHTML = `<header><div class="ttl">${grp === "home" ? '<img src="momu-green-192.png" alt="">' : ""}<div><div class="date">${esc(dLab(today))}</div><h1>${NAME[grp]}</h1></div></div>
       <div class="hr"><label class="who"><span>이름</span><input id="who" list="tlist" placeholder="예: 원장님" value="${esc(ls.get("bookapp:who", ""))}"><datalist id="tlist">${["원장님", ...teachers().map(t => t.name)].map(n => `<option value="${esc(n)}">`).join("")}</datalist></label><button class="mbtn" data-tab="manual" aria-label="매뉴얼">${ic("book")}</button></div></header>
     ${SUB.length > 1 ? `<nav class="tabs">${SUB.map(([k, l]) => `<button class="${tab === k ? "on" : ""}" data-tab="${k}">${l}</button>`).join("")}</nav>` : ""}
-    <nav class="bar">${NAV.map(([g, k, l]) => `<button class="${grp === g ? "on" : ""}" data-tab="${k}">${ic(g)}<span>${l}</span></button>`).join("")}</nav>
+    <nav class="bar">${NAV.map(([g, k, l]) => `<button class="${grp === g ? "on" : ""}" data-tab="${k}"${grp === g ? ' aria-current="page"' : ""}>${ic(g)}<span>${l}</span>${g === "todo" && left ? `<em aria-label="남은 일 ${left}개">${left > 99 ? "99+" : left}</em>` : ""}</button>`).join("")}</nav>
     ${err ? `<p class="msg err">${esc(err)}</p>` : ""}${!DATA ? `<p class="msg info">목록을 불러오는 중이에요…</p>` : ""}
     ${tab === "home" ? viewHome(today) : tab === "today" ? viewToday(today) : tab === "mk" ? viewMk(today) : tab === "sched" ? viewSched(today) : tab === "ck" ? viewCk(today) : tab === "rule" ? viewRules() : tab === "manual" ? viewManuals() : tab === "cel" ? viewCel(today) : tab === "hist" ? viewHist(today) : viewTeachers()}
     <p class="foot">${DATA && DATA.at ? "불러온 시각 " + esc(hm(DATA.at)) + " · " : ""}1분마다 새로 불러와요${STU ? " · 파란 이름을 누르면 도서추천 앱에서 열려요" : ""}</p>`;
