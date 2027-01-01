@@ -148,6 +148,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .hl{display:block;font-size:14px;color:#4c4f4d;margin-top:6px}.hl>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hl .mut{color:var(--ink2);font-size:13px}.hl .me{font-weight:700}
 .hl i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:2px}
 .hc.cel .hi{background:#f6ebee;color:#8f4a60}
+.chg{font-size:19px;color:#2f6b3a;white-space:nowrap}.chw{display:inline-block;background:#e6f2e2;color:#2f6b3a;border-radius:999px;padding:1px 9px;font-size:13px;font-weight:700}.cks small{display:block;margin-top:2px}
 .hc.ckh{border-color:#e3b94f}.hc.ckh .hi{background:#fbf0d3;color:#8a6a2f}.hl b{font-weight:700}
 .ckc .cks{font-size:17px;font-weight:700;margin:6px 0 4px}.ckg{font-size:13px;font-weight:700;color:var(--ink2);margin:10px 2px 2px}
 .ckr{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;margin-top:6px;font-size:16px;color:var(--ink);cursor:pointer;word-break:keep-all}.ckr small{display:block;font-size:12.5px;color:var(--ink2)}
@@ -336,14 +337,14 @@ const mdLab = s => { const d = new Date(s + "T00:00:00"); return (d.getMonth() +
 const isD = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
 const scStage = (s, t) => isD(s.from) && t < s.from ? 0 : !isD(s.from) ? 0 : s.kind !== "perm" && isD(s.until) && t >= s.until ? 2 : 1;
 function scEvents() { const E = [];
-  scheds().forEach(s => { if (s.kind === "ask") return; (s.days || []).forEach(x => { if (isD(x.d) && x.t) E.push({ d: x.d, n: s.name, t: x.t }); });
+  scheds().forEach(s => { if (s.kind === "ask") return; (s.days || []).forEach(x => { if (isD(x.d) && x.t) E.push({ d: x.d, n: s.name, t: x.t, c: x.d === s.from && oneL(s.before) ? chgOf(s.before, s.during).x : "" }); });
     if (s.kind === "vac" && isD(s.until)) E.push({ d: s.until, n: s.name, t: "방학 끝, " + String(s.after || "원래 시간으로").replace(/\n/g, ", ") }); });
   return E.sort((a, b) => a.d.localeCompare(b.d) || a.n.localeCompare(b.n, "ko")); }
 function scToday(today) { // 할 일 칸 맨 위: 오늘 바뀌는 아이 + 3일 안에 시작하는데 요일 변경을 아직 안 한 아이
   if (!/원장/.test(who())) return ""; // 12/23 원장님: 시간표 변경은 원장님만
   const ev = scEvents().filter(x => x.d === today);
   if (!ev.length) return "";
-  return `<button class="today-sc" data-tab="sched"><b>오늘 시간표가 바뀌어요</b><br>${ev.map(x => esc(x.n + ": " + x.t)).join("<br>")}</button>`; }
+  return `<button class="today-sc" data-tab="sched"><b>오늘 시간표가 바뀌어요</b><br>${ev.map(x => esc(x.n + ": " + (x.c ? x.c + ", " : "") + x.t)).join("<br>")}</button>`; }
 function scForm() { const s = confEdit.v, k = s.kind;
   return `<div class="box"><b>${s.id ? "시간표 변경 고치기" : "시간표 변경 더하기"}</b>
     <label class="fl">아이 이름<input type="text" id="scn" maxlength="30" value="${esc(s.name)}"></label>
@@ -365,6 +366,7 @@ function scCard(s, today) { const st = scStage(s, today), perm = s.kind === "per
   if (s.kind === "ask") return `<div class="sc"><div class="top"><b>${linkify(s.name)}</b><span class="tag off">아직 미정</span>${act}</div>${s.note ? `<div>${esc(s.note)}</div>` : ""}</div>`;
   const ck = (f, l) => { const v = ckHas(s, f); return `<button class="chip ${v ? "ok" : ""}" data-ckc="${esc(s.id)}|${f}">${v ? "✓ " : "☐ "}${l}</button>`; };
   return `<div class="sc"><div class="top"><b>${linkify(s.name)}</b><span class="tag ${perm ? "perm" : "vac"}">${perm ? "계속 변경" : "방학 동안만"}</span>${act}</div>
+    ${chgOf(s.before, s.during).d ? chgHTML(s.before, s.during) : ""}
     <div class="st3"><div class="${st === 0 ? "on" : ""}"><b>방학 전</b>${esc(s.before)}</div><div class="${st === 1 ? "on" : ""}"><b>방학 중</b>${esc(s.during)}<small>${isD(s.from) ? esc(mdLab(s.from)) + "부터" : "시작 날짜 미정"}</small></div><div class="${st === 2 ? "on" : ""}"><b>방학 후</b>${esc(perm ? s.during : s.after || "원래대로")}<small>${perm ? "바뀐 시간 그대로" : isD(s.until) ? esc(mdLab(s.until)) + "부터" : "개학하면"}</small></div></div>
     ${s.note ? `<div class="hint" style="margin:0 0 6px">${esc(s.note)}</div>` : ""}
     <div class="chips" style="margin:0">${s.wd ? ck("f", "개인 파일") + ck("b", "분홍 장부") + (perm ? "" : ck("bf", "되돌림: 파일") + ck("bb", "되돌림: 장부")) : '<span class="hint" style="margin:0">요일은 그대로예요</span>'}</div></div>`; }
@@ -400,8 +402,16 @@ function prevOpen(d) { for (let i = 1; i <= 14; i++) { const x = addDays(d, -i),
 const ckHas = (s, k) => { const p = s.id + "|" + k; if (p in ckP) return ckP[p] ? { by: who(), at: "" } : null; return (s.ck && s.ck[k]) || (/^[fb]$/.test(k) ? s.reg : /^b[fb]$/.test(k) ? s.back : null) || null; };
 function wdays(t) { const W = "월화수목금"; let x = String(t || "").replace(/\([^)]*\)/g, " "); if (/매일/.test(x) && !/[월화수목금]/.test(x)) return W; x = x.replace(/([월화수목금])\s*~\s*([월화수목금])/g, (m, a, b) => W.slice(W.indexOf(a), W.indexOf(b) + 1).split("").join("·"));
   const S = new Set((x.match(/[월화수목금](?=요일|[·,\s\d]|$)/g) || [])); return W.split("").filter(c => S.has(c)).join("·"); }
+// 변경 전 → 후 (2027-01-01 원장님: "월수가 월수목으로 바뀐다 이런 식으로"). d = 요일이 바뀌면 "월수 → 월수목", why = 추가·빠짐, t = 바뀐 뒤 시간
+const oneL = t => String(t || "").trim().replace(/\s*\n\s*/g, ", ");
+function chgOf(a, b) { const A = wdays(a).replace(/·/g, ""), B = wdays(b).replace(/·/g, ""), add = [...B].filter(c => !A.includes(c)).join("·"), cut = [...A].filter(c => !B.includes(c)).join("·");
+  if (!oneL(a)) return { d: "", why: "", t: oneL(b), x: "새로 시작 " + oneL(b) };
+  if (!A || !B) return { d: "", why: "", t: "", x: oneL(a) + " → " + oneL(b) };
+  if (A === B) return { d: "", why: "", t: "", x: "요일은 그대로, 시간만 " + oneL(a) + " → " + oneL(b) };
+  const why = add && cut ? "" : add ? add + " 추가" : cut + " 빠짐"; return { d: A + " → " + B, why, t: oneL(b), x: A + " → " + B + (why ? " (" + why + ")" : "") }; }
+const chgHTML = (a, b) => { const c = chgOf(a, b); return `<div class="cks">${c.d ? `<b class="chg">${esc(c.d)}</b> ${c.why ? `<span class="chw">${esc(c.why)}</span>` : ""}<small>바뀐 뒤 ${esc(c.t)}</small>` : esc(c.x)}</div>`; };
 function ckCards() { const C = [];
-  const wk = (s, d, a, b, pre, lab) => { const A = wdays(a), B = wdays(b); C.push({ id: s.id, n: s.name, d, lab, sub: A && B ? A + " → " + B : String(a || "") + " → " + String(b || ""), L: CKW.map(([k, t]) => ({ k: pre + k, t, on: prevOpen(d) })) }); };
+  const wk = (s, d, a, b, pre, lab) => { C.push({ id: s.id, n: s.name, d, lab, a, b, sub: chgOf(a, b).x, L: CKW.map(([k, t]) => ({ k: pre + k, t, on: prevOpen(d) })) }); };
   ckAll().forEach(s => {
     if (s.kind === "new" && isD(s.from)) { const e = prevOpen(s.from); C.push({ id: s.id, n: s.name, d: s.from, lab: "신규 첫 수업", nw: 1, sub: s.during || "", L: CKN.flatMap(([g, X]) => X.map(([k, t]) => ({ k, t, g, on: g === "week" ? addDays(s.from, -10) : g === "eve" ? e : s.from }))) }); return; }
     if (s.kind === "me" && isD(s.from)) { C.push({ id: s.id, n: s.t, d: s.from, lab: "", me: 1, sub: "", L: [{ k: "x", t: s.t, on: prevOpen(s.from) }] }); return; }
@@ -414,7 +424,7 @@ const ckNow = today => ckCards().map(c => ({ ...c, now: c.L.filter(x => !x.v && 
 const ckWhen = (d, today) => { const n = dayDiff(today, d); return n === 0 ? "오늘" : n === 1 ? "내일" : n > 0 ? n + "일 뒤" : -n + "일 지남"; };
 function ckCard(today, quiet) { if (!/원장/.test(who()) || !DATA) return ""; const N = ckNow(today), n = N.reduce((a, c) => a + c.now.length, 0);
   if (!n) return quiet ? "" : `<button class="morecel" data-tab="ck">원장님 챙길 일 보기 ›</button>`;
-  return `<button class="hc ckh" data-tab="ck"><span class="hi">${ic("todo")}</span><span class="hx"><span class="hk">원장님 챙길 일</span><span class="hn">${n}<small>가지 남음</small></span><span class="hl">${N.slice(0, 8).map(c => `<span>${c.d <= today ? "<i></i>" : ""}${c.me ? esc(c.n) : `<b>${esc(c.n)}</b> ${esc(c.lab)}`} · ${esc(mdLab(c.d))} ${ckWhen(c.d, today)}</span>`).join("")}${N.length > 8 ? `<span class="mut">그리고 ${N.length - 8}명 더</span>` : ""}</span></span><span class="ha">›</span></button>`; }
+  return `<button class="hc ckh" data-tab="ck"><span class="hi">${ic("todo")}</span><span class="hx"><span class="hk">원장님 챙길 일</span><span class="hn">${n}<small>가지 남음</small></span><span class="hl">${N.slice(0, 8).map(c => `<span>${c.d <= today ? "<i></i>" : ""}${c.me ? esc(c.n) : `<b>${esc(c.n)}</b> ${esc(c.a !== undefined ? (c.lab === "요일 변경" ? "" : c.lab + " ") + (chgOf(c.a, c.b).d || c.sub) : c.lab)}`} · ${esc(mdLab(c.d))} ${ckWhen(c.d, today)}</span>`).join("")}${N.length > 8 ? `<span class="mut">그리고 ${N.length - 8}명 더</span>` : ""}</span></span><span class="ha">›</span></button>`; }
 function ckForm() { const s = confEdit.v, nw = s.kind === "new";
   return `<div class="box"><b>${nw ? "신규 아이 적기" : "챙길 일 적기"}</b>${nw ? `<label class="fl">아이 이름<input type="text" id="ckn" maxlength="30" value="${esc(s.name)}"></label><label class="fl">요일과 시간<input type="text" id="ckt" maxlength="60" placeholder="예: 월·화·수 4:00" value="${esc(s.t)}"></label>` : `<label class="fl">할 일<input type="text" id="ckt" maxlength="120" placeholder="예: ○○ 어머니께 보강 날짜 여쭤보기" value="${esc(s.t)}"></label>`}
     <div class="chips"><span>${nw ? "첫 수업 날" : "언제까지"}</span><input type="date" id="ckd" value="${esc(s.from)}"></div>
@@ -423,14 +433,15 @@ function ckForm() { const s = confEdit.v, nw = s.kind === "new";
 function readCk() { const s = confEdit.v, g = id => $("#" + id); if (g("ckn")) s.name = g("ckn").value.trim(); if (g("ckt")) s.t = g("ckt").value.trim(); if (g("ckd")) s.from = g("ckd").value; }
 function ckHTML(c, today) { let g = ""; const GL = { week: "첫 수업 열흘 전부터", eve: "첫 수업 전날까지", day: "첫 수업 날" };
   return `<div class="sc ckc"><div class="top">${c.me ? "" : `<b>${linkify(c.n)}</b><span class="tag ${c.nw ? "perm" : "vac"}">${esc(c.lab)}</span>`}<span class="${c.d <= today && c.left ? "over" : "hint"}" style="margin:0">${esc(mdLab(c.d))} · ${ckWhen(c.d, today)}</span>${c.me || c.nw ? `<span class="sp"><button class="ib" data-ckoff="${esc(c.id)}" aria-label="지우기">✕</button></span>` : ""}</div>
-    ${c.sub ? `<div class="cks">${esc(c.sub)}</div>` : ""}${c.L.map(x => { const t = x.g && x.g !== g ? `<div class="ckg">${GL[g = x.g]}</div>` : ""; return t + `<button class="ckr ${x.v ? "on" : ""}" data-ckc="${esc(c.id)}|${x.k}"><span class="bx">${x.v ? "✓" : ""}</span><span>${esc(x.t)}${x.v && x.v.at ? `<small>${esc(x.v.by)} ${esc(String(x.v.at).slice(5, 10).replace("-", "/"))}</small>` : ""}</span></button>`; }).join("")}</div>`; }
+    ${c.a !== undefined ? chgHTML(c.a, c.b) : c.sub ? `<div class="cks">${esc(c.sub)}</div>` : ""}${c.L.map(x => { const t = x.g && x.g !== g ? `<div class="ckg">${GL[g = x.g]}</div>` : ""; return t + `<button class="ckr ${x.v ? "on" : ""}" data-ckc="${esc(c.id)}|${x.k}"><span class="bx">${x.v ? "✓" : ""}</span><span>${esc(x.t)}${x.v && x.v.at ? `<small>${esc(x.v.by)} ${esc(String(x.v.at).slice(5, 10).replace("-", "/"))}</small>` : ""}</span></button>`; }).join("")}</div>`; }
 function viewCk(today) { if (confEdit && confEdit.k === "ck") return ckForm();
-  const C = ckCards(), now = new Set(ckNow(today).map(c => c.id + c.lab)), A = C.filter(c => now.has(c.id + c.lab)), B = C.filter(c => c.left && !now.has(c.id + c.lab)), Z = C.filter(c => !c.left && dayDiff(c.d, today) <= 14), W = scheds().filter(s => s.kind === "vac" && s.wd && !isD(s.until) && !isD(s.bk));
+  const C = ckCards(), now = new Set(ckNow(today).map(c => c.id + c.lab)), A = C.filter(c => now.has(c.id + c.lab)), B = C.filter(c => c.left && !now.has(c.id + c.lab)), Z = C.filter(c => !c.left && dayDiff(c.d, today) <= 14), W = scheds().filter(s => s.kind === "vac" && s.wd && !isD(s.until) && !isD(s.bk)), TM = scheds().filter(s => s.kind !== "ask" && !s.off && !s.wd && isD(s.from) && s.from >= today && dayDiff(today, s.from) <= 14 && oneL(s.before)).sort((a, b) => a.from.localeCompare(b.from));
   const nm = mks().filter(r => r.abs.length && !r.no && sumM(r.abs) > sumM(r.mk));
   return `<div class="chips" style="margin:0 0 12px"><button class="chip" data-cknew="new">＋ 신규 아이</button><button class="chip" data-scnew2="1">＋ 요일 변경</button><button class="chip" data-cknew="me">＋ 직접 적기</button></div>
     ${scErr ? `<p class="msg err">${esc(scErr)}</p>` : ""}<h2 style="margin-top:0">지금 챙길 일</h2>${A.map(c => ckHTML(c, today)).join("") || `<p class="empty">${DATA ? "지금 챙길 일을 다 했어요" : ""}</p>`}
     ${nm.length ? `<h2>보강 날짜를 못 잡은 아이</h2><div class="list">${nm.map(r => `<div class="li"><div class="grow"><b>${linkify(r.name)}</b><div class="meta">${esc(mkText(r))} · ${sumM(r.abs) - sumM(r.mk)}분 남음</div></div><button class="chip" data-mkedit="${esc(r.id)}">날짜 잡기</button></div>`).join("")}</div>` : ""}
     ${B.length ? `<h2>다가오는 일 <small>미리 체크해도 돼요</small></h2>${B.map(c => ckHTML(c, today)).join("")}` : ""}
+    ${TM.length ? `<h2>시간만 바뀌는 아이 <small>파일과 장부는 그대로예요</small></h2><div class="list">${TM.map(s => `<div class="li"><div class="grow"><b>${linkify(s.name)}</b> <span class="hint" style="margin:0">${esc(mdLab(s.from))} · ${ckWhen(s.from, today)}</span><div class="meta">${esc(oneL(s.before))} → ${esc(oneL(s.during))}</div></div></div>`).join("")}</div>` : ""}
     ${W.length ? `<h2>개학하면 원래 요일로</h2><div class="sc">${W.map(s => `<div><b>${linkify(s.name)}</b> ${esc(wdays(s.before) || s.before)}</div>`).join("")}<p class="hint">개학 날짜를 시간표 변경에 적으면 전날에 알려 드려요.</p></div>` : ""}
     ${Z.length ? `<h2>다 한 일</h2>${Z.map(c => ckHTML(c, today)).join("")}` : ""}
     <p class="hint">전날(쉬는 날이 끼면 그 앞 수업일)부터 첫 화면에 나오고, 체크할 때까지 남아 있어요.</p>`; }
