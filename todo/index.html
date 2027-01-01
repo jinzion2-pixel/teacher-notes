@@ -726,13 +726,16 @@ function celToggle(id, key) { if (celBusy || needWho()) return; celBusy = true; 
     .catch(e => { celErr = "저장하지 못했어요: " + (e.message || e) + " — 다시 눌러 주세요."; }).finally(() => { celBusy = false; render(); }); }
 const ICON = { gift: '<rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M3.5 7.5h17V10h-17zM12 7.5V20M12 7.5C9 7.500 7.5 6 8 4.800s2.800-.8 4 2.700c1.200-3.500 3.500-3.9 4-2.700s-1 2.700-4 2.700"/>', home: '<path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/>', att: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.4 2.8-5 5.5-5s4.9 1.6 5.5 5"/><path d="m15.5 11 2 2 3.5-3.8"/>', todo: '<rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/>', work: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>', book: '<path d="M5 5.5c2.5-1 5-.6 7 1 2-1.6 4.5-2 7-1v12.500c-2.500-1-5-.6-7 1-2-1.6-4.500-2-7-1z"/><path d="M12 6.500V19"/>' };
 const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+// 첫 화면 출석부 뽑기: 오늘(쉬는 날·주말이면 다음 수업일)이 든 주를 한 번에 인쇄
+function printBox(today) { let d = today; while (wdOf(d) === 0 || wdOf(d) === 6 || offName(d)) d = addDays(d, 1); const mon = addDays(d, 1 - wdOf(d)), nx = addDays(mon, 7), m = x => +x.slice(5, 7) + "/" + +x.slice(8);
+  return `<div style="margin:0 0 14px"><button data-wkp="${mon}" style="display:block;width:100%;border:0;border-radius:18px;background:#27413a;color:#fff;padding:20px 16px;font:inherit;font-size:24px;font-weight:800;cursor:pointer">🖨 ${m(mon)} 주 출석부 뽑기<span style="display:block;font-size:14px;font-weight:500;opacity:.85;margin-top:4px">${m(mon)}(월) ~ ${m(addDays(mon, 4))}(금) · 한 번 누르면 인쇄창이 떠요</span></button><button class="chip" data-wkp="${nx}" style="margin-top:8px">다음 주(${m(nx)}) 출석부</button></div>`; }
 function viewHome(today) {
   loadTT(); loadCel();
   const w = who(), boss = /원장/.test(w), off = offName(today), P = dayPlan(today), kids = new Set(P.map(x => x.n)).size, A = absOn(today).size, K = mkOn(today).length;
   const L = items().filter(it => !it.doneAt && it.date <= today && !isRoutine(it) && true).sort((a, b) => (b.imp ? 1 : 0) - (a.imp ? 1 : 0));
   const R = items().filter(it => isRoutine(it) && it.date === today && true), duty = off ? [] : onDuty(today);
   const card = (k, tab2, title, num, unit, lines) => `<button class="hc ${k}" data-tab="${tab2}"><span class="hi">${ic(k)}</span><span class="hx"><span class="hk">${title}</span><span class="hn">${num}<small>${unit}</small></span><span class="hl">${lines}</span></span><span class="ha">›</span></button>`;
-  return `${mkMsg ? msgBox() : ""}${offRemind(today)}${offSoon(today)}${scToday(today)}
+  return `${mkMsg ? msgBox() : ""}${printBox(today)}${offRemind(today)}${offSoon(today)}${scToday(today)}
     ${ckCard(today)}${celCard(today)}
     ${card("att", "mk", "출석", off ? "쉼" : TT ? kids : "–", off ? "" : "명 수업", off ? esc(off) : `결석 ${A}명 · 보강 ${K}명` + (mkNew(today).length ? `<span class="mut">새로 적힌 것 ${mkNew(today).length}건</span>` : ""))}
     ${card("todo", "today", "오늘 할 일", DATA ? L.length : "–", "개 남음", (L.slice(0, 2).map(it => `<span>${it.imp ? "<i></i>" : ""}${esc(it.text)}</span>`).join("") || "<span>남은 일이 없어요</span>") + (R.length ? `<span class="mut">루틴 ${R.filter(x => x.doneAt).length}/${R.length}</span>` : ""))}
@@ -859,6 +862,7 @@ document.addEventListener("click", e => {
   if (D.mkv) { clForm = sibForm = mkMsg = null; mkView = D.mkv; render(); return; }
   if (D.mkgo) { mkDay = D.mkgo; render(); return; }
   if (D.mktt) { loadTT(true); return; }
+  if (D.wkp) { freshPrint(wkPrint, D.wkp, b); return; }
   if (D.wkprint) { freshPrint(wkPrint, mkDay || today, b); return; }
   if (D.mkprint) { freshPrint(dayPrint, mkDay || today, b); return; }
   if (D.mknew) { openMk({}, today); return; }
